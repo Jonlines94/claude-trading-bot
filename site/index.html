@@ -46,7 +46,6 @@
 <script type="module">
 import * as THREE from "three";
 import {OrbitControls} from "three/addons/controls/OrbitControls.js";
-import {RoomEnvironment} from "three/addons/environments/RoomEnvironment.js";
 const LIVE_MODE=false;
 const defs=[
 {id:'board',name:'Boardroom',role:'Executive oversight',desc:'Private executive suite for governance, strategic decisions and critical escalations.',team:['Board director','Executive aide'],color:0xc9ad79},
@@ -65,8 +64,6 @@ const defs=[
 const status={};defs.forEach(d=>status[d.id]={status:'monitoring',task:'Monitoring for next scheduled task',events:[]});
 const canvas=document.getElementById('building'),wrap=canvas.parentElement;
 const renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:true});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.shadowMap.autoUpdate=true;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.12;
-renderer.physicallyCorrectLights=true;
-renderer.useLegacyLights=false;
 const scene=new THREE.Scene();
 const pmrem=new THREE.PMREMGenerator(renderer);
 scene.environment=pmrem.fromScene(new RoomEnvironment(),.04).texture;
