@@ -65,9 +65,7 @@ const status={};defs.forEach(d=>status[d.id]={status:'monitoring',task:'Monitori
 const canvas=document.getElementById('building'),wrap=canvas.parentElement;
 const renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:true});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.shadowMap.autoUpdate=true;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.12;
 const scene=new THREE.Scene();
-const pmrem=new THREE.PMREMGenerator(renderer);
-scene.environment=pmrem.fromScene(new RoomEnvironment(),.04).texture;
-pmrem.dispose();scene.background=new THREE.Color(0x111a19);scene.fog=new THREE.Fog(0x111a19,58,125);
+scene.background=new THREE.Color(0x111a19);scene.fog=new THREE.Fog(0x111a19,58,125);
 const camera=new THREE.PerspectiveCamera(35,1,.1,180);camera.position.set(48,31,58);
 const controls=new OrbitControls(camera,canvas);controls.enableDamping=true;controls.dampingFactor=.075;controls.target.set(0,1.2,0);controls.minDistance=9;controls.maxDistance=115;controls.maxPolarAngle=Math.PI*.47;controls.minPolarAngle=.12;
 scene.add(new THREE.HemisphereLight(0xe5eee8,0x111a18,1.95));
@@ -113,8 +111,6 @@ function applySurface(material,texture,scale=1,bump=.025){
 applySurface(mats.walnut,woodTexture,2,.018);
 applySurface(mats.stone,stoneTexture,3,.035);
 applySurface(mats.floor,stoneTexture,5,.022);
-applySurface(carpetMat,carpetTexture,4,.012);
-applySurface(leatherMat,leatherTexture,2,.008);
 mats.glass.envMapIntensity=1.15;mats.glass.roughness=.055;
 mats.brass.envMapIntensity=1.2;
 
