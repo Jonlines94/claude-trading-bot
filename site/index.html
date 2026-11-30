@@ -68,8 +68,8 @@ const canvas=document.getElementById('building'),wrap=canvas.parentElement;
 const renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:true});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.shadowMap.autoUpdate=true;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.12;
 const scene=new THREE.Scene();
 scene.background=new THREE.Color(0x111a19);scene.fog=new THREE.Fog(0x111a19,58,125);
-const camera=new THREE.PerspectiveCamera(35,1,.1,180);camera.position.set(48,31,58);
-const controls=new OrbitControls(camera,canvas);controls.enableDamping=true;controls.dampingFactor=.075;controls.target.set(0,1.2,0);controls.minDistance=9;controls.maxDistance=115;controls.maxPolarAngle=Math.PI*.47;controls.minPolarAngle=.12;
+const camera=new THREE.PerspectiveCamera(35,1,.1,180);camera.position.set(39,23,46);
+const controls=new OrbitControls(camera,canvas);controls.enableDamping=true;controls.dampingFactor=.075;controls.target.set(0,2.0,0);controls.minDistance=9;controls.maxDistance=115;controls.maxPolarAngle=Math.PI*.47;controls.minPolarAngle=.12;
 scene.add(new THREE.HemisphereLight(0xe5eee8,0x111a18,1.95));
 const key=new THREE.DirectionalLight(0xf2e9d6,3.6);key.position.set(-22,35,24);key.castShadow=true;key.shadow.mapSize.set(3072,3072);key.shadow.radius=6;key.shadow.camera.left=-38;key.shadow.camera.right=38;key.shadow.camera.top=38;key.shadow.camera.bottom=-38;scene.add(key);
 const fill=new THREE.DirectionalLight(0xc0d5ca,1.45);fill.position.set(24,18,-25);scene.add(fill);
@@ -374,19 +374,8 @@ function build(){
  // polished stone inlay lines mark circulation, not a fake grid
  for(const z of [-20.5,20.5])box(building,50,.035,.08,mats.brass,0,.015,z);
  for(const x of [-25.5,25.5])box(building,.08,.035,40,mats.brass,x,.015,0);
- // glazed outer perimeter with slim bronze uprights and a floating canopy
- for(const x of [-25.7,25.7]){box(building,.12,5.4,40,mats.glass,x,2.75,0,{cast:false});for(let z=-18;z<=18;z+=6)box(building,.075,5.5,.075,trimMat,x,2.75,z)}
- // Rear elevation remains fully glazed; arrival elevation is split to create a real entrance opening.
- box(building,51.4,5.4,.12,mats.glass,0,2.75,-20.7,{cast:false});
- for(let x=-24;x<=24;x+=6)box(building,.075,5.5,.075,trimMat,x,2.75,-20.7);
- for(const x of [-20,-14,-8,8,14,20])box(building,6.4,5.4,.12,mats.glass,x,2.75,20.7,{cast:false});
- for(let x=-24;x<=24;x+=6)if(Math.abs(x)>8)box(building,.075,5.5,.075,trimMat,x,2.75,20.7);
- for(const x of [-25.7,25.7])box(building,.2,.22,42,trimMat,x,5.55,0);
- for(const z of [-20.7,20.7])box(building,52,.22,.2,trimMat,0,5.55,z);
- // perimeter columns and ceiling ribs with soft architectural lighting
- for(let x=-24;x<=24;x+=8){box(building,.14,5.5,.14,trimMat,x,2.75,-20.35);box(building,.14,5.5,.14,trimMat,x,2.75,20.35)}
- // Exposed perimeter ring beam; keep the central roofline open and visually clean.
- for(const x of [-24,24]){const light=new THREE.PointLight(0xe6dfcc,.42,18);light.position.set(x,5.1,0);building.add(light)}
+ // The external curtain wall, roof and entrance are now supplied by the authored architectural GLB.
+ // Interior layout remains interactive and is kept separate from the architectural shell.
  // Twelve individually dressed suites arranged around the perimeter, opening towards the central atrium
  defs.forEach(buildDepartment);
  // Central market wall, integrated into the north end of the atrium
@@ -430,7 +419,6 @@ for(const x of [-2.25,2.25]){
  const centreLight=new THREE.PointLight(0xe8dfc9,1.8,34);centreLight.position.set(0,4.2,0);building.add(centreLight);
  const marketWash=new THREE.SpotLight(0xb6c9bd,1.15,28,Math.PI/4,.7,1.3);marketWash.position.set(0,5.7,-4);marketWash.target.position.set(0,2.8,-7);building.add(marketWash,marketWash.target);
  addPlant(building,-18,10);addPlant(building,18,-10);
- addFacade();
 }
 build();
 
@@ -492,16 +480,47 @@ function addPremiumArchitecture(){
  }
 }
 
-addPremiumArchitecture();
-// Arrival sequence: broad stone threshold, recessed bronze door frame and warm entry wash.
-const entryWash=new THREE.SpotLight(0xe6d6b6,2.0,24,Math.PI/5,.55,1.2);
-entryWash.position.set(0,7.5,25.5);entryWash.target.position.set(0,0,19.5);building.add(entryWash,entryWash.target);
-for(const x of [-6.8,6.8]){
- const bollard=cylinder(building,.13,.16,1.05,mat(0x343d38,.34,.45),x,.53,28.2);
- const cap=sphere(building,.11,mat(0xe5d7b9,.22,.22),x,1.08,28.2);
- const glow=new THREE.PointLight(0xe5d5b2,.35,5);glow.position.set(x,1.18,28.2);building.add(glow);
+// Authored architectural shell: Innerscene Farnsworth House approximation (CC0).
+// Its 56 x 40 m glass pavilion proportions are a close fit for this single-storey headquarters.
+// The existing procedural facade is retained only as a failure fallback.
+async function loadArchitecturalShell(){
+ const status=document.createElement('div');
+ status.textContent='LOADING AUTHORED ARCHITECTURE · GLASS PAVILION';
+ status.style.cssText="position:absolute;top:60px;left:16px;z-index:5;padding:9px 12px;border:1px solid #bca77b66;border-radius:9px;background:#0b1110e8;color:#e2d2af;font:8px 'DM Mono',monospace;letter-spacing:.12em;pointer-events:none;backdrop-filter:blur(12px)";
+ wrap.appendChild(status);
+ try{
+  const loader=new GLTFLoader();
+  const gltf=await loader.loadAsync('https://files.innerscene.com/library/farnsworth-house-approximate-model-820a71a6/8375ae7c606898ee15c4/farnsworth-house-approximate-model.glb');
+  const shell=gltf.scene;
+  shell.name='authored-glass-headquarters-shell';
+  shell.updateMatrixWorld(true);
+  let bounds=new THREE.Box3().setFromObject(shell),size=new THREE.Vector3(),center=new THREE.Vector3();
+  bounds.getSize(size);bounds.getCenter(center);
+  const sx=52/size.x,sy=6.2/size.y,sz=42/size.z;
+  shell.scale.set(sx,sy,sz);shell.updateMatrixWorld(true);
+  bounds=new THREE.Box3().setFromObject(shell);bounds.getCenter(center);
+  shell.position.set(-center.x,-bounds.min.y-.02,-center.z);
+  shell.updateMatrixWorld(true);
+  // Keep the authored roof perimeter and steel structure, but lift the large opaque roof slab
+  // so the interactive office remains visible in the cutaway overview.
+  shell.traverse(node=>{
+   if(!node.isMesh)return;
+   node.castShadow=true;node.receiveShadow=true;
+   const b=new THREE.Box3().setFromObject(node),s=new THREE.Vector3(),c=new THREE.Vector3();b.getSize(s);b.getCenter(c);
+   if(s.x>34&&s.z>25&&c.y>5.0)node.visible=false;
+  });
+  building.add(shell);
+  status.textContent='AUTHORED ARCHITECTURE LOADED · CC0 GLASS PAVILION';
+  const hint=document.querySelector('.hint');if(hint)hint.textContent='AUTHORED ARCHITECTURAL SHELL · DRAG TO ORBIT · PINCH TO ZOOM';
+  return true;
+ }catch(error){
+  console.error('Authored architecture could not be loaded',error);
+  addFacade();
+  status.textContent='ARCHITECTURAL ASSET UNAVAILABLE · COMPATIBILITY SHELL ACTIVE';
+  return false;
+ }
 }
-
+loadArchitecturalShell();
 // Photoreal asset layer. Poly Haven models are CC0 and are loaded as real glTF assets,
 // preserving their authored meshes, UVs and PBR texture maps.
 const assetStatus=document.createElement('div');
