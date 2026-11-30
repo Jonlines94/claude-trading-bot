@@ -4,8 +4,8 @@ import os
 import yaml
 
 ROOT = Path(__file__).resolve().parent.parent
-DATA_DIR = ROOT / "data"
-DATA_DIR.mkdir(exist_ok=True)
+DATA_DIR = Path(os.environ.get("DATA_DIR", ROOT / "data"))
+DATA_DIR.mkdir(parents=True, exist_ok=True)
 
 
 def load_config(path: str | os.PathLike | None = None) -> dict:
@@ -18,5 +18,5 @@ def load_config(path: str | os.PathLike | None = None) -> dict:
     if os.environ.get("RESEARCH_PROVIDER"):
         cfg["research"]["provider"] = os.environ["RESEARCH_PROVIDER"]
     ks = cfg["risk"].get("kill_switch_file", "data/KILL")
-    cfg["risk"]["kill_switch_path"] = str(ROOT / ks)
+    cfg["risk"]["kill_switch_path"] = str(DATA_DIR / Path(ks).name)
     return cfg
