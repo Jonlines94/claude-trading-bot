@@ -188,27 +188,41 @@ function buildDepartment(d,index){
 }
 function makeSeatedPerson(parent,x,z,index){
  const g=new THREE.Group();g.position.set(x,0,z);parent.add(g);
- const jacket=mat([0x536f65,0x8d795c,0x5a7480,0x7b6c61][index%4],.55,.04),trousers=mat(0x202725,.7,.03),skin=mat(0xd2aa87,.8),hair=mat(0x292a26,.9);
- // seated torso and head, scaled to the ergonomic chair
- const torso=new THREE.Group();torso.position.set(0,1.12,0);g.add(torso);
- const chest=new THREE.Mesh(new THREE.CapsuleGeometry(.22,.42,5,9),jacket);chest.position.y=.04;torso.add(chest);
- sphere(torso,.16,skin,0,.43,0);sphere(torso,.17,hair,0,.53,-.035);
- // forearms rest naturally towards the keyboard
- const arm1=cylinder(torso,.065,.055,.42,jacket,-.25,.03,-.12);arm1.rotation.z=-.7;const arm2=cylinder(torso,.065,.055,.42,jacket,.25,.03,-.12);arm2.rotation.z=.7;
- sphere(torso,.055,skin,-.08,-.15,-.31);sphere(torso,.055,skin,.08,-.15,-.31);
- // thighs extend forward, with lower legs dropping to the floor
- const thigh1=cylinder(g,.105,.09,.52,trousers,-.13,.72,.28);thigh1.rotation.x=Math.PI/2;
- const thigh2=cylinder(g,.105,.09,.52,trousers,.13,.72,.28);thigh2.rotation.x=Math.PI/2;
- cylinder(g,.075,.075,.52,trousers,-.13,.38,.52);cylinder(g,.075,.075,.52,trousers,.13,.38,.52);
- box(g,.16,.09,.27,mat(0x151a19,.45,.06),-.13,.12,.66);box(g,.16,.09,.27,mat(0x151a19,.45,.06),.13,.12,.66);
+ const palette=[0x536f65,0x8d795c,0x5a7480,0x7b6c61,0x657e72];
+ const jacket=mat(palette[index%palette.length],.58,.025),trousers=mat(0x252b28,.76,.015),skin=mat(0xc99570,.76),hair=mat(0x262522,.9),shirt=mat(0xe0dfd5,.68);
+ // Seated body with a natural forward working posture.
+ const torso=new THREE.Group();torso.position.set(0,1.05,0);torso.rotation.x=-.12;g.add(torso);
+ const chest=new THREE.Mesh(new THREE.CapsuleGeometry(.215,.42,7,13),jacket);chest.position.y=.02;torso.add(chest);
+ const collar=box(torso,.18,.12,.04,shirt,0,.28,.19);
+ sphere(torso,.15,skin,0,.45,.015);const cap=sphere(torso,.155,hair,0,.55,-.035);cap.scale.set(1,.55,1);
+ sphere(torso,.016,mat(0x242321),-.05,.46,.15);sphere(torso,.016,mat(0x242321),.05,.46,.15);
+ // Shoulders, forearms and hands reach toward the keyboard.
+ for(const side of [-1,1]){
+   const shoulder=new THREE.Group();shoulder.position.set(side*.22,.22,0);torso.add(shoulder);
+   const upper=cylinder(shoulder,.075,.06,.3,jacket,0,-.15,0);upper.rotation.z=side*.18;
+   const fore=cylinder(shoulder,.06,.05,.34,jacket,side*.05,-.42,.14);fore.rotation.z=side*.26;
+   sphere(shoulder,.05,skin,side*.1,-.58,.25);
+   const thigh=cylinder(g,.105,.09,.5,trousers,side*.12,.7,.22);thigh.rotation.x=Math.PI/2;
+   cylinder(g,.07,.07,.42,trousers,side*.12,.37,.48);
+   box(g,.16,.08,.28,mat(0x151a19,.38,.08),side*.12,.12,.68);
+ }
  return g;
 }
 function addExteriorTree(parent,x,z,scale=1){
- const pot=mat(0x454d47,.72,.05),bark=mat(0x594b3a,.9),leaf1=mat(0x355d4a,.85),leaf2=mat(0x52735b,.85);
- cylinder(parent,.62,.7,.5,pot,x,.25,z);
- cylinder(parent,.13,.18,2.0,bark,x,1.45,z);
- for(let i=0;i<9;i++){const a=i*Math.PI*2/9,rad=.45+(i%3)*.12;const crown=sphere(parent,.68, i%2?leaf1:leaf2,x+Math.cos(a)*rad,2.25+(i%3)*.32,z+Math.sin(a)*rad);crown.scale.set(.85,1.1,.85)}
- const top=sphere(parent,.7,leaf2,x,3.0,z);top.scale.set(1,1.25,1);
+ const pot=mat(0x454d47,.72,.05),bark=mat(0x594b3a,.9),leaf1=mat(0x355d4a,.86),leaf2=mat(0x52735b,.86);
+ const tree=new THREE.Group();tree.position.set(x,0,z);tree.scale.setScalar(scale);parent.add(tree);
+ cylinder(tree,.62,.7,.5,pot,0,.25,0);
+ cylinder(tree,.13,.18,2.0,bark,0,1.45,0);
+ // Branches and layered foliage replace the spherical lollipop canopy.
+ for(let i=0;i<7;i++){
+   const a=i*Math.PI*2/7,dx=Math.cos(a),dz=Math.sin(a);
+   const branch=cylinder(tree,.055,.085,1.15,bark,dx*.38,2.05,dz*.38);branch.rotation.z=dx*.48;branch.rotation.x=dz*.48;
+   for(let j=0;j<4;j++){
+     const px=dx*(.5+j*.12),pz=dz*(.5+j*.12),py=2.25+(j%2)*.36;
+     const leaf=sphere(tree,.42,j%2?leaf1:leaf2,px,py,pz);leaf.scale.set(.8,1.18,.78);
+   }
+ }
+ const crown=sphere(tree,.58,leaf2,0,3.05,0);crown.scale.set(1.05,1.2,1.05);
 }
 function addFacade(){
  const facadeGlass=new THREE.MeshPhysicalMaterial({color:0xaac4bb,transparent:true,opacity:.12,roughness:.075,metalness:.12,side:THREE.DoubleSide,clearcoat:1,clearcoatRoughness:.04});
@@ -247,9 +261,31 @@ function addFacade(){
 function addPlant(parent,x,z){cylinder(parent,.24,.28,.42,mats.walnut,x,.42,z);for(let i=0;i<7;i++){const a=i*Math.PI*2/7;const leaf=sphere(parent,.2,mat(0x456b58,.82),x+Math.cos(a)*.2,.85+(i%3)*.1,z+Math.sin(a)*.2);leaf.scale.set(.5,1.8,.55)}}
 function addTradingPod(x,z,index){
  const pod=new THREE.Group();pod.position.set(x,0,z);building.add(pod);
- box(pod,7.6,.18,2.15,mats.walnut,0,.94,0);box(pod,7.35,.045,1.9,mat(0x6b5741,.3,.2),0,1.055,0);
- for(let i=0;i<4;i++){const px=-2.75+i*1.83;box(pod,1.15,.62,.06,mats.dark,px,1.48,-.48);box(pod,1.04,.51,.025,screenGlow,px,1.49,-.52,{cast:false});box(pod,.06,.28,.06,trimMat,px,1.13,-.48);box(pod,.82,.045,.27,mats.dark,px,1.12,.35)}
- for(let i=0;i<4;i++){const chair=new THREE.Group();chair.position.set(-2.7+i*1.8,0,1.65);pod.add(chair);box(chair,.72,.15,.72,leatherMat,0,.55,0);box(chair,.72,.82,.14,leatherMat,0,.98,-.29);cylinder(chair,.055,.055,.48,trimMat,0,.25,0);makeSeatedPerson(pod,-2.7+i*1.8,1.65,(index+i)%4)}
+ const topMat=mat(0x51402f,.27,.12),metal=mat(0x8c7959,.25,.68),leather=mat(0x27312e,.42,.04);
+ // A substantial double-sided trading island with a bronze reveal and inset work surface.
+ box(pod,8.2,.18,2.45,topMat,0,.96,0);box(pod,8.25,.025,2.5,metal,0,.855,0);
+ box(pod,7.92,.035,2.2,mat(0x252e2a,.82,.02),0,1.065,0,{cast:false});
+ for(const x of [-3.65,3.65])box(pod,.12,.78,2.05,metal,x,.43,0);
+ for(let i=0;i<4;i++){
+   const px=-2.9+i*1.93;
+   // Front and rear multi-screen workstations.
+   for(const side of [-1,1]){
+     const zz=side*-.62;
+     box(pod,1.38,.74,.065,mats.dark,px,1.52,zz);
+     box(pod,1.29,.64,.018,screenGlow,px,1.53,zz-.04,{cast:false});
+     box(pod,.06,.35,.06,metal,px,1.12,zz);
+     box(pod,.86,.035,.28,mats.dark,px,1.11,side*.28);
+     const chair=new THREE.Group();chair.position.set(px,0,side*1.53);pod.add(chair);
+     box(chair,.78,.15,.76,leather,0,.57,0);
+     box(chair,.76,.85,.15,leather,0,1.0,-.28);
+     cylinder(chair,.055,.055,.45,metal,0,.26,0);
+     for(let k=0;k<5;k++){const a=k*Math.PI*2/5;const spoke=box(chair,.44,.04,.065,metal,Math.cos(a)*.2,.06,Math.sin(a)*.2);spoke.rotation.y=-a}
+     makeSeatedPerson(pod,px,side*1.53,(index+i+(side===1?1:0))%5);
+   }
+ }
+ // Cable trough, small status light bars and end cap.
+ box(pod,7.5,.12,.16,mats.dark,0,.77,0);
+ for(let i=0;i<4;i++)box(pod,.72,.025,.035,mat(0x9bb7a8,.35,.18),-2.9+i*1.93,1.095,-.98,{cast:false});
 }
 function build(){
  // generous single-storey footprint and continuous stone floor
@@ -356,6 +392,14 @@ function addPremiumArchitecture(){
 }
 
 addPremiumArchitecture();
+// Arrival sequence: broad stone threshold, recessed bronze door frame and warm entry wash.
+const entryWash=new THREE.SpotLight(0xe6d6b6,2.0,24,Math.PI/5,.55,1.2);
+entryWash.position.set(0,7.5,25.5);entryWash.target.position.set(0,0,19.5);building.add(entryWash,entryWash.target);
+for(const x of [-6.8,6.8]){
+ const bollard=cylinder(building,.13,.16,1.05,mat(0x343d38,.34,.45),x,.53,28.2);
+ const cap=sphere(building,.11,mat(0xe5d7b9,.22,.22),x,1.08,28.2);
+ const glow=new THREE.PointLight(0xe5d5b2,.35,5);glow.position.set(x,1.18,28.2);building.add(glow);
+}
 function makeWalker(index){
  const root=new THREE.Group();building.add(root);const colors=[0x8fae9f,0xb59b6d,0x849ba9,0x9d8b79,0x7eaa9d,0xc0a879];const person=makePerson(root,colors[index%colors.length],.82);person.position.y=.02;
  const route=[[-16,-9],[-8,-9],[0,-9],[8,-9],[16,-9],[18,-5],[18,0],[18,5],[16,9],[8,9],[0,9],[-8,9],[-16,9],[-18,5],[-18,0],[-18,-5]].map(p=>new THREE.Vector3(p[0],.02,p[1]));
@@ -369,7 +413,7 @@ for(let i=0;i<8;i++)makeWalker(i);
 const raycaster=new THREE.Raycaster(),pointer=new THREE.Vector2();let selected=null,motionEnabled=true;
 function setSize(){const r=wrap.getBoundingClientRect();renderer.setSize(r.width,r.height,false);camera.aspect=r.width/r.height;camera.fov=r.width<700?40:32;camera.updateProjectionMatrix()}const isMobile=()=>window.matchMedia('(max-width:700px)').matches;new ResizeObserver(setSize).observe(wrap);setSize();
 function cameraTo(target,dist){const dir=new THREE.Vector3(1,.62,1).normalize();camera.position.copy(target.clone().addScaledVector(dir,dist));controls.target.copy(target);controls.update()}
-function focusDepartment(d){const o=roomObjects.find(x=>x.dept.id===d.id);if(!o)return;selected=d;cameraTo(o.group.position.clone().add(new THREE.Vector3(0,1.5,0)),isMobile()?15:12);renderSelection();renderRails();document.getElementById('sceneTitle').textContent=d.name+' · Office suite';document.getElementById('sceneDesc').textContent='One connected trading floor · '+d.role+'. Explore the surrounding office and return to the full floor.';document.getElementById('buildingBtn').classList.remove('active');document.getElementById('allFloorsBtn').classList.remove('active')}
+function focusDepartment(d){const o=roomObjects.find(x=>x.dept.id===d.id);if(!o)return;selected=d;cameraTo(o.group.position.clone().add(new THREE.Vector3(0,1.5,0)),isMobile()?19:15);renderSelection();renderRails();document.getElementById('sceneTitle').textContent=d.name+' · Office suite';document.getElementById('sceneDesc').textContent='One connected trading floor · '+d.role+'. Explore the surrounding office and return to the full floor.';document.getElementById('buildingBtn').classList.remove('active');document.getElementById('allFloorsBtn').classList.remove('active')}
 function reset(){selected=null;cameraTo(new THREE.Vector3(0,1.2,0),isMobile()?62:58);renderSelection();renderRails();document.getElementById('sceneTitle').textContent='The Trading Headquarters · Full floor';document.getElementById('sceneDesc').textContent='One connected floor · 12 departments · shared trading hall and agent walkways.';document.getElementById('buildingBtn').classList.add('active');document.getElementById('allFloorsBtn').classList.remove('active')}
 function renderRails(){document.getElementById('floorRail').innerHTML='<div class="floorBtn">LEVEL 01 <span>One connected headquarters</span></div>'}
 function renderList(){const list=document.getElementById('deptList');list.innerHTML=defs.map(d=>'<button class="deptChip" data-id="'+d.id+'">'+d.name+'</button>').join('');list.querySelectorAll('button').forEach(b=>b.onclick=()=>focusDepartment(defs.find(d=>d.id===b.dataset.id)))}
