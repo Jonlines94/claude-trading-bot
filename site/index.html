@@ -65,7 +65,7 @@ const status={};defs.forEach(d=>status[d.id]={status:'monitoring',task:'Monitori
 const canvas=document.getElementById('building'),wrap=canvas.parentElement;
 const renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:true});renderer.setPixelRatio(Math.min(devicePixelRatio,1.75));renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.18;
 const scene=new THREE.Scene();scene.background=new THREE.Color(0x111a19);scene.fog=new THREE.Fog(0x111a19,58,125);
-const camera=new THREE.PerspectiveCamera(35,1,.1,180);camera.position.set(48,35,58);
+const camera=new THREE.PerspectiveCamera(35,1,.1,180);camera.position.set(48,31,58);
 const controls=new OrbitControls(camera,canvas);controls.enableDamping=true;controls.dampingFactor=.075;controls.target.set(0,1.2,0);controls.minDistance=9;controls.maxDistance=115;controls.maxPolarAngle=Math.PI*.47;controls.minPolarAngle=.12;
 scene.add(new THREE.HemisphereLight(0xe5eee8,0x111a18,1.95));
 const key=new THREE.DirectionalLight(0xf2e9d6,3.6);key.position.set(-22,35,24);key.castShadow=true;key.shadow.mapSize.set(2048,2048);scene.add(key);
@@ -86,39 +86,78 @@ const positions=[
 const trimMat=mat(0x9caa9e,.3,.55),carpetMat=mat(0x28332f,.82,.02),leatherMat=mat(0x303a36,.42,.08),screenGlow=new THREE.MeshStandardMaterial({color:0x8ab9a9,emissive:0x173d35,emissiveIntensity:.55,roughness:.22});
 function makeDesk(parent,x,z,variant=0){
  const g=new THREE.Group();g.position.set(x,0,z);parent.add(g);
- const top=box(g,2.65,.14,1.28,mats.walnut,0,.91,0);top.material=mat(0x584432,.29,.16);
- box(g,.10,.86,.10,trimMat,-1.12,.43,-.48);box(g,.10,.86,.10,trimMat,1.12,.43,-.48);
- box(g,.10,.86,.10,trimMat,-1.12,.43,.48);box(g,.10,.86,.10,trimMat,1.12,.43,.48);
- box(g,.66,.66,.9,mats.dark,-.78,.43,-.02);
- // monitor riser, three individually framed displays
- box(g,1.72,.07,.28,mats.dark,0,1.03,-.39);
- for(let i=0;i<3;i++){const x=(i-1)*.57;box(g,.53,.48,.055,mats.dark,x,1.38,-.49);box(g,.47,.405,.018,i===1?screenGlow:mats.screen,x,1.39,-.525,{cast:false});box(g,.045,.23,.05,trimMat,x,1.13,-.49)}
- box(g,.92,.035,.32,mats.dark,0,1.005,.34);box(g,.12,.018,.18,mat(0x9ba99e,.45,.12),-.18,1.03,.34);cylinder(g,.035,.035,.035,trimMat,.62,1.0,.32);
- // executive task chair
- const chair=new THREE.Group();chair.position.set(0,0,1.18);g.add(chair);
- box(chair,.82,.16,.78,leatherMat,0,.55,0);box(chair,.82,.95,.15,leatherMat,0,1.04,-.29);
- box(chair,.12,.48,.12,trimMat,-.49,.84,0);box(chair,.12,.48,.12,trimMat,.49,.84,0);
- cylinder(chair,.065,.065,.48,trimMat,0,.25,0);for(let i=0;i<5;i++){const a=i*Math.PI*2/5;box(chair,.55,.045,.08,trimMat,Math.cos(a)*.24,.06,Math.sin(a)*.24).rotation.y=-a}
- // desk light and personal details
- cylinder(g,.035,.035,.34,trimMat,1.02,1.13,-.35);box(g,.34,.045,.18,mat(0xd5c39c,.35,.25),1.02,1.31,-.35);
- box(g,.24,.045,.16,mats.dark,.78,1.005,.36);return g;
+ const timber=mat(variant%2?0x574332:0x49382b,.28,.12),edge=mat(0x92734d,.24,.62),pad=mat(0x202a27,.92,.02);
+ // floating walnut worktop with a fine bronze shadow gap
+ box(g,2.72,.12,1.34,timber,0,.92,0);
+ box(g,2.76,.025,1.38,edge,0,.855,0);
+ box(g,2.15,.035,.82,pad,0,1.0,.12,{cast:false});
+ // architectural end panels and discreet cable spine
+ box(g,.075,.82,.95,mat(0x252c29,.38,.28),-1.12,.43,-.02);
+ box(g,.075,.82,.95,mat(0x252c29,.38,.28),1.12,.43,-.02);
+ box(g,.08,.08,.92,mats.dark,0,.77,-.5);
+ // triple ultra-wide display array with slim bezels, metal stems and subtle screen glow
+ box(g,2.05,.055,.22,edge,0,1.04,-.47);
+ for(let i=0;i<3;i++){
+   const px=(i-1)*.66;
+   box(g,.61,.49,.055,mats.dark,px,1.39,-.53);
+   box(g,.565,.445,.018,i===1?screenGlow:mats.screen,px,1.395,-.563,{cast:false});
+   box(g,.045,.23,.055,edge,px,1.13,-.52);
+ }
+ // keyboard, mouse and desk accessories
+ box(g,.82,.025,.24,mat(0x111817,.48,.1),-.12,1.04,.38);
+ box(g,.13,.045,.19,mat(0x929c91,.38,.18),.55,1.045,.34);
+ cylinder(g,.055,.055,.18,mat(0x242a27,.32,.28),.98,1.08,-.32);
+ const lamp=new THREE.Group();lamp.position.set(1.02,1.0,-.32);g.add(lamp);
+ cylinder(lamp,.16,.16,.035,edge,0,0,0);
+ cylinder(lamp,.025,.025,.34,edge,0,.18,0);
+ const shade= new THREE.Mesh(new THREE.ConeGeometry(.2,.16,20,1,true),mat(0x9a8a6d,.3,.42));shade.position.set(0,.39,0);shade.rotation.x=Math.PI;lamp.add(shade);
+ const lampLight=new THREE.PointLight(0xe8d6b4,.16,2.6);lampLight.position.set(1.02,1.28,-.32);g.add(lampLight);
+ // integrated drawer pedestal and upholstered ergonomic task chair
+ box(g,.52,.64,.76,mat(0x303a35,.42,.18),-.82,.34,.0);
+ for(let y of [.24,.45,.66])box(g,.38,.018,.018,edge,-.82,y,.39);
+ const chair=new THREE.Group();chair.position.set(0,0,1.25);g.add(chair);
+ const leather=mat(0x28312e,.42,.04);
+ box(chair,.76,.16,.72,leather,0,.58,0);
+ box(chair,.74,.82,.16,leather,0,1.03,-.27);
+ box(chair,.12,.42,.12,edge,-.46,.84,0);box(chair,.12,.42,.12,edge,.46,.84,0);
+ cylinder(chair,.055,.055,.46,edge,0,.28,0);
+ for(let i=0;i<5;i++){const a=i*Math.PI*2/5;const spoke=box(chair,.48,.045,.07,edge,Math.cos(a)*.22,.06,Math.sin(a)*.22);spoke.rotation.y=-a;const caster=cylinder(chair,.055,.055,.09,mats.dark,Math.cos(a)*.43,.04,Math.sin(a)*.43);caster.rotation.z=Math.PI/2}
+ return g;
 }
 function makePerson(parent,shirtColor,scale=1){
  const root=new THREE.Group();root.scale.setScalar(scale);parent.add(root);
- const shirt=mat(shirtColor,.52,.06),pants=mat(0x202725,.68,.05),shoe=mat(0x111615,.42,.08),hair=mat(0x292a26,.85);
- const torso=new THREE.Group();torso.position.y=1.02;root.add(torso);
- const body=new THREE.Mesh(new THREE.CapsuleGeometry(.235,.48,5,10),shirt);body.position.y=.03;torso.add(body);
- // lapels and collar give the figures a tailored, professional silhouette
- const lapelL=box(torso,.105,.34,.045,mats.white,-.085,.23,.21);lapelL.rotation.z=-.23;
- const lapelR=box(torso,.105,.34,.045,mats.white,.085,.23,.21);lapelR.rotation.z=.23;
- cylinder(torso,.075,.075,.16,mats.skin,0,.43,0);
- sphere(torso,.17,mats.skin,0,.57,0);sphere(torso,.178,hair,0,.68,-.035);
- // face detail
- sphere(torso,.022,mat(0x272522),-.065,.58,.145);sphere(torso,.022,mat(0x272522),.065,.58,.145);
- const armL=new THREE.Group();armL.position.set(-.235,.28,0);torso.add(armL);cylinder(armL,.07,.055,.47,shirt,0,-.22,0).rotation.z=-.1;sphere(armL,.065,mats.skin,0,-.46,.015);
- const armR=new THREE.Group();armR.position.set(.235,.28,0);torso.add(armR);cylinder(armR,.07,.055,.47,shirt,0,-.22,0).rotation.z=.1;sphere(armR,.065,mats.skin,0,-.46,.015);
- const legL=new THREE.Group();legL.position.set(-.12,.76,0);root.add(legL);cylinder(legL,.09,.075,.64,pants,0,-.31,0);box(legL,.17,.1,.29,shoe,0,-.63,.075);
- const legR=new THREE.Group();legR.position.set(.12,.76,0);root.add(legR);cylinder(legR,.09,.075,.64,pants,0,-.31,0);box(legR,.17,.1,.29,shoe,0,-.63,.075);
+ const jacket=mat(shirtColor,.62,.025),trousers=mat(0x242a28,.76,.015),shoe=mat(0x111615,.34,.12),skin=mat(0xc99570,.76),hair=mat(0x262522,.9),shirt=mat(0xe0dfd5,.68),tie=mat(0x9b805d,.42,.12);
+ // Natural proportions: pelvis, tailored torso, neck and shaped head
+ const pelvis=new THREE.Mesh(new THREE.CapsuleGeometry(.19,.18,5,12),trousers);pelvis.position.set(0,.82,0);root.add(pelvis);
+ const torso=new THREE.Group();torso.position.set(0,1.12,0);root.add(torso);
+ const body=new THREE.Mesh(new THREE.CapsuleGeometry(.235,.48,7,14),jacket);body.position.y=.04;torso.add(body);
+ const shirtFront=new THREE.Mesh(new THREE.ConeGeometry(.105,.52,4),shirt);shirtFront.position.set(0,.18,.19);shirtFront.rotation.z=Math.PI;torso.add(shirtFront);
+ const lapelL=box(torso,.085,.38,.035,shirt,-.095,.2,.215);lapelL.rotation.z=-.18;
+ const lapelR=box(torso,.085,.38,.035,shirt,.095,.2,.215);lapelR.rotation.z=.18;
+ const tieMesh=new THREE.Mesh(new THREE.ConeGeometry(.045,.34,4),tie);tieMesh.position.set(0,.12,.24);tieMesh.rotation.x=Math.PI;torso.add(tieMesh);
+ cylinder(torso,.075,.075,.16,skin,0,.43,0);
+ sphere(torso,.155,skin,0,.59,0);
+ // hair cap and side hair, with subtle ears and facial features
+ const cap=sphere(torso,.16,hair,0,.69,-.025);cap.scale.set(1.02,.55,1.02);
+ sphere(torso,.035,skin,-.16,.58,0);sphere(torso,.035,skin,.16,.58,0);
+ sphere(torso,.018,mat(0x262421),-.055,.60,.145);sphere(torso,.018,mat(0x262421),.055,.60,.145);
+ box(torso,.065,.018,.025,mat(0x8c5946,.6),0,.51,.15);
+ // articulated shoulders and arms, bent naturally toward workstation
+ const armL=new THREE.Group();armL.position.set(-.235,.31,0);torso.add(armL);
+ const upperL=cylinder(armL,.085,.065,.36,jacket,0,-.18,0);upperL.rotation.z=-.12;
+ const foreL=cylinder(armL,.065,.052,.34,jacket,-.04,-.48,.08);foreL.rotation.z=-.28;
+ sphere(armL,.055,skin,-.09,-.65,.13);
+ const armR=new THREE.Group();armR.position.set(.235,.31,0);torso.add(armR);
+ const upperR=cylinder(armR,.085,.065,.36,jacket,0,-.18,0);upperR.rotation.z=.12;
+ const foreR=cylinder(armR,.065,.052,.34,jacket,.04,-.48,.08);foreR.rotation.z=.28;
+ sphere(armR,.055,skin,.09,-.65,.13);
+ // tailored legs with tapered lower legs and polished shoes
+ const legL=new THREE.Group();legL.position.set(-.12,.82,0);root.add(legL);
+ cylinder(legL,.105,.085,.58,trousers,0,-.29,0);cylinder(legL,.085,.07,.32,trousers,0,-.68,.015);
+ box(legL,.19,.105,.34,shoe,0,-.83,.11);
+ const legR=new THREE.Group();legR.position.set(.12,.82,0);root.add(legR);
+ cylinder(legR,.105,.085,.58,trousers,0,-.29,0);cylinder(legR,.085,.07,.32,trousers,0,-.68,.015);
+ box(legR,.19,.105,.34,shoe,0,-.83,.11);
  root.userData={legL,legR,armL,armR,torso};return root;
 }
 function buildDepartment(d,index){
@@ -140,7 +179,7 @@ function buildDepartment(d,index){
  // branded room sign
  const label=textSprite(d.name,d.color);label.position.set(0,3.25,-3.12);label.scale.set(3.5,.62,1);g.add(label);
  box(g,2.3,.035,.055,accent,0,3.03,-3.08);
- makeDesk(g,-1.55,-.55);makeDesk(g,1.55,-.55);
+ addSuiteCharacter(g,d,index);makeDesk(g,-1.55,-.55,index);makeDesk(g,1.55,-.55,index+1);
  const personA=makePerson(g,[0x526d65,0x8c795b,0x536b7b,0x76695d][index%4],.76);personA.position.set(-1.55,.26,1.25);personA.rotation.y=Math.PI;
  const personB=makePerson(g,[0x687f75,0x9d8d70,0x728a92,0x88766b][index%4],.72);personB.position.set(1.55,.26,1.25);personB.rotation.y=Math.PI;
  // discreet plant in the rear corner
@@ -172,7 +211,7 @@ function addExteriorTree(parent,x,z,scale=1){
  const top=sphere(parent,.7,leaf2,x,3.0,z);top.scale.set(1,1.25,1);
 }
 function addFacade(){
- const facadeGlass=new THREE.MeshPhysicalMaterial({color:0x9fb8b0,transparent:true,opacity:.19,roughness:.12,metalness:.24,side:THREE.DoubleSide,clearcoat:1,clearcoatRoughness:.08});
+ const facadeGlass=new THREE.MeshPhysicalMaterial({color:0xaac4bb,transparent:true,opacity:.12,roughness:.075,metalness:.12,side:THREE.DoubleSide,clearcoat:1,clearcoatRoughness:.04});
  const cladding=mat(0x252f2c,.34,.32),doorGlass=new THREE.MeshPhysicalMaterial({color:0xc2d4cc,transparent:true,opacity:.38,roughness:.08,metalness:.2,side:THREE.DoubleSide});
  // solid graphite base band makes the glazed pavilion read as a real building
  box(building,52,.62,.34,cladding,0,.34,20.65);box(building,52,.62,.34,cladding,0,.34,-20.65);
@@ -229,8 +268,9 @@ function build(){
  for(const z of [-20.7,20.7])box(building,52,.22,.2,trimMat,0,5.55,z);
  // perimeter columns and ceiling ribs with soft architectural lighting
  for(let x=-24;x<=24;x+=8){box(building,.14,5.5,.14,trimMat,x,2.75,-20.35);box(building,.14,5.5,.14,trimMat,x,2.75,20.35)}
- for(let x=-20;x<=20;x+=5){box(building,.055,.08,39,trimMat,x,5.42,0);const light=new THREE.PointLight(0xe6dfcc,.3,17);light.position.set(x,5.1,0);building.add(light)}
- // Twelve suites arranged around the perimeter, opening towards the central atrium
+ // Exposed perimeter ring beam; keep the central roofline open and visually clean.
+ for(const x of [-24,24]){const light=new THREE.PointLight(0xe6dfcc,.42,18);light.position.set(x,5.1,0);building.add(light)}
+ // Twelve individually dressed suites arranged around the perimeter, opening towards the central atrium
  defs.forEach(buildDepartment);
  // Central market wall, integrated into the north end of the atrium
  box(building,18,.32,.7,mats.dark,0,3.3,-7.1);box(building,18,.08,.12,trimMat,0,4.98,-7.1);
@@ -250,10 +290,8 @@ function build(){
  for(const x of [-2.25,2.25]){box(lounge,2.25,.55,.82,leatherMat,x,.53,-.7);box(lounge,2.25,.55,.82,leatherMat,x,.53,1.25)}
  box(lounge,1.5,.32,1.25,mats.walnut,0,.38,.25);addPlant(lounge,-3,2.2);addPlant(lounge,3,-2.2);
  const loungeSign=textSprite('RECEPTION  /  PRIVATE CLIENT LOUNGE',0xe1d1ae);loungeSign.position.set(0,2.55,-2.7);lounge.add(loungeSign);
- // Feature ceiling raft above the trading floor
- box(building,22,.16,13,mat(0x1d2724,.5,.18),0,5.05,0);
- for(let x=-9;x<=9;x+=3){box(building,.035,.035,11,trimMat,x,4.95,0)}
- const centreLight=new THREE.PointLight(0xe8dfc9,1.2,24);centreLight.position.set(0,4.2,0);building.add(centreLight);
+ // The open trading hall is crowned by a sculptural suspended bronze light, not a low ceiling raft.
+ const centreLight=new THREE.PointLight(0xe8dfc9,1.45,30);centreLight.position.set(0,4.2,0);building.add(centreLight);
  addPlant(building,-18,10);addPlant(building,18,-10);
  addFacade();
 }
@@ -329,7 +367,7 @@ function makeWalker(index){
 }
 for(let i=0;i<8;i++)makeWalker(i);
 const raycaster=new THREE.Raycaster(),pointer=new THREE.Vector2();let selected=null,motionEnabled=true;
-function setSize(){const r=wrap.getBoundingClientRect();renderer.setSize(r.width,r.height,false);camera.aspect=r.width/r.height;camera.fov=r.width<700?44:34;camera.updateProjectionMatrix()}const isMobile=()=>window.matchMedia('(max-width:700px)').matches;new ResizeObserver(setSize).observe(wrap);setSize();
+function setSize(){const r=wrap.getBoundingClientRect();renderer.setSize(r.width,r.height,false);camera.aspect=r.width/r.height;camera.fov=r.width<700?40:32;camera.updateProjectionMatrix()}const isMobile=()=>window.matchMedia('(max-width:700px)').matches;new ResizeObserver(setSize).observe(wrap);setSize();
 function cameraTo(target,dist){const dir=new THREE.Vector3(1,.62,1).normalize();camera.position.copy(target.clone().addScaledVector(dir,dist));controls.target.copy(target);controls.update()}
 function focusDepartment(d){const o=roomObjects.find(x=>x.dept.id===d.id);if(!o)return;selected=d;cameraTo(o.group.position.clone().add(new THREE.Vector3(0,1.5,0)),isMobile()?15:12);renderSelection();renderRails();document.getElementById('sceneTitle').textContent=d.name+' · Office suite';document.getElementById('sceneDesc').textContent='One connected trading floor · '+d.role+'. Explore the surrounding office and return to the full floor.';document.getElementById('buildingBtn').classList.remove('active');document.getElementById('allFloorsBtn').classList.remove('active')}
 function reset(){selected=null;cameraTo(new THREE.Vector3(0,1.2,0),isMobile()?62:58);renderSelection();renderRails();document.getElementById('sceneTitle').textContent='The Trading Headquarters · Full floor';document.getElementById('sceneDesc').textContent='One connected floor · 12 departments · shared trading hall and agent walkways.';document.getElementById('buildingBtn').classList.add('active');document.getElementById('allFloorsBtn').classList.remove('active')}
