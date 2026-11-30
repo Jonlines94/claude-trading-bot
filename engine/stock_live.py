@@ -165,6 +165,11 @@ class StockRunner:
         free = K - len(st["pos"]) - len(st["pending_buy"])
         from pathlib import Path as _P
         halted = _P(self.cfg["risk"]["kill_switch_path"]).exists()
+        if not isinstance(self.client, SimT212):
+            issues = self.firm.data_ops.check({k: v for k, v in uni.items() if k in members or k == "SPY"}, "stocks", 5)
+            if any("stale" in x for x in issues):
+                halted = True
+                alert(f"data ops: {issues[0]} — no new stock buys today", "warn")
         if risk_on and free > 0 and not halted:
             cands = []
             for sym in members:

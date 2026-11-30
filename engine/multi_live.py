@@ -186,6 +186,7 @@ class MultiRunner:
                 time.sleep(0.05)
         pos = registry.get_state(self.key) or {}
         prices = {s: float(f.close.iloc[-1]) for s, f in frames.items() if len(f)}
+        data_issues = self.firm.data_ops.check(frames, "crypto", max_age_days=1.0) if frames else ["no data"]
         bpd = 6
         info = {}
         for s, f in frames.items():
@@ -252,6 +253,9 @@ class MultiRunner:
                                                            next(iter(info.values()))["bar"].name if info else None)
         if not ok and free > 0:
             alert(f"new entries blocked: {why}", "warn")
+        if data_issues and any("stale" in x or "no data" in x for x in data_issues):
+            ok = False
+            alert(f"data ops: {data_issues[0]} — no new crypto entries this bar", "warn")
         if ok and risk_on and free > 0:
             cands = []
             one = M.get("one_position_per_coin", True)
