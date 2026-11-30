@@ -63,12 +63,12 @@ const defs=[
 ];
 const status={};defs.forEach(d=>status[d.id]={status:'monitoring',task:'Monitoring for next scheduled task',events:[]});
 const canvas=document.getElementById('building'),wrap=canvas.parentElement;
-const renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:true});renderer.setPixelRatio(Math.min(devicePixelRatio,1.75));renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.18;
+const renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:true});renderer.setPixelRatio(Math.min(devicePixelRatio,1.8));renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.18;
 const scene=new THREE.Scene();scene.background=new THREE.Color(0x111a19);scene.fog=new THREE.Fog(0x111a19,58,125);
 const camera=new THREE.PerspectiveCamera(35,1,.1,180);camera.position.set(48,31,58);
 const controls=new OrbitControls(camera,canvas);controls.enableDamping=true;controls.dampingFactor=.075;controls.target.set(0,1.2,0);controls.minDistance=9;controls.maxDistance=115;controls.maxPolarAngle=Math.PI*.47;controls.minPolarAngle=.12;
 scene.add(new THREE.HemisphereLight(0xe5eee8,0x111a18,1.95));
-const key=new THREE.DirectionalLight(0xf2e9d6,3.6);key.position.set(-22,35,24);key.castShadow=true;key.shadow.mapSize.set(2048,2048);scene.add(key);
+const key=new THREE.DirectionalLight(0xf2e9d6,3.6);key.position.set(-22,35,24);key.castShadow=true;key.shadow.mapSize.set(3072,3072);key.shadow.radius=4;key.shadow.camera.left=-38;key.shadow.camera.right=38;key.shadow.camera.top=38;key.shadow.camera.bottom=-38;scene.add(key);
 const fill=new THREE.DirectionalLight(0xc0d5ca,1.45);fill.position.set(24,18,-25);scene.add(fill);
 const mat=(color,rough=.6,metal=0)=>new THREE.MeshStandardMaterial({color,roughness:rough,metalness:metal});
 const mats={floor:mat(0x454d48,.34,.12),floorLine:mat(0x8f9d91,.32,.48),stone:mat(0x69716a,.42,.1),walnut:mat(0x46382d,.34,.12),dark:mat(0x0d1415,.24,.3),glass:new THREE.MeshPhysicalMaterial({color:0xb8cec4,transparent:true,opacity:.105,roughness:.08,metalness:.18,side:THREE.DoubleSide,clearcoat:.8}),brass:mat(0xb6a17a,.24,.65),chair:mat(0x202a28,.36,.12),screen:new THREE.MeshStandardMaterial({color:0x9cb8ad,emissive:0x254b43,emissiveIntensity:.72}),skin:mat(0xd4ad8a,.75),white:mat(0xe1e5dc,.32,.08)};
@@ -83,8 +83,8 @@ const grain=makeGrainTexture();mats.floor.bumpMap=grain;mats.floor.bumpScale=.03
 mats.stone.bumpMap=grain;mats.stone.bumpScale=.025;
 const building=new THREE.Group();scene.add(building);const roomObjects=[],pickables=[],walkers=[];
 function box(parent,w,h,d,material,x,y,z,opts={}){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),material);m.position.set(x,y,z);m.castShadow=opts.cast!==false;m.receiveShadow=true;parent.add(m);return m}
-function cylinder(parent,r1,r2,h,material,x,y,z){const m=new THREE.Mesh(new THREE.CylinderGeometry(r1,r2,h,10),material);m.position.set(x,y,z);m.castShadow=true;parent.add(m);return m}
-function sphere(parent,r,material,x,y,z){const m=new THREE.Mesh(new THREE.SphereGeometry(r,12,10),material);m.position.set(x,y,z);parent.add(m);return m}
+function cylinder(parent,r1,r2,h,material,x,y,z){const m=new THREE.Mesh(new THREE.CylinderGeometry(r1,r2,h,24),material);m.position.set(x,y,z);m.castShadow=true;parent.add(m);return m}
+function sphere(parent,r,material,x,y,z){const m=new THREE.Mesh(new THREE.SphereGeometry(r,20,16),material);m.position.set(x,y,z);parent.add(m);return m}
 function textSprite(txt,color=0xe4d2a8){const c=document.createElement('canvas');c.width=640;c.height=128;const ctx=c.getContext('2d');ctx.fillStyle='#0b1211e8';ctx.strokeStyle='#9b8052';ctx.lineWidth=2;ctx.beginPath();ctx.roundRect(4,4,632,120,10);ctx.fill();ctx.stroke();ctx.font='600 31px Arial';ctx.fillStyle='#'+color.toString(16).padStart(6,'0');ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(txt.toUpperCase(),320,64,590);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;const s=new THREE.Sprite(new THREE.SpriteMaterial({map:t,transparent:true,depthTest:false}));s.scale.set(4.3,.86,1);return s}
 const positions=[
 {x:-15,z:-15,rot:0},{x:-5,z:-15,rot:0},{x:5,z:-15,rot:0},{x:15,z:-15,rot:0},
