@@ -4,14 +4,48 @@ Read-mostly. The only actions exposed are: promote an APPROVED version to PAPER,
 and the kill switch. Promotion to LIVE is CLI-only on purpose (lockbox + paper record checks).
 """
 from __future__ import annotations
+import base64
+import hmac
+import os
 from pathlib import Path
 
-from fastapi import FastAPI, HTTPException
-from fastapi.responses import FileResponse
+from fastapi import FastAPI, HTTPException, Request
+from fastapi.responses import FileResponse, PlainTextResponse
 
 from . import load_config, registry
 
-app = FastAPI(title="Loop Engine")
+app = FastAPI(title="Loop Engine", docs_url=None, redoc_url=None, openapi_url=None)
+
+
+@app.middleware("http")
+async def dashboard_access_control(request: Request, call_next):
+    """Require HTTP Basic Auth for every dashboard/API route; health probe is public."""
+    if request.url.path == "/healthz":
+        return await call_next(request)
+    username = os.environ.get("DASHBOARD_USERNAME", "")
+    password = os.environ.get("DASHBOARD_PASSWORD", "")
+    if not username or not password:
+        return PlainTextResponse("Dashboard access is not configured.", status_code=503)
+    supplied = request.headers.get("authorization", "")
+    valid = False
+    if supplied.startswith("Basic "):
+        try:
+            decoded = base64.b64decode(supplied[6:], validate=True).decode("utf-8")
+            supplied_user, supplied_password = decoded.split(":", 1)
+            valid = hmac.compare_digest(supplied_user, username) and hmac.compare_digest(supplied_password, password)
+        except (ValueError, UnicodeDecodeError):
+            valid = False
+    if not valid:
+        return PlainTextResponse(
+            "Authentication required.", status_code=401,
+            headers={"WWW-Authenticate": 'Basic realm="Loop Engine Office", charset="UTF-8"'},
+        )
+    return await call_next(request)
+
+
+@app.get("/healthz")
+def healthz():
+    return {"status": "ok"}
 CFG = load_config()
 STATIC = Path(__file__).parent / "static"
 
