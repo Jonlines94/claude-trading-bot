@@ -53,6 +53,51 @@ def overview():
     }
 
 
+@app.get("/firm")
+def firm_page():
+    return FileResponse(STATIC / "firm.html")
+
+
+@app.get("/api/firm/full")
+def firm_full():
+    """Everything Firm HQ draws: memo trail, trades, book value history, open positions, settings."""
+    from .firm.firm import memos
+    trades = [{"mode": t["mode"], **(t["record"] or {})} for t in registry.live_trades(5000)]
+    eq = {b: registry.get_state(f"equity_history_{b}", []) for b in ("crypto", "stocks")}
+    pos = {"crypto": [], "stocks": []}
+    for mode in ("paper", "testnet", "live"):
+        for k, p in (registry.get_state(f"multi_positions_{mode}") or {}).items():
+            s_, n = k.split("|")
+            pos["crypto"].append({"symbol": s_, "strategy": n, "qty": p["qty"], "entry": p["entry"], "stop": p["stop"],
+                                  "target": p.get("target"), "since": str(p.get("t0"))[:10], "last": p.get("last", p["entry"])})
+    for mode in ("demo", "live"):
+        for s_, p in (registry.get_state(f"stocks_{mode}") or {}).get("pos", {}).items():
+            pos["stocks"].append({"symbol": s_, "strategy": CFG["stocks"].get("strategy"), "qty": p["qty"], "entry": p["entry"],
+                                  "stop": p["stop"], "target": p.get("target"), "since": str(p.get("t0"))[:10],
+                                  "last": p.get("last", p["entry"])})
+    from .firm.firm import effective_settings
+    return {"generated": registry.now()[:10], "start": (eq["crypto"] or eq["stocks"] or [[registry.now()[:10]]])[0][0],
+            "memos": memos(3000), "trades": trades, "equity": eq, "positions": pos, "config": effective_settings(CFG)}
+
+
+@app.post("/api/firm/settings")
+def firm_settings(patch: dict):
+    """Board-level overrides from Firm HQ (validated; stored in the registry, read by every department)."""
+    allowed = {"ai_provider": lambda v: v in ("rules", "ollama", "anthropic"),
+               "max_new": lambda v: isinstance(v, int) and 0 <= v <= 99,
+               "blocked": lambda v: isinstance(v, list) and all(isinstance(x, str) and len(x) < 20 for x in v),
+               "tiers_on": lambda v: isinstance(v, bool)}
+    cur = registry.get_state("firm_overrides", {}) or {}
+    for k, v in patch.items():
+        if k not in allowed or not allowed[k](v):
+            raise HTTPException(400, f"bad setting {k}")
+        cur[k] = v
+    registry.set_state("firm_overrides", cur)
+    from .firm.firm import memo
+    memo("board", "settings", "Board changed firm settings", "UPDATED", patch, to="all")
+    return {"ok": True, "overrides": cur}
+
+
 @app.get("/api/firm")
 def firm():
     from .firm.backoffice import org_status

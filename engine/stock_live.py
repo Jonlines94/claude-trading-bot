@@ -79,6 +79,7 @@ class StockRunner:
         """uni: symbol → daily OHLCV up to the latest CLOSED session. members: current S&P 500."""
         st = self._st()
         M = self.M
+        self.firm = Firm(self.cfg)            # pick up board overrides from Firm HQ
         tmap = self._tmap(list(uni))
         last = {s: d.iloc[-1] for s, d in uni.items() if len(d)}
         today = max(d.index[-1] for d in uni.values()) if asof is None else asof
@@ -194,7 +195,7 @@ class StockRunner:
                    "equity": eq_usd, "book_drawdown_pct": (st.get("peak", 0) - total_gbp) / st["peak"] * 100 if st.get("peak") else 0.0,
                    "open_positions": len(st["pos"]) + len(st["pending_buy"]), "max_positions": K, "min_notional": 5,
                    "etfs": set(_stocks.ETFS), "pending_symbols": set(st["pending_buy"]) | set(st["pending_sell"]),
-                   "blocked": set(self.cfg.get("firm", {}).get("blocked_symbols", []))}
+                   "blocked": set(self.firm.cfg["firm"].get("blocked_symbols", []))}
             approved = self.firm.review_entries("stocks", ideas, ctx, free)
             # BUY DESK
             budget = cash_usd
@@ -218,6 +219,12 @@ class StockRunner:
         if dd >= lim and not ks.exists():
             ks.touch()
             alert(f"CIRCUIT BREAKER (stocks): account {dd:.1f}% below peak — new buys halted.", "error")
+        for s_, p in st["pos"].items():
+            if s_ in last:
+                p["last"] = float(last[s_].close)
+        if not isinstance(self.client, SimT212):
+            h = registry.get_state("equity_history_stocks", []) or []
+            h.append([str(today)[:10], round(total_gbp * fx, 2)]); registry.set_state("equity_history_stocks", h[-4000:])
         self._save(st)
         if not isinstance(self.client, SimT212):
             try:

@@ -296,7 +296,21 @@ python cli.py firm daily       # run operations, audit and reporting now
 # config.yaml → firm.ai_provider: ollama | anthropic   (turn on the AI committee)
 # config.yaml → firm.risk.<book>.drawdown_tiers: [[15, 0.5], [25, 0]]   (tighter risk dept, optional)
 ```
-The dashboard has a **Firm** panel showing the departments and the live memo trail.
+### Firm HQ — the interactive control room (`http://<mac-mini>:8787/firm`)
+* **The route:** every trade ticket travels Research → Compliance → Risk → CIO → AI committee → Buy desk → Sell desk.
+  Green tickets clear, orange ones drop off at the desk that stopped them, blue ones are exits. The back office
+  (Data ops, Operations, Audit, Reporting, Board) runs on the line beneath.
+* **Timeline:** scrub or press Play for a time-lapse of the firm's history (2 days, 1 week or 1 month per second).
+* **Click a department** for its job, its authority, its recent decisions and its controls. These are written to the
+  registry and obeyed on the next run:
+  * AI committee provider (off / Ollama / Claude)
+  * CIO's new-positions-per-run cap
+  * Compliance restricted list
+  * Risk drawdown size cuts
+  * Board kill switch
+* **Ticket inspector:** click any ticket or memo to see every department's stamp and reason.
+* **Books:** crypto and stocks value charts, closed-trade stats and open positions with stops.
+* **Memo trail:** filter by book, decisions, stopped ideas, exits, fills, audit, operations or board.
 
 ## Running unattended for years
 * **Docker** `restart: unless-stopped` brings everything back after reboots and power cuts. Put the Mac mini on a UPS.

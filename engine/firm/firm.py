@@ -262,10 +262,30 @@ class Audit:
 
 
 # ================================================================ the firm
+TIERS = [[15, 0.5], [25, 0.0]]
+
+
+def effective_settings(cfg: dict) -> dict:
+    """config.yaml firm settings with the board's overrides from Firm HQ applied."""
+    F = cfg.get("firm", {})
+    o = registry.get_state("firm_overrides", {}) or {}
+    return {"ai_provider": o.get("ai_provider", F.get("ai_provider", "rules")),
+            "max_new": o.get("max_new", F.get("max_new_positions_per_day", 99)),
+            "blocked": o.get("blocked", F.get("blocked_symbols", [])),
+            "tiers_on": o.get("tiers_on", bool(F.get("risk", {}).get("crypto", {}).get("drawdown_tiers"))),
+            "crypto_risk": F.get("risk", {}).get("crypto", {}), "stocks_risk": F.get("risk", {}).get("stocks", {})}
+
+
 class Firm:
     def __init__(self, cfg: dict):
+        import copy
+        cfg = copy.deepcopy(cfg)
+        e = effective_settings(cfg)
+        F = cfg.setdefault("firm", {})
+        F["ai_provider"], F["max_new_positions_per_day"], F["blocked_symbols"] = e["ai_provider"], e["max_new"], e["blocked"]
+        for b in ("crypto", "stocks"):
+            F.setdefault("risk", {}).setdefault(b, {})["drawdown_tiers"] = TIERS if e["tiers_on"] else []
         self.cfg = cfg
-        F = cfg.get("firm", {})
         self.compliance = Compliance()
         self.risk = {b: Risk({**cfg["risk"], **F.get("risk", {}).get(b, {})}) for b in ("crypto", "stocks")}
         self.cio = PortfolioManager(F.get("max_new_positions_per_day", 99))

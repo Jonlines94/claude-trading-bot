@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Firm HQ</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: an operations floor for an AI-run fund, dense and calm
+   IDEA a transit line: every trade ticket rides one route through the departments, rejected tickets get off where they were stopped
+   PICTURE the live route with tickets travelling it, back office as a second line beneath, scrubbable timeline
+   COLOUR sky field #4fb3e8 band, white ground, ink #10223a, orange #ff7a1a for vetoes and escalations; night #0b1726
+   TYPE Outfit 600 display + Inter text
+   LAYOUT sky band with finding + figures; full-width route; then department desk and ticket inspector side by side; books; memo trail */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0b1726);--ink:light-dark(#10223a,#e8eef6);--sky:light-dark(#4fb3e8,#123a5c);--sky2:light-dark(#d9eefb,#11263d);--line:light-dark(#c9d6e2,#27405c);--mute:light-dark(#566a80,#93a8bf);--or:#ff7a1a;--ok:light-dark(#0f7a52,#3fd39a);--card:light-dark(#f4f8fb,#0f2033)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Outfit,Inter,sans-serif;font-weight:600;letter-spacing:-.02em;margin:0}
+h1{font-size:clamp(28px,4vw,44px);line-height:1.05;text-wrap:balance;max-width:22ch}
+h2{font-size:20px;line-height:1.2}
+.band{padding:clamp(20px,3vw,40px) max(4vw,16px)}
+.top{background:var(--sky);color:light-dark(#0b1b2e,#e8eef6)}
+.top .grid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:24px;align-items:end;max-width:1240px;margin:auto}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(9em,1fr));gap:10px}
+.kpi{background:light-dark(#ffffffcc,#0b1726aa);border-radius:10px;padding:10px 12px}
+.kpi b{display:block;font:600 clamp(20px,2.4vw,28px)/1.1 Outfit,sans-serif;white-space:nowrap}
+.kpi span{font-size:13px;color:inherit;opacity:.8}
+.sub{margin:8px 0 0;max-width:60ch;opacity:.9}
+.wrap{max-width:1240px;margin:auto}
+.mode{font-size:13px;margin-top:10px;opacity:.85}
+.route{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 12px 6px}
+.fig{position:relative;height:300px}
+.fig svg{position:absolute;inset:0;width:100%;height:100%}
+svg text{paint-order:stroke;stroke:var(--card);stroke-width:4px;font:13px Inter,sans-serif;fill:var(--ink)}
+.ctl{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:8px 4px}
+button,select,input[type=text],input[type=number]{font:inherit;font-size:15px;min-height:40px;border-radius:9px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:6px 12px}
+button{cursor:pointer;font-weight:500}
+button:hover{border-color:var(--ink)}
+button:focus-visible,select:focus-visible,input:focus-visible,.st:focus-visible{outline:3px solid var(--sky);outline-offset:2px}
+button.primary{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+button.danger{border-color:var(--or);color:var(--or)}
+input[type=range]{flex:1 1 200px;accent-color:var(--or);min-height:40px}
+.clock{font:600 16px Outfit,sans-serif;white-space:nowrap;min-width:7.5em}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;margin-top:16px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px}
+.panel h2{margin-bottom:6px}
+.muted{color:var(--mute);font-size:13px}
+.pill{display:inline-block;border-radius:99px;padding:2px 9px;font-size:12px;font-weight:600;border:1px solid currentColor;white-space:nowrap}
+.pass{color:var(--ok)}.rej{color:var(--or)}
+.trail{list-style:none;padding:0;margin:10px 0 0}
+.trail li{display:grid;grid-template-columns:8.5em minmax(0,1fr) auto;gap:10px;padding:7px 0;border-top:1px solid var(--line);align-items:center}
+.rows{max-height:320px;overflow:auto}
+.row{display:grid;grid-template-columns:5.6em minmax(0,1fr) auto;gap:10px;padding:7px 2px;border-top:1px solid var(--line);font-size:14px;cursor:pointer;align-items:center}
+.row:hover{background:light-dark(#eaf3fa,#14304d)}
+.row time{color:var(--mute);font-variant-numeric:tabular-nums;white-space:nowrap}
+.field{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
+.field label{font-size:14px;font-weight:500;min-width:9em}
+.books{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;margin-top:16px}
+.chart{position:relative;height:190px}
+.chart svg{position:absolute;inset:0;width:100%;height:100%}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{text-align:left;padding:6px 6px;border-top:1px solid var(--line)}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.scroll{overflow-x:auto}
+.filters{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.note{font-size:13px;color:var(--mute);margin-top:8px}
+@media(max-width:860px){.top .grid,.two,.books{grid-template-columns:minmax(0,1fr)}.fig{height:430px}}
+@media(prefers-reduced-motion:reduce){.tok{transition:none!important}}
+</style>
+</head>
+<body>
+<section class="band top">
+  <div class="grid">
+    <div>
+      <h1 id="headline">The firm is open</h1>
+      <p class="sub" id="lede">Every trade idea rides one route through the departments. Tickets stopped by a desk get off where they were stopped.</p>
+      <div class="mode" id="mode"></div>
+    </div>
+    <div class="kpis" id="kpis"></div>
+  </div>
+</section>
+
+<section class="band wrap" style="padding-top:20px">
+  <div class="route">
+    <div class="fig" id="fig"><svg id="map" role="img" aria-label="Trade ticket route through the firm's departments"></svg></div>
+    <div class="ctl">
+      <button class="primary" id="play" aria-label="Play replay">Play</button>
+      <select id="speed" aria-label="Replay speed"><option value="2">2 days/s</option><option value="7" selected>1 week/s</option><option value="30">1 month/s</option></select>
+      <input type="range" id="scrub" min="0" max="1000" value="1000" aria-label="Timeline">
+      <span class="clock" id="clock">—</span>
+    </div>
+  </div>
+
+  <div class="two">
+    <div class="panel" id="desk"></div>
+    <div class="panel">
+      <h2>Ticket inspector</h2>
+      <div class="muted">Click a ticket in the trail below, or a dot on the route.</div>
+      <div id="ticket"><p class="muted">No ticket selected.</p></div>
+    </div>
+  </div>
+
+  <div class="books">
+    <div class="panel"><h2 id="h-crypto">Crypto book</h2><div class="muted" id="s-crypto"></div><div class="chart"><svg id="c-crypto" aria-label="Crypto book value"></svg></div><div class="scroll"><table id="t-crypto"></table></div></div>
+    <div class="panel"><h2 id="h-stocks">Stocks book</h2><div class="muted" id="s-stocks"></div><div class="chart"><svg id="c-stocks" aria-label="Stocks book value"></svg></div><div class="scroll"><table id="t-stocks"></table></div></div>
+  </div>
+
+  <div class="panel" style="margin-top:16px">
+    <h2>Memo trail</h2>
+    <div class="filters" id="filters"></div>
+    <div class="rows" id="feed"></div>
+  </div>
+</section>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const money=v=>"$"+Number(v||0).toLocaleString("en-GB",{maximumFractionDigits:0});
+const D=[
+ {k:"research",n:"Research",r:"Proposes trades from strategy signals; nightly loop proposes better strategy versions.",a:"Proposes only",line:0},
+ {k:"compliance",n:"Compliance",r:"Hard rules: approved strategies, restricted list, no US ETFs (UK), minimums, duplicate-order guard, kill switch.",a:"Code · can reject",line:0},
+ {k:"risk",n:"Risk",r:"Position caps, maximum stop distance, optional drawdown-based size cuts.",a:"Code · shrink or reject only",line:0},
+ {k:"cio",n:"CIO",r:"Ranks what survived, caps new positions per run, final allocation.",a:"Code · approve or defer",line:0},
+ {k:"ai_committee",n:"AI committee",r:"Reviews the CIO's list with an LLM (Ollama or Claude).",a:"AI · may only veto or shrink",line:0},
+ {k:"buy_desk",n:"Buy desk",r:"Executes entries: Binance with OCO stops, Trading 212 queued orders plus GTC stops.",a:"Code · executes approved trades",line:0},
+ {k:"sell_desk",n:"Sell desk",r:"Exits: stops, targets, trend breaks. Never blocked by anyone.",a:"Code · always allowed",line:0},
+ {k:"data_ops",n:"Data ops",r:"Price feeds; stale or broken data blocks new buys.",a:"Code",line:1},
+ {k:"operations",n:"Operations",r:"Daily reconciliation: our positions against the broker's, every holding has a live stop.",a:"Code · escalates breaks",line:1},
+ {k:"internal_audit",n:"Internal audit",r:"Live results against the backtest's expected edge; flags strategy decay.",a:"Code · escalates decay",line:1},
+ {k:"reporting",n:"Reporting",r:"Daily report written from the memo trail.",a:"Code (+ optional AI narrative)",line:1},
+ {k:"board",n:"Board (you)",r:"Only sees escalations: circuit breaker, reconciliation breaks, strategy decay, promotions to live.",a:"You",line:1}];
+const byK=Object.fromEntries(D.map(d=>[d.k,d]));
+let DATA=null,LIVE=false,memos=[],tickets=[],T0=0,T1=0,now=0,playing=false,sel="cio",bookF="all",deptF="all",tokens=[],lastFrame=0;
+
+function stop(t){const tr=t.body.trail||[];const bad=tr.find(x=>["reject","veto","defer"].includes(x[1]));return bad?bad[0]:"buy_desk"}
+function prep(d){
+  DATA=d;memos=(d.memos||[]).slice().sort((a,b)=>a.created<b.created?-1:1);
+  memos.forEach(m=>{m.t=Date.parse(m.created.length<=10?m.created+"T12:00:00":m.created)});
+  tickets=memos.filter(m=>m.kind==="trade_decision");
+  T0=memos.length?memos[0].t:Date.now();T1=memos.length?memos[memos.length-1].t:Date.now();now=T1;
+}
+function upto(){return memos.filter(m=>m.t<=now)}
+
+function kpis(){
+  const m=upto(),tk=m.filter(x=>x.kind==="trade_decision"),buys=tk.filter(x=>x.decision==="BUY"),no=tk.length-buys.length;
+  const ex=m.filter(x=>x.kind==="exit"),escl=m.filter(x=>x.kind==="escalation");
+  const last=b=>{const e=(DATA.equity||{})[b]||[];let v=e.length?e[0][1]:0;for(const p of e){if(Date.parse(p[0])<=now)v=p[1]}return v};
+  const c=last("crypto"),s=last("stocks");
+  $("#headline").textContent=`${buys.length} trades cleared every desk, ${no} ideas were stopped`;
+  $("#kpis").innerHTML=[[money(c+s),"firm value (both books)"],[money(c),"crypto book"],[money(s),"stocks book"],[ex.length,"exits by the sell desk"],[escl.length,escl.length?"board escalations":"board escalations (none)"],[tk.length?Math.round(100*buys.length/tk.length)+"%":"—","ideas approved"]]
+    .map(([v,l])=>`<div class="kpi"><b>${esc(v)}</b><span>${esc(l)}</span></div>`).join("");
+  $("#clock").textContent=new Date(now).toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"});
+}
+
+/* ---------- the route ---------- */
+function layout(W,H){
+  const vertical=W<600, main=D.filter(d=>!d.line), back=D.filter(d=>d.line);
+  const pos={};
+  if(!vertical){
+    const x0=60,x1=W-60,y=H*0.36;main.forEach((d,i)=>pos[d.k]={x:x0+(x1-x0)*i/(main.length-1),y});
+    const y2=H*0.80;back.forEach((d,i)=>pos[d.k]={x:x0+(x1-x0)*(i+.5)/back.length,y:y2});
+  }else{
+    const y0=30,y1=H-30,x=W*0.30;main.forEach((d,i)=>pos[d.k]={x,y:y0+(y1-y0)*i/(main.length-1)});
+    const x2=W*0.78;back.forEach((d,i)=>pos[d.k]={x:x2,y:y0+(y1-y0)*(i+.5)/back.length});
+  }
+  return {pos,vertical};
+}
+function counts(){
+  const c={};D.forEach(d=>c[d.k]=0);
+  for(const m of upto()){
+    if(m.kind==="trade_decision"){c.research++;for(const t of (m.body.trail||[])){if(t[0]!=="research")c[t[0]]=(c[t[0]]||0)+1}}
+    else c[m.dept]=(c[m.dept]||0)+1;
+  }return c}
+function drawMap(){
+  const s=$("#map"),W=s.clientWidth,H=s.clientHeight;if(!W)return;
+  const {pos,vertical}=layout(W,H),c=counts(),main=D.filter(d=>!d.line),back=D.filter(d=>d.line);
+  const path=a=>a.map((d,i)=>(i?"L":"M")+pos[d.k].x+" "+pos[d.k].y).join(" ");
+  let g=`<path d="${path(main)}" fill="none" stroke="var(--ink)" stroke-width="7" stroke-linecap="round"/>`;
+  g+=`<path d="${path(back)}" fill="none" stroke="var(--sky)" stroke-width="5" stroke-linecap="round" stroke-dasharray="2 10"/>`;
+  for(const d of D){
+    const p=pos[d.k],on=sel===d.k,r=d.line?10:13,ai=d.k==="ai_committee",lab=vertical?{x:p.x+(d.line?-18:20),a:d.line?"end":"start",y:p.y+4}:{x:p.x,a:"middle",y:p.y+(d.line?-20:-24)};
+    g+=`<g class="st" tabindex="0" role="button" aria-label="${esc(d.n)}" data-k="${d.k}" style="cursor:pointer">
+      <circle cx="${p.x}" cy="${p.y}" r="${r+9}" fill="transparent"/>
+      <circle cx="${p.x}" cy="${p.y}" r="${r}" fill="${on?"var(--or)":"var(--bg)"}" stroke="${ai?"var(--or)":d.line?"var(--sky)":"var(--ink)"}" stroke-width="${on?0:4}"/>
+      <text x="${lab.x}" y="${lab.y}" text-anchor="${lab.a}" style="font-weight:600">${esc(d.n)}</text>
+      <text id="cnt-${d.k}" x="${vertical?lab.x:p.x}" y="${vertical?lab.y+16:p.y+(d.line?28:32)}" text-anchor="${lab.a}" style="fill:var(--mute)">${c[d.k]||0}</text></g>`;
+  }
+  g+=`<g id="toks"></g>`;s.innerHTML=g;
+  s.querySelectorAll(".st").forEach(n=>{n.onclick=()=>{sel=n.dataset.k;render()};n.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();sel=n.dataset.k;render()}}});
+  s._pos=pos;
+}
+function updateCounts(){const c=counts();for(const d of D){const n=document.getElementById("cnt-"+d.k);if(n)n.textContent=c[d.k]||0}}
+let lastFeed=0;
+function spawn(m){
+  const route=["research","compliance","risk","cio","ai_committee","buy_desk"];
+  if(m.kind==="trade_decision"){const end=stop(m);tokens.push({m,stops:route.slice(0,route.indexOf(end)+1),i:0,p:0,bad:end!=="buy_desk"})}
+  else if(m.kind==="exit")tokens.push({m,stops:["buy_desk","sell_desk"],i:0,p:0,bad:false,exit:true});
+}
+function animate(ts){
+  const dt=Math.min(.1,(ts-(lastFrame||ts))/1000);lastFrame=ts;
+  if(playing){
+    const prev=now;now=Math.min(T1,now+dt*(+$("#speed").value)*864e5);
+    memos.filter(m=>m.t>prev&&m.t<=now).forEach(spawn);
+    if(now>=T1){playing=false;$("#play").textContent="Play"}
+    $("#scrub").value=Math.round(1000*(now-T0)/Math.max(1,T1-T0));kpis();
+    if(ts-lastFeed>800){lastFeed=ts;updateCounts();feed();books()}
+  }
+  const s=$("#map"),pos=s._pos,g=s.querySelector("#toks");
+  if(pos&&g){
+    tokens.forEach(t=>{t.p+=dt*3.2;while(t.p>=1&&t.i<t.stops.length-1){t.p-=1;t.i++}if(t.i>=t.stops.length-1){t.done=(t.done||0)+dt}});
+    tokens=tokens.filter(t=>(t.done||0)<1.2).slice(-60);
+    g.innerHTML=tokens.map(t=>{const a=pos[t.stops[t.i]],b=pos[t.stops[Math.min(t.i+1,t.stops.length-1)]],f=t.i>=t.stops.length-1?0:Math.min(1,t.p);
+      const x=a.x+(b.x-a.x)*f,y=a.y+(b.y-a.y)*f+(t.done&&t.bad?t.done*40:0),o=t.done?Math.max(0,1-t.done/1.2):1;
+      return `<circle class="tok" data-id="${t.m.id}" cx="${x}" cy="${y}" r="7" fill="${t.bad?"var(--or)":t.exit?"var(--sky)":"var(--ok)"}" stroke="var(--card)" stroke-width="2" opacity="${o}" style="cursor:pointer"/>`}).join("");
+    g.querySelectorAll(".tok").forEach(n=>n.onclick=()=>inspect(+n.dataset.id));
+  }
+  requestAnimationFrame(animate);
+}
+
+/* ---------- department desk ---------- */
+function settings(){try{return DATA.config||{}}catch(e){return {}}}
+async function save(patch){
+  Object.assign(DATA.config,patch);
+  if(LIVE){try{await fetch("/api/firm/settings",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(patch)})}catch(e){}}
+  desk();
+}
+function desk(){
+  const d=byK[sel],cfg=settings(),c=counts()[sel]||0;
+  const mine=upto().filter(m=>m.dept===sel||(m.kind==="trade_decision"&&(m.body.trail||[]).some(t=>t[0]===sel))).slice(-8).reverse();
+  let ctl="";
+  if(sel==="ai_committee")ctl=`<div class="field"><label for="f-ai">AI provider</label><select id="f-ai"><option value="rules">Off (rules only)</option><option value="ollama">Ollama on the Mac mini</option><option value="anthropic">Claude</option></select></div>`;
+  if(sel==="cio")ctl=`<div class="field"><label for="f-max">New positions per run</label><input type="number" id="f-max" min="0" max="99" style="width:6em"></div>`;
+  if(sel==="compliance")ctl=`<div class="field"><label for="f-block">Restricted list</label><input type="text" id="f-block" placeholder="e.g. DOGEUSDT, TSLA" style="flex:1 1 12em"><button id="f-bsave">Save</button></div>`;
+  if(sel==="risk")ctl=`<div class="field"><label for="f-tiers">Drawdown size cuts</label><select id="f-tiers"><option value="off">Off (as validated)</option><option value="on">Half size at 15% below peak, stop at 25%</option></select></div>`;
+  if(sel==="board")ctl=`<div class="field"><label>Kill switch</label><button class="danger" id="f-kill">Halt new trades</button><button id="f-resume">Resume</button></div>`;
+  const rej=mine.filter(m=>m.kind==="trade_decision"&&(m.body.trail||[]).some(t=>t[0]===sel&&["reject","veto","defer","resize"].includes(t[1]))).length;
+  $("#desk").innerHTML=`<h2>${esc(d.n)}</h2><div><span class="pill ${d.k==="ai_committee"||d.k==="board"?"rej":"pass"}">${esc(d.a)}</span></div>
+    <p style="margin:10px 0 0">${esc(d.r)}</p><p class="muted">${c} actions so far${rej?`, ${rej} stops in the recent list`:""}.</p>${ctl}
+    ${!LIVE&&ctl?`<p class="note">Preview: settings change here only. In your dashboard they go to the engine.</p>`:""}
+    <div class="rows" style="max-height:220px;margin-top:8px">${mine.map(row).join("")||'<p class="muted">Nothing yet at this point in time.</p>'}</div>`;
+  const ai=$("#f-ai");if(ai){ai.value=cfg.ai_provider||"rules";ai.onchange=()=>save({ai_provider:ai.value})}
+  const mx=$("#f-max");if(mx){mx.value=cfg.max_new??99;mx.onchange=()=>save({max_new:+mx.value})}
+  const bl=$("#f-block");if(bl){bl.value=(cfg.blocked||[]).join(", ");$("#f-bsave").onclick=()=>save({blocked:bl.value.split(/[,\s]+/).filter(Boolean).map(x=>x.toUpperCase())})}
+  const ti=$("#f-tiers");if(ti){ti.value=(cfg.tiers_on?"on":"off");ti.onchange=()=>save({tiers_on:ti.value==="on"})}
+  const k=$("#f-kill");if(k){k.onclick=()=>{if(LIVE)fetch("/api/kill/1",{method:"POST"});k.textContent="Halted"};$("#f-resume").onclick=()=>{if(LIVE)fetch("/api/kill/0",{method:"POST"});k.textContent="Halt new trades"}}
+  $("#desk").querySelectorAll(".row").forEach(r=>r.onclick=()=>inspect(+r.dataset.id));
+}
+
+/* ---------- ticket inspector ---------- */
+function inspect(id){
+  const m=memos.find(x=>x.id===id);if(!m)return;
+  const tr=m.body&&m.body.trail?m.body.trail:[[m.dept,m.decision,m.kind]];
+  const b=m.body||{};
+  $("#ticket").innerHTML=`<p style="margin:8px 0 0"><b>${esc(m.subject)}</b> · <span class="pill ${m.decision==="NO"?"rej":"pass"}">${esc(m.decision||m.kind)}</span></p>
+    <p class="muted">${esc(m.created.replace("T"," ").slice(0,16))}${b.price?` · price ${esc(Number(b.price).toPrecision(6))}`:""}${b.qty?` · proposed ${esc(Number(b.qty).toPrecision(4))}`:""}${b.approved_qty!=null?` · approved ${esc(Number(b.approved_qty).toPrecision(4))}`:""}${b.r!=null?` · result ${esc(Number(b.r).toFixed(2))}R`:""}</p>
+    <ul class="trail">${tr.map(t=>`<li><b>${esc((byK[t[0]]||{n:t[0]}).n)}</b><span class="muted">${esc(t[2])}</span><span class="pill ${["reject","veto","defer"].includes(t[1])?"rej":"pass"}">${esc(t[1])}</span></li>`).join("")}</ul>`;
+}
+
+/* ---------- books ---------- */
+function chart(id,series){
+  const s=$(id),W=s.clientWidth,H=s.clientHeight;if(!W||!series||!series.length)return;
+  const pts=series.map(p=>[Date.parse(p[0]),p[1]]),xs=pts.map(p=>p[0]),ys=pts.map(p=>p[1]);
+  const x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys)*.98,y1=Math.max(...ys)*1.02,L=8,R=58,T=10,B=22;
+  const X=x=>L+(W-L-R)*(x-x0)/Math.max(1,x1-x0),Y=y=>T+(H-T-B)*(1-(y-y0)/Math.max(1,y1-y0));
+  const line=pts.map((p,i)=>(i?"L":"M")+X(p[0]).toFixed(1)+" "+Y(p[1]).toFixed(1)).join("");
+  const vis=pts.filter(p=>p[0]<=now),cur=vis.length?vis[vis.length-1]:pts[0];
+  const start=pts[0][1];
+  s.innerHTML=`<line x1="${L}" x2="${W-R}" y1="${Y(start)}" y2="${Y(start)}" stroke="var(--line)" stroke-dasharray="3 4"/>
+    <path d="${line}" fill="none" stroke="var(--line)" stroke-width="2"/>
+    <path d="${vis.map((p,i)=>(i?"L":"M")+X(p[0]).toFixed(1)+" "+Y(p[1]).toFixed(1)).join("")}" fill="none" stroke="var(--ink)" stroke-width="2.5"/>
+    <circle cx="${X(cur[0])}" cy="${Y(cur[1])}" r="5" fill="var(--or)"/>
+    <text x="${W-R+6}" y="${Y(cur[1])+4}">${esc(money(cur[1]))}</text>
+    <text x="${L}" y="${H-4}" style="fill:var(--mute)">${esc(new Date(x0).toLocaleDateString("en-GB",{month:"short",year:"2-digit"}))}</text>
+    <text x="${W-R}" y="${H-4}" text-anchor="end" style="fill:var(--mute)">${esc(new Date(x1).toLocaleDateString("en-GB",{month:"short",year:"2-digit"}))}</text>`;
+}
+function books(){
+  for(const b of ["crypto","stocks"]){
+    const e=(DATA.equity||{})[b]||[];chart("#c-"+b,e);
+    const tr=(DATA.trades||[]).filter(t=>b==="stocks"?String(t.mode).startsWith("stocks"):!String(t.mode).startsWith("stocks")).filter(t=>Date.parse(String(t.exit_time).slice(0,19))<=now);
+    const wins=tr.filter(t=>t.r>0).length;
+    $("#s-"+b).textContent=e.length?`${money(e[0][1])} start · ${tr.length} closed trades · ${tr.length?Math.round(100*wins/tr.length):0}% winners`:"No data yet.";
+    const pos=(DATA.positions||{})[b]||[];
+    $("#t-"+b).innerHTML=`<caption class="muted" style="text-align:left;padding:6px 0">Open positions now</caption><tr><th>Holding</th><th class="n">Entry</th><th class="n">Stop</th><th class="n">Now</th><th class="n">P/L</th></tr>`+
+      (pos.length?pos.map(p=>{const pl=(p.last/p.entry-1)*100;return `<tr><td>${esc(p.symbol)}</td><td class="n">${esc(Number(p.entry).toPrecision(5))}</td><td class="n">${esc(Number(p.stop).toPrecision(5))}</td><td class="n">${esc(Number(p.last).toPrecision(5))}</td><td class="n ${pl>=0?"pass":"rej"}">${pl>=0?"+":""}${pl.toFixed(1)}%</td></tr>`}).join(""):`<tr><td colspan="5" class="muted">Flat: no open positions.</td></tr>`);
+  }
+}
+
+/* ---------- memo trail ---------- */
+function row(m){const loss=m.kind==="exit"&&m.body&&m.body.r!=null&&m.body.r<0;const tag=m.kind==="trade_decision"?(m.decision==="BUY"?"cleared":"stopped at "+((byK[stop(m)]||{n:stop(m)}).n)):(m.decision||m.kind).toLowerCase();
+  return `<div class="row" data-id="${m.id}"><time>${esc(m.created.slice(5,10).split("-").reverse().join("/"))}</time><span>${esc(m.subject)}</span><span class="pill ${m.decision==="NO"||m.kind==="escalation"||loss?"rej":"pass"}">${esc(tag)}${m.kind==="exit"&&m.body&&m.body.r!=null?" "+(m.body.r>=0?"+":"")+Number(m.body.r).toFixed(1)+"R":""}</span></div>`}
+function feed(){
+  const list=upto().filter(m=>(bookF==="all"||m.book===bookF)&&(deptF==="all"||m.dept===deptF||(m.kind==="trade_decision"&&deptF==="stopped"&&m.decision==="NO"))).slice(-120).reverse();
+  $("#feed").innerHTML=list.map(row).join("")||'<p class="muted">No memos match.</p>';
+  $("#feed").querySelectorAll(".row").forEach(r=>r.onclick=()=>inspect(+r.dataset.id));
+}
+function filters(){
+  const opts=[["all","Everything"],["cio","Trade decisions"],["stopped","Stopped ideas"],["sell_desk","Exits"],["buy_desk","Fills"],["internal_audit","Audit"],["operations","Operations"],["board","Board"]];
+  $("#filters").innerHTML=`<select id="ff-book" aria-label="Book"><option value="all">Both books</option><option value="crypto">Crypto</option><option value="stocks">Stocks</option></select>`+
+    opts.map(([k,n])=>`<button data-f="${k}" aria-pressed="${deptF===k}" class="${deptF===k?"primary":""}">${n}</button>`).join("");
+  $("#ff-book").value=bookF;$("#ff-book").onchange=e=>{bookF=e.target.value;feed()};
+  $("#filters").querySelectorAll("button").forEach(b=>b.onclick=()=>{deptF=b.dataset.f;filters();feed()});
+}
+function render(){kpis();drawMap();desk();books();feed()}
+
+$("#play").onclick=()=>{if(now>=T1){now=T0;tokens=[]}playing=!playing;$("#play").textContent=playing?"Pause":"Play"};
+$("#scrub").oninput=e=>{now=T0+(T1-T0)*e.target.value/1000;tokens=[];playing=false;$("#play").textContent="Play";render()};
+const ro=new ResizeObserver(()=>{if(DATA){drawMap();books()}});ro.observe($("#fig"));
+
+async function load(){
+  try{const r=await fetch("/api/firm/full");if(!r.ok)throw 0;prep(await r.json());LIVE=true}
+  catch(e){const r=await fetch("data.json");prep(await r.json());LIVE=false}
+  $("#mode").textContent=LIVE?"Live: connected to your engine. Settings changes take effect on the next run.":
+    `Preview: a real replay of both books through the firm from ${DATA.start} to ${DATA.generated}, AI committee off. Press Play to watch it.`;
+  filters();render();const last=tickets[tickets.length-1];if(last)inspect(last.id);requestAnimationFrame(animate);
+  if(LIVE)setInterval(async()=>{try{const r=await fetch("/api/firm/full");const keep=now>=T1;prep(await r.json());if(!keep)now=Math.min(now,T1);if(!playing)render()}catch(e){}},30000);
+}
+load();
+}
+</script>
+</body>
+</html>

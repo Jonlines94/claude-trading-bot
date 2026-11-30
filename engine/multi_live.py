@@ -169,9 +169,13 @@ class MultiRunner:
         self.lookback = max(1100, int(M.get("regime_sma", 0)) + 50)
         self.firm = Firm(cfg)
 
+    def _refresh_firm(self):
+        self.firm = Firm(self.cfg)            # pick up board overrides from Firm HQ
+
     # one call per closed bar
     def step(self, frames: dict | None = None):
         M = self.cfg["multi"]
+        self._refresh_firm()
         if frames is None:
             want = M.get("symbols", "all")
             syms = top_symbols(self.base, M.get("top_n_live", 150)) if want == "all" else list(want)
@@ -289,7 +293,7 @@ class MultiRunner:
             ctx = {"kill_switch": self.cfg["risk"]["kill_switch_path"], "approved_strategies": set(self.specs),
                    "equity": eq, "book_drawdown_pct": max(0.0, (peak - eq) / peak * 100) if peak else 0.0,
                    "open_positions": len(pos), "max_positions": self.K, "min_notional": 10,
-                   "blocked": set(self.cfg.get("firm", {}).get("blocked_symbols", []))}
+                   "blocked": set(self.firm.cfg["firm"].get("blocked_symbols", []))}
             approved = self.firm.review_entries("crypto", ideas, ctx, free)
             # BUY DESK → execution
             for idea in approved:
@@ -313,6 +317,8 @@ class MultiRunner:
                 held.add(s); free -= 1
                 self.firm.record_fill("crypto", s, n, f["qty"], f["price"])
                 alert(f"[{self.mode}] BUY {s} ({n}) {f['qty']:.6g} @ {f['price']:.6g} stop {p['stop']:.6g}")
+        for k, p in pos.items():
+            p["last"] = prices.get(k.split("|")[0], p["entry"])
         registry.set_state(self.key, pos)
         self._guardians(prices, pos, risk_on, len(info))
         registry.set_state(f"multi_heartbeat_{self.mode}", {"time": registry.now(), "coins_scanned": len(info),
@@ -336,6 +342,8 @@ class MultiRunner:
         today = pd.Timestamp.now(tz="UTC").strftime("%Y-%m-%d")
         if registry.get_state(f"multi_daily_{self.mode}") != today:
             registry.set_state(f"multi_daily_{self.mode}", today)
+            h = registry.get_state("equity_history_crypto", []) or []
+            h.append([today, round(eq, 2)]); registry.set_state("equity_history_crypto", h[-4000:])
             try:
                 from .firm.backoffice import run_daily
                 run_daily(self.cfg, crypto_mode=self.mode,
