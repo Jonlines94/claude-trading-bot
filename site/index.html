@@ -65,7 +65,7 @@ const status={};defs.forEach(d=>status[d.id]={status:'monitoring',task:'Monitori
 const canvas=document.getElementById('building'),wrap=canvas.parentElement;
 const renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:true});renderer.setPixelRatio(Math.min(devicePixelRatio,1.75));renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.18;
 const scene=new THREE.Scene();scene.background=new THREE.Color(0x111a19);scene.fog=new THREE.Fog(0x111a19,58,125);
-const camera=new THREE.PerspectiveCamera(35,1,.1,180);camera.position.set(48,20,58);
+const camera=new THREE.PerspectiveCamera(35,1,.1,180);camera.position.set(48,35,58);
 const controls=new OrbitControls(camera,canvas);controls.enableDamping=true;controls.dampingFactor=.075;controls.target.set(0,1.2,0);controls.minDistance=9;controls.maxDistance=115;controls.maxPolarAngle=Math.PI*.47;controls.minPolarAngle=.12;
 scene.add(new THREE.HemisphereLight(0xe5eee8,0x111a18,1.95));
 const key=new THREE.DirectionalLight(0xf2e9d6,3.6);key.position.set(-22,35,24);key.castShadow=true;key.shadow.mapSize.set(2048,2048);scene.add(key);
@@ -135,9 +135,8 @@ function buildDepartment(d,index){
  for(const x of [-4.12,4.12])box(g,.075,3.55,.09,trimMat,x,2.0,3.23);
  for(const x of [-4.12,-2.85,2.85,4.12])box(g,.065,3.5,.08,trimMat,x,2.0,3.24);
  box(g,8.3,.12,.12,trimMat,0,3.78,3.24);
- // acoustic ceiling canopy with recessed light strips
- box(g,8.3,.16,6.55,mat(0x242d2a,.55,.12),0,3.88,0);
- for(const x of [-3.2,3.2]){box(g,.045,.025,5.5,mat(0xd6c6a2,.35,.2),x,3.78,-.1);const light=new THREE.PointLight(0xe7ddc8,.45,8);light.position.set(x,3.45,0);g.add(light)}
+ // Open ceiling plane keeps suites legible from the atrium; soft lighting remains at the perimeter.
+ for(const x of [-3.2,3.2]){const light=new THREE.PointLight(0xe7ddc8,.32,7);light.position.set(x,3.45,-.1);g.add(light)}
  // branded room sign
  const label=textSprite(d.name,d.color);label.position.set(0,3.25,-3.12);label.scale.set(3.5,.62,1);g.add(label);
  box(g,2.3,.035,.055,accent,0,3.03,-3.08);
@@ -185,11 +184,12 @@ function addFacade(){
  box(building,9,.28,3.4,cladding,0,5.15,22.15);box(building,8.6,.055,3.1,mat(0x89948a,.35,.22),0,4.98,22.15);
  for(const x of [-4.15,4.15]){box(building,.18,4.9,.18,trimMat,x,2.45,21.9);const light=new THREE.PointLight(0xe7dec9,.45,7);light.position.set(x*.65,4.8,22.5);building.add(light)}
  const frontSign=textSprite('THE FIRM  /  INVESTMENT HOUSE',0xe8e9df);frontSign.scale.set(5.7,.72,1);frontSign.position.set(0,4.1,20.77);building.add(frontSign);
- // roof: translucent glass raft with visible structural ribs and skylight above atrium
- const roofGlass=new THREE.MeshPhysicalMaterial({color:0x819b91,transparent:true,opacity:.025,roughness:.12,metalness:.22,side:THREE.DoubleSide});
- box(building,51.4,.12,41.4,roofGlass,0,5.92,0,{cast:false});
- for(let x=-24;x<=24;x+=4){box(building,.09,.14,41,trimMat,x,5.99,0)}
- for(let z=-18;z<=18;z+=4){box(building,51,.14,.09,trimMat,0,5.99,z)}
+ // Open central atrium: no false ceiling grid obscures the architecture or trading hall.
+ const canopyGlass=new THREE.MeshPhysicalMaterial({color:0x9aafa6,transparent:true,opacity:.035,roughness:.16,metalness:.18,side:THREE.DoubleSide});
+ box(building,51,.06,2.2,canopyGlass,0,5.82,-19.2,{cast:false});
+ box(building,51,.06,2.2,canopyGlass,0,5.82,19.2,{cast:false});
+ box(building,2.2,.06,36,canopyGlass,-24.4,5.82,0,{cast:false});
+ box(building,2.2,.06,36,canopyGlass,24.4,5.82,0,{cast:false});
  // projecting roof fascia and corner joints
  box(building,53,.32,.42,cladding,0,6.12,-20.9);box(building,53,.32,.42,cladding,0,6.12,20.9);
  box(building,.42,.32,42,cladding,-26.1,6.12,0);box(building,.42,.32,42,cladding,26.1,6.12,0);
@@ -220,7 +220,11 @@ function build(){
  for(const x of [-25.5,25.5])box(building,.08,.035,40,mats.brass,x,.015,0);
  // glazed outer perimeter with slim bronze uprights and a floating canopy
  for(const x of [-25.7,25.7]){box(building,.12,5.4,40,mats.glass,x,2.75,0,{cast:false});for(let z=-18;z<=18;z+=6)box(building,.075,5.5,.075,trimMat,x,2.75,z)}
- for(const z of [-20.7,20.7]){box(building,51.4,5.4,.12,mats.glass,0,2.75,z,{cast:false});for(let x=-24;x<=24;x+=6)box(building,.075,5.5,.075,trimMat,x,2.75,z)}
+ // Rear elevation remains fully glazed; arrival elevation is split to create a real entrance opening.
+ box(building,51.4,5.4,.12,mats.glass,0,2.75,-20.7,{cast:false});
+ for(let x=-24;x<=24;x+=6)box(building,.075,5.5,.075,trimMat,x,2.75,-20.7);
+ for(const x of [-20,-14,-8,8,14,20])box(building,6.4,5.4,.12,mats.glass,x,2.75,20.7,{cast:false});
+ for(let x=-24;x<=24;x+=6)if(Math.abs(x)>8)box(building,.075,5.5,.075,trimMat,x,2.75,20.7);
  for(const x of [-25.7,25.7])box(building,.2,.22,42,trimMat,x,5.55,0);
  for(const z of [-20.7,20.7])box(building,52,.22,.2,trimMat,0,5.55,z);
  // perimeter columns and ceiling ribs with soft architectural lighting
@@ -326,9 +330,9 @@ function makeWalker(index){
 for(let i=0;i<8;i++)makeWalker(i);
 const raycaster=new THREE.Raycaster(),pointer=new THREE.Vector2();let selected=null,motionEnabled=true;
 function setSize(){const r=wrap.getBoundingClientRect();renderer.setSize(r.width,r.height,false);camera.aspect=r.width/r.height;camera.fov=r.width<700?44:34;camera.updateProjectionMatrix()}const isMobile=()=>window.matchMedia('(max-width:700px)').matches;new ResizeObserver(setSize).observe(wrap);setSize();
-function cameraTo(target,dist){const dir=new THREE.Vector3(1,.36,1).normalize();camera.position.copy(target.clone().addScaledVector(dir,dist));controls.target.copy(target);controls.update()}
+function cameraTo(target,dist){const dir=new THREE.Vector3(1,.62,1).normalize();camera.position.copy(target.clone().addScaledVector(dir,dist));controls.target.copy(target);controls.update()}
 function focusDepartment(d){const o=roomObjects.find(x=>x.dept.id===d.id);if(!o)return;selected=d;cameraTo(o.group.position.clone().add(new THREE.Vector3(0,1.5,0)),isMobile()?15:12);renderSelection();renderRails();document.getElementById('sceneTitle').textContent=d.name+' · Office suite';document.getElementById('sceneDesc').textContent='One connected trading floor · '+d.role+'. Explore the surrounding office and return to the full floor.';document.getElementById('buildingBtn').classList.remove('active');document.getElementById('allFloorsBtn').classList.remove('active')}
-function reset(){selected=null;cameraTo(new THREE.Vector3(0,2.1,0),isMobile()?66:62);renderSelection();renderRails();document.getElementById('sceneTitle').textContent='The Trading Headquarters · Full floor';document.getElementById('sceneDesc').textContent='One connected floor · 12 departments · shared trading hall and agent walkways.';document.getElementById('buildingBtn').classList.add('active');document.getElementById('allFloorsBtn').classList.remove('active')}
+function reset(){selected=null;cameraTo(new THREE.Vector3(0,1.2,0),isMobile()?62:58);renderSelection();renderRails();document.getElementById('sceneTitle').textContent='The Trading Headquarters · Full floor';document.getElementById('sceneDesc').textContent='One connected floor · 12 departments · shared trading hall and agent walkways.';document.getElementById('buildingBtn').classList.add('active');document.getElementById('allFloorsBtn').classList.remove('active')}
 function renderRails(){document.getElementById('floorRail').innerHTML='<div class="floorBtn">LEVEL 01 <span>One connected headquarters</span></div>'}
 function renderList(){const list=document.getElementById('deptList');list.innerHTML=defs.map(d=>'<button class="deptChip" data-id="'+d.id+'">'+d.name+'</button>').join('');list.querySelectorAll('button').forEach(b=>b.onclick=()=>focusDepartment(defs.find(d=>d.id===b.dataset.id)))}
 function renderSelection(){document.querySelectorAll('.deptChip').forEach(b=>b.classList.toggle('active',!!selected&&b.dataset.id===selected.id));const name=document.getElementById('deptName'),floor=document.getElementById('deptFloor'),desc=document.getElementById('deptDescription'),team=document.getElementById('team'),statusLine=document.getElementById('deptStatus'),dot=document.getElementById('statusDot'),act=document.getElementById('activity'),enter=document.getElementById('enterBtn');if(!selected){floor.textContent='LEVEL 01 · THE TRADING HEADQUARTERS';name.textContent='The trading floor';statusLine.textContent='12 connected departments';dot.className='dot working';desc.textContent='A single connected headquarters with a central market wall, glass-fronted department suites, executive meeting room, reception and shared agent walkways.';team.innerHTML='<div class="staff"><div class="avatar"></div><b>12 departments</b><small>One floor</small></div><div class="staff"><div class="avatar"></div><b>Agent routes</b><small>Visual simulation</small></div>';act.innerHTML='<p>Agent figures move between department zones as an illustrative visualisation. Live task-to-location routing is a separate integration.</p>';enter.textContent='Choose a department';enter.disabled=true;return}floor.textContent='LEVEL 01 · '+selected.role.toUpperCase();name.textContent=selected.name;statusLine.textContent=(status[selected.id].status||'monitoring').toUpperCase()+' · '+(status[selected.id].task||'Preview environment');dot.className='dot '+(status[selected.id].status||'');desc.textContent=selected.desc;team.innerHTML=selected.team.map((n,i)=>'<div class="staff"><div class="avatar" style="--shirt:'+['#6d9b8d','#aa936a','#829ca4'][i%3]+'"></div><b>'+n+'</b><small>Department team</small></div>').join('');const ev=status[selected.id].events||[];act.innerHTML=ev.length?ev.map(e=>'<div class="activityItem"><b>'+e.title+'</b><small>'+e.detail+'</small></div>').join(''):'<p>Live department activity appears here when connected to the protected engine. Walking agent figures are currently an illustrative movement layer.</p>';enter.textContent='Viewing '+selected.name+' ✓';enter.disabled=false}
