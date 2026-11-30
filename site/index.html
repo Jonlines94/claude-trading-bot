@@ -169,6 +169,28 @@ function makePerson(parent,shirtColor,scale=1){
  box(legR,.19,.105,.34,shoe,0,-.83,.11);
  root.userData={legL,legR,armL,armR,torso};return root;
 }
+function addSuiteCharacter(g,d,index){
+ const accent=mat(d.color,.3,.36),panel=mat(0x303a35,.58,.12),wood=mat(0x584330,.32,.12);
+ // Individual acoustic wall treatment, bronze reveals and a department-specific focal wall.
+ for(let x=-3.65;x<=3.65;x+=1.22){
+   box(g,.82,2.35,.045,index%3===0?wood:panel,x,1.62,-3.10);
+   box(g,.018,2.38,.035,accent,x+.43,1.62,-3.065);
+ }
+ box(g,2.8,.035,.05,accent,0,2.92,-3.0);
+ if(index===0||index===1||index===2||index===8||index===9||index===11){
+   box(g,2.6,1.28,.09,mats.dark,0,2.05,-2.98);
+   box(g,2.43,1.11,.018,screenGlow,0,2.05,-3.035,{cast:false});
+   for(let i=0;i<5;i++)box(g,.025,.72,.02,accent,-.85+i*.42,2.02,-3.052,{cast:false});
+ }else{
+   box(g,2.45,.035,.06,wood,0,2.62,-2.98);
+   for(let i=0;i<4;i++)box(g,.035,.62,.045,accent,-.88+i*.58,2.26,-2.98);
+ }
+ box(g,6.5,.025,3.1,mat(index%2?0x303b35:0x393c35,.92),0,.31,.55,{cast:false});
+ box(g,2.6,.62,.55,wood,0,.62,-2.45);
+ for(let i=0;i<3;i++)box(g,.72,.035,.035,accent,-.72+i*.72,.78,-2.16);
+ const floorLamp=new THREE.PointLight(0xe4d4b5,.16,6);floorLamp.position.set(0,2.9,1.8);g.add(floorLamp);
+}
+
 function buildDepartment(d,index){
  const p=positions[index],g=new THREE.Group();g.position.set(p.x,0,p.z);g.rotation.y=p.rot;g.userData.dept=d;building.add(g);
  const accent=mat(d.color,.28,.48),wall=mat(0x303a36,.52,.08),floor=mat(0x4a514a,.34,.14);
