@@ -78,6 +78,7 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
       <h1 id="headline">The firm is open</h1>
       <p class="sub" id="lede">Every trade idea rides one route through the departments. Tickets stopped by a desk get off where they were stopped.</p>
       <div class="mode" id="mode"></div>
+      <p style="margin:10px 0 0"><a id="floorlink" href="/floor" style="color:inherit;font-weight:600">Walk the office floor →</a></p>
     </div>
     <div class="kpis" id="kpis"></div>
   </div>
@@ -313,6 +314,7 @@ const ro=new ResizeObserver(()=>{if(DATA){drawMap();books()}});ro.observe($("#fi
 async function load(){
   try{const r=await fetch("/api/firm/full");if(!r.ok)throw 0;prep(await r.json());LIVE=true}
   catch(e){const r=await fetch("data.json");prep(await r.json());LIVE=false}
+  if(!LIVE)$("#floorlink").href="floor.html";
   $("#mode").textContent=LIVE?"Live: connected to your engine. Settings changes take effect on the next run.":
     `Preview: a real replay of both books through the firm from ${DATA.start} to ${DATA.generated}, AI committee off. Press Play to watch it.`;
   filters();render();const last=tickets[tickets.length-1];if(last)inspect(last.id);requestAnimationFrame(animate);

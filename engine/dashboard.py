@@ -53,6 +53,11 @@ def overview():
     }
 
 
+@app.get("/floor")
+def floor_page():
+    return FileResponse(STATIC / "floor.html")
+
+
 @app.get("/firm")
 def firm_page():
     return FileResponse(STATIC / "firm.html")

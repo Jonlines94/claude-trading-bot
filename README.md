@@ -296,6 +296,23 @@ python cli.py firm daily       # run operations, audit and reporting now
 # config.yaml → firm.ai_provider: ollama | anthropic   (turn on the AI committee)
 # config.yaml → firm.risk.<book>.drawdown_tiers: [[15, 0.5], [25, 0]]   (tighter risk dept, optional)
 ```
+### The office floor (`/floor`)
+A top-down office plan with one room per department, each staffed by named AI agents at their desks:
+* **Research:** quant analyst, strategy researcher, data scientist
+* **Risk:** chief risk officer, risk analyst
+* **Buy desk:** two execution traders
+* …and so on for every department.
+
+Busy rooms show "working", with lit screens and typing. Couriers walk trade tickets along the corridor between rooms:
+green if cleared, orange if stopped, blue for exits and back office.
+
+**Tap a room to go inside:**
+* the room's job and its jobs done
+* a wall screen with its current job
+* a card per agent showing what they're doing right now, their workload and their last four tasks
+
+All of it is generated from the real memo trail, live or in time-lapse.
+
 ### Firm HQ — the interactive control room (`http://<mac-mini>:8787/firm`)
 * **The route:** every trade ticket travels Research → Compliance → Risk → CIO → AI committee → Buy desk → Sell desk.
   Green tickets clear, orange ones drop off at the desk that stopped them, blue ones are exits. The back office

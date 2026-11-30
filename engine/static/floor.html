@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Firm office floor</title>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE work, but alive: a fund's office seen from above, every desk staffed by an AI agent
+   IDEA an architect's floor plan of the firm: rooms per department, a corridor where couriers carry trade tickets
+   PICTURE the whole floor, people at desks typing, screens lit when busy, couriers walking tickets room to room; tap a room to go inside
+   COLOUR white rooms on a sky-blue floor #4fb3e8 band, ink #10223a walls, orange #ff7a1a for stopped tickets; night #0b1726
+   TYPE Outfit 600 + Inter
+   LAYOUT sky band with the finding and clock; floor plan full width; room interior below with staff cards; phone: 2-column floor, then room */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0b1726);--ink:light-dark(#10223a,#e8eef6);--sky:light-dark(#4fb3e8,#123a5c);--floor:light-dark(#dbeefa,#0f2236);--room:light-dark(#ffffff,#13283f);--wall:light-dark(#10223a,#8fb3d6);--line:light-dark(#c9d6e2,#27405c);--mute:light-dark(#566a80,#93a8bf);--or:#ff7a1a;--ok:light-dark(#0f7a52,#3fd39a);--card:light-dark(#f4f8fb,#0f2033);--skin1:#f1c7a5;--skin2:#c98e66;--skin3:#8d5a3b}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Outfit,Inter,sans-serif;font-weight:600;letter-spacing:-.02em;margin:0}
+h1{font-size:clamp(26px,3.6vw,42px);line-height:1.05;text-wrap:balance}
+h2{font-size:22px}h3{font-size:16px}
+.band{padding:clamp(18px,3vw,36px) max(4vw,16px)}
+.top{background:var(--sky);color:light-dark(#0b1b2e,#e8eef6)}
+.wrap{max-width:1240px;margin:auto}
+.head{display:flex;flex-wrap:wrap;gap:16px;align-items:end;justify-content:space-between}
+.sub{margin:6px 0 0;max-width:62ch;opacity:.9}
+.ctl{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+button,select{font:inherit;font-size:15px;min-height:42px;border-radius:9px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:6px 14px;cursor:pointer}
+button.primary{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+button:focus-visible,select:focus-visible,input:focus-visible,.room:focus-visible{outline:3px solid var(--or);outline-offset:2px}
+input[type=range]{flex:1 1 220px;accent-color:var(--or);min-height:42px}
+.clock{font:600 18px Outfit,sans-serif;white-space:nowrap;min-width:7em}
+.plan{background:var(--floor);border-radius:16px;border:1px solid var(--line)}
+.fig{position:relative;height:var(--h,560px)}
+.fig svg{position:absolute;inset:0;width:100%;height:100%}
+svg text{font:13px Inter,sans-serif;fill:var(--ink)}
+.rname{font:600 14px Outfit,Inter,sans-serif}
+.room{cursor:pointer}
+.room:hover rect.rm{stroke:var(--or)}
+.legend{display:flex;flex-wrap:wrap;gap:16px;font-size:13px;color:var(--mute);padding:10px 14px}
+.dot{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:6px;vertical-align:-1px}
+.inside{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:18px;margin-top:18px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px}
+.crumb{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:8px}
+.muted{color:var(--mute);font-size:13px}
+.pill{display:inline-block;border-radius:99px;padding:2px 9px;font-size:12px;font-weight:600;border:1px solid currentColor;white-space:nowrap}
+.ok{color:var(--ok)}.bad{color:var(--or)}
+.staff{display:grid;grid-template-columns:repeat(auto-fit,minmax(15em,1fr));gap:12px;margin-top:12px}
+.card{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:12px}
+.card .who{display:grid;grid-template-columns:40px minmax(0,1fr) auto;gap:10px;align-items:start}
+.av{width:40px;height:40px;border-radius:50%;flex:none;display:grid;place-items:center;font:600 15px Outfit,sans-serif;color:#10223a}
+.now{margin:10px 0 6px;font-size:14px}
+.now b{display:block;font-size:12px;color:var(--mute);font-weight:600}
+.bar{height:6px;border-radius:6px;background:var(--line);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--ink)}
+.log{list-style:none;margin:8px 0 0;padding:0;font-size:13px}
+.log li{padding:5px 0;border-top:1px solid var(--line);display:grid;grid-template-columns:4.2em minmax(0,1fr);gap:8px}
+.log time{color:var(--mute);white-space:nowrap}
+.istat{display:grid;grid-template-columns:repeat(auto-fit,minmax(8em,1fr));gap:8px;margin-top:10px}
+.istat div{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:8px 10px}
+.istat b{display:block;font:600 20px Outfit,sans-serif}
+.istat span{font-size:12px;color:var(--mute)}
+.ifig{position:relative;height:300px;background:var(--floor);border-radius:12px;overflow:hidden}
+.ifig svg{position:absolute;inset:0;width:100%;height:100%}
+@keyframes type{0%,100%{transform:translateY(0)}50%{transform:translateY(-1.6px)}}
+@keyframes glow{0%,100%{opacity:.95}50%{opacity:.55}}
+@keyframes look{0%,70%,100%{transform:rotate(0)}80%{transform:rotate(-14deg)}90%{transform:rotate(10deg)}}
+.busy .hands{animation:type .32s infinite;transform-box:fill-box}
+.busy .scr{animation:glow 1.4s infinite}
+.idle .hd{animation:look 6s infinite;transform-box:fill-box;transform-origin:50% 80%}
+@media(max-width:820px){.inside{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:reduce){.busy .hands,.busy .scr,.idle .hd{animation:none}}
+</style>
+</head>
+<body>
+<section class="band top">
+  <div class="wrap head">
+    <div>
+      <h1 id="title">The firm at work</h1>
+      <p class="sub" id="sub">Every desk is an AI agent. Screens light up when a team is busy; couriers carry trade tickets between rooms. Tap any room to go inside.</p>
+      <p class="muted" id="mode" style="color:inherit;opacity:.85;margin:6px 0 0"></p>
+      <p style="margin:6px 0 0"><a id="hqlink" href="/firm" style="color:inherit;font-weight:600">← Firm HQ</a></p>
+    </div>
+    <div class="ctl">
+      <button class="primary" id="play">Play</button>
+      <select id="speed" aria-label="Speed"><option value="1">1 day/s</option><option value="7" selected>1 week/s</option><option value="30">1 month/s</option></select>
+      <span class="clock" id="clock">—</span>
+    </div>
+  </div>
+  <div class="wrap ctl" style="margin-top:10px"><input type="range" id="scrub" min="0" max="1000" value="400" aria-label="Timeline"></div>
+</section>
+
+<section class="band wrap" style="padding-top:18px">
+  <div class="plan">
+    <div class="fig" id="fig"><svg id="floor" role="img" aria-label="Office floor plan of the AI investment firm"></svg></div>
+    <div class="legend">
+      <span><i class="dot" style="background:var(--ok)"></i>ticket cleared</span>
+      <span><i class="dot" style="background:var(--or)"></i>ticket stopped</span>
+      <span><i class="dot" style="background:var(--sky)"></i>exit / back office</span>
+      <span>Green dot / lit screens = working now</span>
+    </div>
+  </div>
+
+  <div class="inside" id="inside">
+    <div class="panel">
+      <div class="crumb"><button id="back" aria-label="Back to floor">← Floor</button><h2 id="rtitle">Room</h2></div>
+      <div class="muted" id="rrole"></div>
+      <div class="ifig" style="margin-top:10px"><svg id="iroom" aria-label="Room interior"></svg></div>
+      <div class="istat" id="rstats"></div>
+    </div>
+    <div class="panel">
+      <h3>The team</h3>
+      <div class="muted">AI agents. Each card shows what they're doing at the time on the clock.</div>
+      <div class="staff" id="staff"></div>
+    </div>
+  </div>
+</section>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const SK=["var(--skin1)","var(--skin2)","var(--skin3)"],HAIR=["#2b1d14","#6b4423","#c9a06a","#1f2a37","#8c8c8c"],SHIRT=["#4fb3e8","#10223a","#ff7a1a","#3aa877","#7a6ff0","#e05d8b","#d9a521"];
+const R=[
+ {k:"research",n:"Research",zone:"front",role:"Scans every market each bar and proposes trades; runs the nightly research loop that tries to improve the strategies.",staff:[["Ava","Quant analyst"],["Kenji","Strategy researcher"],["Lena","Data scientist"]]},
+ {k:"data_ops",n:"Data ops",zone:"back",role:"Keeps price feeds fresh and clean. Stale or broken data stops new buying.",staff:[["Tom","Data engineer"],["Priya","Feed monitor"]]},
+ {k:"compliance",n:"Compliance",zone:"control",role:"Hard rules: approved strategies only, restricted list, no US ETFs for UK accounts, minimums, no duplicate orders, kill switch.",staff:[["Grace","Compliance officer"],["Omar","Rules analyst"]]},
+ {k:"risk",n:"Risk",zone:"control",role:"Caps position sizes and rejects trades with stops too far away. Can shrink or refuse, never enlarge.",staff:[["Marcus","Chief risk officer"],["Sofia","Risk analyst"]]},
+ {k:"cio",n:"CIO office",zone:"front",role:"Ranks the trades that survived compliance and risk, applies today's cap, makes the final allocation.",staff:[["Helena","Chief investment officer"],["Dev","Portfolio analyst"]]},
+ {k:"ai_committee",n:"AI committee",zone:"front",role:"An LLM panel that reviews the CIO's list. It may veto or shrink, never add or enlarge.",staff:[["Chair","Committee chair"],["Seat 2","Committee member"],["Seat 3","Committee member"]]},
+ {k:"buy_desk",n:"Buy desk",zone:"trade",role:"Executes approved buys: Binance orders with OCO stops, Trading 212 orders queued for the US open plus GTC stops.",staff:[["Leo","Execution trader"],["Mia","Execution trader"]]},
+ {k:"sell_desk",n:"Sell desk",zone:"trade",role:"Exits: stops, profit targets, trend breaks. Nobody can block a sale.",staff:[["Sam","Exit trader"],["Nora","Stop manager"]]},
+ {k:"operations",n:"Operations",zone:"back",role:"Reconciles our records with the brokers every day and checks every holding has a live stop.",staff:[["Jack","Operations lead"],["Aisha","Reconciliation"]]},
+ {k:"internal_audit",n:"Internal audit",zone:"control",role:"Compares live results with what the backtest promised and flags strategies that are losing their edge.",staff:[["Ruth","Head of audit"]]},
+ {k:"reporting",n:"Reporting",zone:"back",role:"Writes the daily report from the memo trail.",staff:[["Ben","Reporting analyst"]]},
+ {k:"board",n:"Board room",zone:"board",role:"You. Only escalations reach this room: circuit breaker, reconciliation breaks, strategy decay, promotions to live.",staff:[["You","Board"]]}];
+const ZC={front:"light-dark(#e9f5fd,#16324e)",control:"light-dark(#fff3ea,#3a2414)",trade:"light-dark(#eaf7f0,#12352a)",back:"light-dark(#f2f4f7,#1a2a3c)",board:"light-dark(#fff8e1,#3a3112)"};
+const byK=Object.fromEntries(R.map(r=>[r.k,r]));
+let DATA,LIVE=false,memos=[],T0=0,T1=0,now=0,playing=false,sel=(location.hash||"#room-research").replace("#room-",""),couriers=[],last=0,geo=null,lastUI=0;
+if(!byK[sel])sel="research";
+
+function stopAt(m){const b=(m.body&&m.body.trail||[]).find(x=>["reject","veto","defer"].includes(x[1]));return b?b[0]:"buy_desk"}
+function prep(d){DATA=d;memos=(d.memos||[]).slice().sort((a,b)=>a.created<b.created?-1:1);
+  memos.forEach(m=>m.t=Date.parse(m.created.length<=10?m.created+"T12:00:00":m.created));
+  T0=memos.length?memos[0].t:Date.now();T1=memos.length?memos[memos.length-1].t:Date.now();now=T0+(T1-T0)*.4}
+const upto=()=>memos.filter(m=>m.t<=now);
+
+/* ---- what each room is doing ---- */
+function work(k){
+  const out=[];
+  for(const m of upto()){
+    if(m.kind==="trade_decision"){
+      const tr=m.body.trail||[],sym=m.subject.split(" ")[1]||m.subject,book=m.book,px=m.body.price;
+      for(const t of tr){if(t[0]!==k)continue;
+        const verb={research:`Proposed ${sym} (${book}) — ${t[2]}`,compliance:`Checked ${sym}: ${t[1]==="pass"?"cleared all rules":"REJECTED — "+t[2]}`,
+          risk:`Sized ${sym}: ${t[1]==="pass"?"within limits":t[1]+" — "+t[2]}`,cio:`${t[1]==="approve"?"Approved":"Deferred"} ${sym} — ${t[2]}`,
+          ai_committee:`Reviewed ${sym}: ${t[1]} — ${t[2]}`}[k];
+        out.push({t:m.t,txt:verb,bad:["reject","veto","defer"].includes(t[1]),id:m.id})}
+      if(k==="research"&&!tr.some(t=>t[0]==="research"))out.push({t:m.t,txt:`Proposed ${sym}`,id:m.id});
+    }else if(m.dept===k||(k==="board"&&m.kind==="escalation")){
+      const b=m.body||{};let txt=m.subject;
+      if(m.kind==="fill")txt=`Bought ${m.subject.split(" ")[1]} — ${Number(b.qty).toPrecision(4)} @ ${Number(b.price).toPrecision(6)}, stop placed`;
+      if(m.kind==="exit")txt=`Sold ${m.subject.split(" ")[1]} on ${String(m.decision).toLowerCase()}${b.r!=null?` (${b.r>=0?"+":""}${Number(b.r).toFixed(2)}R)`:""}`;
+      if(m.kind==="performance_audit")txt=`Audited ${m.book} book: ${m.decision}${b.trades!=null?` (${b.trades} live trades)`:""}`;
+      if(m.kind==="reconciliation")txt=`Reconciled ${m.subject}: ${m.decision}`;
+      if(m.kind==="daily_report")txt="Wrote the daily report";
+      if(m.kind==="data_check")txt=`Checked ${m.subject}: ${m.decision}`;
+      out.push({t:m.t,txt,bad:m.kind==="escalation"||(m.kind==="exit"&&b.r<0)||m.decision==="breaks",id:m.id});
+    }
+  }
+  return out;
+}
+function idleTask(k){return {research:"Scanning BTC, ETH and S&P 500 bars for signals",data_ops:"Watching price feeds for gaps and stale bars",compliance:"Reviewing the restricted list",risk:"Watching open positions against limits",cio:"Reviewing the book's allocation",ai_committee:DATA&&DATA.config&&DATA.config.ai_provider!=="rules"?"Waiting for the next list from the CIO":"Seats empty — AI review is switched off",buy_desk:"Waiting for approved tickets",sell_desk:"Watching stops and targets on every holding",operations:"Matching positions with Binance and Trading 212",internal_audit:"Collecting live trades for the next audit",reporting:"Drafting today's summary",board:"No escalations. Nothing needs you."}[k]}
+const busyWindow=()=>4*864e5;
+
+/* ---- floor plan ---- */
+function layout(W){
+  const cols=W>=900?4:W>=560?3:2,rows=Math.ceil(R.length/cols),pad=16,cor=34,rw=(W-pad*2-(cols-1)*14)/cols,rh=cols===2?150:170;
+  const H=pad*2+rows*rh+(rows-1)*cor;const rooms={};
+  R.forEach((r,i)=>{const c=i%cols,ro=Math.floor(i/cols);const x=pad+c*(rw+14),y=pad+ro*(rh+cor);rooms[r.k]={x,y,w:rw,h:rh,door:{x:x+rw/2,y:y+rh},corY:y+rh+cor/2,row:ro}});
+  return {cols,H,rooms,rw,rh};
+}
+function person(x,y,i,scale,dir){
+  const s=scale,sk=SK[i%3],hr=HAIR[(i*3)%5],sh=SHIRT[(i*2+1)%7];
+  return `<g transform="translate(${x},${y}) scale(${s})">
+    <circle cx="0" cy="4" r="9" fill="var(--line)" opacity=".7"/>
+    <rect x="-17" y="-30" width="34" height="8" rx="2" fill="var(--wall)" opacity=".85"/>
+    <rect class="scr" x="-12" y="-38" width="24" height="9" rx="1.5" fill="var(--sky)"/>
+    <g class="hands"><circle cx="-6" cy="-19" r="3" fill="${sk}"/><circle cx="6" cy="-19" r="3" fill="${sk}"/></g>
+    <ellipse cx="0" cy="-8" rx="13" ry="9" fill="${sh}"/>
+    <g class="hd"><circle cx="0" cy="-13" r="7.5" fill="${sk}"/><path d="M-7.5 -13 a7.5 7.5 0 0 1 15 0 q-7.5 4 -15 0z" fill="${hr}"/></g></g>`;
+}
+function draw(){
+  const s=$("#floor"),W=s.clientWidth;if(!W||!DATA)return;
+  geo=layout(W);$("#fig").style.setProperty("--h",geo.H+"px");
+  let g="";const act=activity();
+  for(const r of R){const b=geo.rooms[r.k],busy=act[r.k],n=r.staff.length;
+    g+=`<g class="room ${busy?"busy":"idle"}" data-k="${r.k}" tabindex="0" role="button" aria-label="${esc(r.n)}: ${busy?"busy":"quiet"}">
+      <rect class="rm" x="${b.x}" y="${b.y}" width="${b.w}" height="${b.h}" rx="10" fill="${ZC[r.zone]}" stroke="${sel===r.k?"var(--or)":"var(--wall)"}" stroke-width="${sel===r.k?3:1.6}"/>
+      <rect x="${b.door.x-16}" y="${b.y+b.h-3}" width="32" height="6" fill="var(--floor)"/>
+      <text class="rname" x="${b.x+12}" y="${b.y+22}">${esc(r.n)}</text>
+      ${b.w<210?`<circle cx="${b.x+b.w-14}" cy="${b.y+17}" r="5" fill="${busy?"var(--ok)":"var(--line)"}"/>`:`<text x="${b.x+b.w-12}" y="${b.y+22}" text-anchor="end" style="fill:${busy?"var(--ok)":"var(--mute)"};font-size:12px">${busy?"● working":"monitoring"}</text>`}`;
+    const sc=Math.min(1.7,b.w/(n*40+24));
+    for(let i=0;i<n;i++){const px=b.x+b.w*(i+1)/(n+1),py=b.y+b.h*0.68;g+=person(px,py,R.indexOf(r)*3+i,sc)}
+    g+=`</g>`;}
+  g+=`<g id="cour"></g>`;s.innerHTML=g;
+  s.querySelectorAll(".room").forEach(n=>{n.onclick=()=>open(n.dataset.k);n.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();open(n.dataset.k)}}});
+}
+function activity(){const a={},lo=now-busyWindow();for(const r of R)a[r.k]=work(r.k).some(w=>w.t>lo&&w.t<=now);return a}
+function spawn(m){
+  const route=["research","compliance","risk","cio","ai_committee","buy_desk"];
+  let legs=[],col="var(--ok)";
+  if(m.kind==="trade_decision"){const end=stopAt(m);const r=route.slice(0,route.indexOf(end)+1);for(let i=0;i<r.length-1;i++)legs.push([r[i],r[i+1]]);if(end!=="buy_desk")col="var(--or)"}
+  else if(m.kind==="exit"){legs=[["buy_desk","sell_desk"]];col="var(--sky)"}
+  else if(m.kind==="reconciliation"||m.kind==="performance_audit"){legs=[[m.dept,"reporting"]];col="var(--sky)"}
+  else if(m.kind==="escalation"){legs=[[m.dept||"operations","board"]];col="var(--or)"}
+  if(legs.length)couriers.push({legs,i:0,p:0,col,i0:Math.floor(Math.random()*7)});
+}
+function pathPts(a,b){const A=geo.rooms[a],B=geo.rooms[b];const y=Math.max(A.corY,B.corY);return [[A.door.x,A.door.y],[A.door.x,A.corY],[A.door.x,y],[B.door.x,y],[B.door.x,B.corY],[B.door.x,B.door.y]]}
+function along(pts,f){let L=0,seg=[];for(let i=1;i<pts.length;i++){const d=Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]);seg.push(d);L+=d}
+  let t=f*L;for(let i=0;i<seg.length;i++){if(t<=seg[i]||i===seg.length-1){const q=seg[i]?t/seg[i]:0;return [pts[i][0]+(pts[i+1][0]-pts[i][0])*q,pts[i][1]+(pts[i+1][1]-pts[i][1])*q]}t-=seg[i]}}
+function tick(ts){
+  const dt=Math.min(.1,(ts-(last||ts))/1000);last=ts;
+  if(playing){const prev=now;now=Math.min(T1,now+dt*(+$("#speed").value)*864e5);
+    memos.filter(m=>m.t>prev&&m.t<=now).forEach(spawn);
+    if(now>=T1){playing=false;$("#play").textContent="Play"}
+    $("#scrub").value=Math.round(1000*(now-T0)/Math.max(1,T1-T0));
+    if(ts-lastUI>700){lastUI=ts;draw();inside();head()}}
+  const g=document.getElementById("cour");
+  if(g&&geo){couriers=couriers.slice(-24);
+    couriers.forEach(c=>{c.p+=dt*1.6;if(c.p>=1){c.p=0;c.i++}});couriers=couriers.filter(c=>c.i<c.legs.length);
+    g.innerHTML=couriers.map(c=>{const [x,y]=along(pathPts(...c.legs[c.i]),c.p);const sh=SHIRT[c.i0];
+      return `<g transform="translate(${x},${y}) scale(1.45)"><ellipse cx="0" cy="1" rx="7" ry="5" fill="${sh}"/><circle cx="0" cy="-3" r="4.5" fill="var(--skin1)"/><rect x="5" y="-4" width="8" height="10" rx="1.5" fill="${c.col}" stroke="var(--room)" stroke-width="1"/></g>`}).join("")}
+  requestAnimationFrame(tick);
+}
+
+/* ---- inside a room ---- */
+function open(k){sel=k;try{history.replaceState(null,"","#room-"+k)}catch(e){}draw();inside();$("#inside").scrollIntoView({behavior:"smooth",block:"start"})}
+function inside(){
+  const r=byK[sel],w=work(sel),lo=now-busyWindow(),recent=w.filter(x=>x.t>lo),n=r.staff.length;
+  $("#rtitle").textContent=r.n;$("#rrole").textContent=r.role;
+  const bad=w.filter(x=>x.bad).length;
+  $("#rstats").innerHTML=[[w.length,"jobs done so far"],[recent.length,"in the last 4 days"],[bad,sel==="sell_desk"?"losing exits":"stopped / flagged"],[recent.length?"busy":"quiet","right now"]]
+    .map(([v,l])=>`<div><b>${esc(v)}</b><span>${esc(l)}</span></div>`).join("");
+  const s=$("#iroom"),W=s.clientWidth,H=s.clientHeight;
+  if(W){let g=`<rect x="10" y="10" width="${W-20}" height="${H-20}" rx="14" fill="${ZC[r.zone]}" stroke="var(--wall)" stroke-width="2"/>
+      <rect x="${W/2-30}" y="${H-12}" width="60" height="6" fill="var(--floor)"/>`;
+    const latest=w.filter(x=>x.t<=now).slice(-1)[0],sw=Math.min(W-60,460);
+    g+=`<rect x="${(W-sw)/2}" y="18" width="${sw}" height="30" rx="5" fill="var(--wall)"/>
+      <text x="${W/2}" y="38" text-anchor="middle" style="fill:var(--bg);font-size:12px">${esc((latest?latest.txt:idleTask(sel)).slice(0,Math.floor(sw/6.6)))}</text>`;
+    if(W>420){g+=`<g transform="translate(${W-46},${H-46})"><circle r="15" fill="#3aa877"/><circle cx="-7" cy="-6" r="8" fill="#2f8f63"/><circle cx="7" cy="-8" r="7" fill="#46b884"/><rect x="-9" y="10" width="18" height="12" rx="3" fill="#c98e66"/></g>`}
+    const busy=recent.length>0,cols=Math.min(n,3),sc=Math.min(2.1,(W-40)/(cols*70));
+    r.staff.forEach((p,i)=>{const c=i%cols,ro=Math.floor(i/cols),rows=Math.ceil(n/cols);
+      const x=20+(W-40)*(c+.5)/cols,y=60+(H-100)*(ro+.72)/rows;
+      g+=`<g class="${busy?"busy":"idle"}">${person(x,y,R.indexOf(r)*3+i,sc)}</g><text x="${x}" y="${y+28*sc/1.4+12}" text-anchor="middle" style="font-weight:600">${esc(p[0])}</text>`});
+    s.innerHTML=g}
+  const per=r.staff.map(()=>[]);w.forEach((x,i)=>per[i%n].push(x));
+  $("#staff").innerHTML=r.staff.map((p,i)=>{const mine=per[i],cur=mine.filter(x=>x.t<=now).slice(-1)[0],active=cur&&cur.t>lo;
+    const load=Math.min(100,Math.round(100*mine.filter(x=>x.t>now-14*864e5).length/6));
+    return `<div class="card"><div class="who"><div class="av" style="background:${SHIRT[(R.indexOf(r)*3+i)*2%7+0]}">${esc(p[0].slice(0,1))}</div>
+      <div><b>${esc(p[0])}</b><div class="muted">${esc(p[1])} · AI agent</div></div>
+      <span class="pill ${active?"ok":""}">${active?"working":"monitoring"}</span></div>
+      <div class="now"><b>Now</b>${esc(active?cur.txt:idleTask(sel))}</div>
+      <div class="bar" title="Workload, last 14 days"><i style="width:${load}%"></i></div>
+      <ul class="log">${mine.slice(-4).reverse().map(x=>`<li><time>${esc(new Date(x.t).toLocaleDateString("en-GB",{day:"2-digit",month:"short"}))}</time><span class="${x.bad?"bad":""}">${esc(x.txt)}</span></li>`).join("")||'<li><time>—</time><span class="muted">Nothing yet at this point in time.</span></li>'}</ul></div>`}).join("");
+}
+function head(){const m=upto(),tk=m.filter(x=>x.kind==="trade_decision"),ok=tk.filter(x=>x.decision==="BUY").length,busy=Object.values(activity()).filter(Boolean).length;
+  $("#title").textContent=`${busy} of ${R.length} rooms working · ${ok} tickets cleared, ${tk.length-ok} stopped`;
+  $("#clock").textContent=new Date(now).toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"})}
+
+$("#play").onclick=()=>{if(now>=T1)now=T0;playing=!playing;$("#play").textContent=playing?"Pause":"Play"};
+$("#scrub").oninput=e=>{now=T0+(T1-T0)*e.target.value/1000;couriers=[];playing=false;$("#play").textContent="Play";draw();inside();head()};
+$("#back").onclick=()=>$("#fig").scrollIntoView({behavior:"smooth"});
+window.addEventListener("hashchange",()=>{const k=location.hash.replace("#room-","");if(byK[k]&&k!==sel){sel=k;draw();inside()}});
+const ro=new ResizeObserver(()=>{if(DATA){draw();inside()}});ro.observe($("#fig"));ro.observe($("#iroom"));
+
+async function load(){
+  try{const r=await fetch("/api/firm/full");if(!r.ok)throw 0;prep(await r.json());LIVE=true}catch(e){const r=await fetch("data.json");prep(await r.json())}
+  if(!LIVE)$("#hqlink").href="index.html";
+  $("#mode").textContent=LIVE?"Live from your engine.":`Preview: real replay of both books, ${DATA.start} to ${DATA.generated}. Press Play.`;
+  if(LIVE)now=T1;$("#scrub").value=Math.round(1000*(now-T0)/Math.max(1,T1-T0));
+  draw();inside();head();requestAnimationFrame(tick);
+  if(LIVE)setInterval(async()=>{try{const r=await fetch("/api/firm/full");const at=now>=T1;prep(await r.json());if(at)now=T1;if(!playing){draw();inside();head()}}catch(e){}},30000);
+}
+load();
+}
+</script>
+</body>
+</html>
