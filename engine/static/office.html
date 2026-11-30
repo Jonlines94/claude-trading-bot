@@ -193,6 +193,8 @@ function addFacade(){
  // projecting roof fascia and corner joints
  box(building,53,.32,.42,cladding,0,6.12,-20.9);box(building,53,.32,.42,cladding,0,6.12,20.9);
  box(building,.42,.32,42,cladding,-26.1,6.12,0);box(building,.42,.32,42,cladding,26.1,6.12,0);
+ // arrival forecourt: a continuous stone courtyard meets the building plinth
+ box(building,58,.18,28,mat(0x424b46,.68,.08),0,-.18,29.5);
  // arrival forecourt: stone steps, paving, planted borders and bollard lights
  box(building,14,.22,4.4,mats.stone,0,-.12,24.1);box(building,10,.14,3.3,mat(0x737c73,.45,.12),0,-.01,26.8);
  for(let i=0;i<8;i++){const x=-12+i*3.42;box(building,2.65,.12,2.1,mat(0x626b63,.52,.08),x,-.12,24.3)}
