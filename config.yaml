@@ -47,15 +47,20 @@ stocks:                           # Trading 212 Stocks ISA (or Invest) — S&P 5
     bars_per_day: 1
     min_adv_usd: 20000000         # $20M/day traded
     min_history_days: 250
-    max_positions: 10
+    max_positions: 10             # up to 10 stocks at once, each ≤ 10% of the account
     rank_lookback: 126            # 6-month momentum ranks competing signals
     rank_by: momentum
     regime_symbol: SPY
     regime_sma: 200               # only buy while SPY is above its 200-day average
     one_position_per_coin: true
-    take_profit_pct: 0
-    stop_loss_pct: 0
+    take_profit_pct: 0            # no take-profit: on stocks, capping winners halved returns
+    stop_loss_pct: 15             # sell if a stock falls 15% (placed as a GTC stop on Trading 212)
+    protect_delay_bars: 1         # T212 stops can only be placed after the buy fills → model 1 unprotected day
     select_top: 0
+  risk_per_trade: 0.01
+  account_drawdown_stop_pct: 40   # circuit breaker: worst drop in 30 years of testing was 31%
+  strategy: ema_stocks_v1         # registry version traded by the Trading 212 runner
+  run_time_utc: "07:05"           # daily run (Tue–Sat) after US close data is published
   validation:
     in_sample_end: "2013-01-01"   # tune on 1998–2012
     oos_start: "2013-01-01"       # judge on 2013–2022

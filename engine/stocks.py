@@ -41,7 +41,9 @@ def load(start="1997-01-01", include_etfs=True, members_only=True) -> tuple[dict
             continue
         uni[t] = df
         if t in ETFS:
-            masks[t] = np.ones(len(df), dtype=bool)
+            # UK retail can't buy US-listed ETFs (PRIIPs/KID rules) → data only (SPY drives the
+            # market switch); never traded.
+            masks[t] = np.zeros(len(df), dtype=bool)
         elif members_only:
             mm = np.zeros(len(df), dtype=bool)
             for _, r in m[m.ticker == t].iterrows():

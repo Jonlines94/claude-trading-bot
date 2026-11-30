@@ -27,7 +27,7 @@ Market data ─► Strategy ─► Backtest ─► Evaluate ─► AI research a
 * `data/BTCUSDT_4h.parquet` and `data/universe/4h/{BTC,ETH}USDT.parquet` let it run out of the box.
 * Not included (too big): the full coin universe (`python tools/import_universe.py binance`) and the
   S&P 500 dataset (`python tools/import_stocks.py`).
-* `engine/stocks.py` is the stock-market groundwork for the upcoming Trading 212 version.
+* `engine/stocks.py`, `engine/t212.py` and `engine/stock_live.py` are the Trading 212 stock bot (see below).
 
 ## Quick start (Mac mini / any machine with Python 3.11+)
 
@@ -199,6 +199,59 @@ Everything before 2021 was never used for tuning, so it's a clean test.
 BTC+ETH by year: 2017 +13.6% · 2018 +0.4% (BTC −72%) · 2019 +60.7% · 2020 +82.7% · 2021 +59.8% ·
 2022 −3.5% (BTC −65%) · 2023 +18.2% · 2024 +48.4% · 2025 +26.4% · 2026 −1.5% (BTC −32%).
 Returns have shrunk as crypto has matured: 2022–26 averaged about 16%/yr. **Plan on 10–20%, not 30–40%.**
+
+## Trading 212 — US stocks (Invest or Stocks ISA)
+`engine/stock_live.py` + `engine/t212.py`: the same engine applied to the **S&P 500**, trading through
+the Trading 212 Public API (beta). Use a Stocks ISA so gains are tax-free.
+
+**Strategy `ema_stocks_v1`:**
+* Buy when a stock's 20-day EMA crosses above its 100-day EMA.
+* Only buy while SPY is above its 200-day average.
+* Hold up to 10 stocks, ranked by 6-month momentum, each ≤10% of the account and sized from total value (compounding).
+* Sell on a **15% stop** (a GTC stop order on Trading 212), or bank it at **50× the initial risk**.
+* No short-term take-profit: on stocks, capping winners halved returns.
+
+**Backtest**, survivorship-bias-free S&P 500 (point-in-time membership, delisted names included)
+with T212 costs (0.15% FX fee each way + slippage) and the real one-day delay before a stop can be placed:
+
+| $10,000 | Bot | Hold S&P 500 |
+|---|---|---|
+| 1998–2012 (tuning) | $49,532 · 11.3%/yr · worst drop 32% | 4.3%/yr · worst drop 55% |
+| 2013–2022 (unseen) | $24,511 · 9.4%/yr · worst drop 29% | 12.2%/yr · worst drop 34% |
+| 2023 → now (unseen) | $17,357 · 15.2%/yr · worst drop 23% | 19.1%/yr · worst drop 19% |
+| **1998 → now** | **$154,967 · 9.9%/yr · worst drop 32%** | $120,418 · 9.0%/yr · worst drop 55% |
+
+Gate: all 6 checks pass, including 10/10 random stock subsets and doubled costs. **The honest read:** over 28 years it
+beat the index with far smaller crashes; since 2013 a plain S&P 500 fund has beaten it.
+
+**Live-runner checks** (`tools/replay_stocks.py`, day-by-day through a simulated Trading 212):
+2023→now $17,600 vs backtest $17,357; 2007–09 crash $8,190 vs $8,116 (S&P 500: $7,686).
+
+**Daily cycle**, run Tue–Sat at 07:05 UTC after the US close data is published:
+1. Reconcile overnight fills.
+2. Place GTC stop-losses on new holdings.
+3. Queue sells on exit signals.
+4. Queue buys for the next US open.
+
+Orders aren't idempotent in the T212 beta, so a failed order is checked against open orders before anything is resent.
+
+```bash
+python tools/import_stocks.py        # ~235 MB S&P 500 dataset (refreshed automatically each day when running)
+python cli.py stocks-validate        # gate
+python cli.py stocks-backtest
+python tools/replay_stocks.py 2023-01-01
+# .env: T212_API_KEY / T212_API_SECRET from the PRACTICE account first
+python cli.py run --stocks --mode paper     # Trading 212 practice account
+python cli.py run --stocks --mode live      # real money (needs LIVE_TRADING=I_UNDERSTAND_THE_RISK)
+docker compose --profile stocks up -d
+```
+**Trading 212 notes:**
+* UK accounts can't buy US-listed ETFs, so SPY is used only as the market signal.
+* The account is in GBP, so values are converted at the daily ECB rate.
+* Fractional shares are used (2 dp).
+* Stops are stop-market orders, so a gap down fills below the stop.
+* The API is beta and may change, so check `docs.trading212.com` if an order starts failing.
+* Data: the free S&P dataset is missing a few failed companies (e.g. Lehman), so results are slightly optimistic.
 
 ## Running unattended for years
 * **Docker** `restart: unless-stopped` brings everything back after reboots and power cuts. Put the Mac mini on a UPS.

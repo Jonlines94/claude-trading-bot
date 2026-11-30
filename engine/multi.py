@@ -217,6 +217,8 @@ def run(uni: dict, specs: dict, cfg: dict, start=None, end=None, start_equity=No
             p = pos[key]; sp = specs[key[1]]["params"]
             p["bars"] += 1
             last_px[key[0]] = P["c"][i]
+            if p["bars"] <= M.get("protect_delay_bars", 0):
+                continue          # broker stop not live yet (stocks: placed after the buy fills)
             if P["l"][i] <= p["stop"]:
                 do_close(key, min(P["o"][i], p["stop"]), t, "stop", P["slip"][i]); continue
             if P["h"][i] >= p["target"]:
@@ -269,6 +271,9 @@ def run(uni: dict, specs: dict, cfg: dict, start=None, end=None, start_equity=No
             "win_rate": round(float((tl.r > 0).mean()), 3) if len(tl) else 0,
             "expectancy_r": round(float(tl.r.mean()), 3) if len(tl) else 0,
             "coins_traded": int(tl.symbol.nunique()) if len(tl) else 0,
+            "open_positions": {k[0]: {"qty": p["qty"], "entry": p["entry"], "t0": str(p["t0"])[:10],
+                                      "value": p["qty"] * last_px.get(k[0], p["entry"])} for k, p in pos.items()},
+            "cash": cash,
             "equity": daily, "trade_log": tl}
 
 

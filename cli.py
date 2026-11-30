@@ -128,6 +128,10 @@ def cmd_promote(cfg, a):
 
 
 def cmd_run(cfg, a):
+    if a.stocks:
+        from engine.stock_live import daily_loop
+        daily_loop(cfg, {"paper": "demo", "testnet": "demo"}.get(a.mode, a.mode))
+        return
     if a.multi:
         from engine.multi_live import MultiRunner
         MultiRunner(cfg, a.mode).loop()
@@ -145,6 +149,42 @@ def _multi_inputs(cfg):
     if not uni:
         sys.exit("No multi-coin data — run: python tools/import_universe.py binance")
     return multi, specs, uni
+
+
+def _stock_inputs(cfg):
+    from engine import multi, stocks
+    if not (stocks.STOCK_DIR / "prices.parquet").exists():
+        sys.exit("No stock data — run: python tools/import_stocks.py")
+    c = stocks.stock_cfg(cfg)
+    uni, masks = stocks.load()
+    c["multi"]["_member_masks"] = masks
+    v = registry.get_version(cfg["stocks"].get("strategy", "ema_stocks_v1"))
+    return multi, stocks, c, uni, masks, {v["id"]: v["spec"]}
+
+
+def cmd_stocks_backtest(cfg, a):
+    multi, stocks, c, uni, masks, specs = _stock_inputs(cfg)
+    prep = multi.prepare(uni, specs, c)
+    V = c["validation"]
+    print(f"{len(uni)} US stocks (S&P 500, point-in-time) · {sorted(specs)} · up to {c['multi']['max_positions']} held")
+    for st, en, n in [("1998-01-01", V["in_sample_end"], "in-sample 1998–2012"),
+                      (V["oos_start"], V["lockbox_start"], "out-of-sample 2013–22"),
+                      (V["lockbox_start"], None, "lockbox 2023 → now"), ("1998-01-01", None, "1998 → now")]:
+        r = multi.run(uni, specs, c, start=st, end=en, prep=prep, start_equity=10000)
+        print(f"  {n:<22} $10,000 → ${r['final_equity']:,.2f}  ({r['cagr_pct']}%/yr) worst drop {r['max_dd_pct']}% · {r['trades']} trades")
+
+
+def cmd_stocks_validate(cfg, a):
+    multi, stocks, c, uni, masks, specs = _stock_inputs(cfg)
+    lock = c["validation"]["lockbox_start"]
+    pre = {k: v[v.index < lock] for k, v in uni.items() if (v.index < lock).sum() > 300}
+    c["multi"]["_member_masks"] = {k: masks[k][:len(pre[k])] for k in pre}
+    rep = multi.validate_config(pre, specs, c)
+    for ch in rep["checks"]:
+        print(f"   {'PASS' if ch['passed'] else 'FAIL'}  {ch['name']:<36} {ch['detail']}")
+    print("FINAL:", "APPROVED" if rep["approved"] else "REJECTED")
+    rep["settings"] = {k: v for k, v in rep["settings"].items() if not k.startswith("_")}
+    registry.set_state("stocks_approved", rep)
 
 
 def cmd_multi_backtest(cfg, a):
@@ -226,9 +266,11 @@ def main():
     r.add_argument("--force", action="store_true")
     r = sp.add_parser("portfolio"); r.add_argument("versions", nargs="+")
     r.add_argument("--weights", nargs="+", type=float); r.add_argument("--mode", default="paper", choices=["paper", "live"])
-    r = sp.add_parser("run"); r.add_argument("--mode", choices=["paper", "testnet", "live"], default="paper")
+    r = sp.add_parser("run"); r.add_argument("--mode", choices=["paper", "testnet", "live", "sim"], default="paper")
     r.add_argument("--multi", action="store_true", help="trade the multi-coin universe (config: multi)")
+    r.add_argument("--stocks", action="store_true", help="Trading 212 stocks (modes: sim | paper=T212 practice | live)")
     sp.add_parser("multi-backtest"); sp.add_parser("multi-validate")
+    sp.add_parser("stocks-backtest"); sp.add_parser("stocks-validate")
     a = p.parse_args()
     cfg = load_config(a.config)
     globals()[f"cmd_{a.cmd.replace('-', '_')}"](cfg, a)

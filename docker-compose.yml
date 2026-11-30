@@ -24,3 +24,11 @@ services:
     env_file: [.env]
     restart: unless-stopped
     profiles: ["trading"]                               # start with: docker compose --profile trading up -d
+
+  stocks:
+    build: .
+    command: python cli.py run --stocks --mode paper     # paper = Trading 212 practice account · live = real
+    volumes: ["./data:/app/data", "./config.yaml:/app/config.yaml:ro"]
+    env_file: [.env]
+    restart: unless-stopped
+    profiles: ["stocks"]                                  # start with: docker compose --profile stocks up -d
