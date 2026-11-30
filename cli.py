@@ -238,7 +238,9 @@ def cmd_portfolio(cfg, a):
 def cmd_dashboard(cfg, a):
     import uvicorn
     from engine.dashboard import app
-    uvicorn.run(app, host=cfg["dashboard"]["host"], port=cfg["dashboard"]["port"])
+    import os
+    port = int(os.environ.get("PORT", cfg["dashboard"]["port"]))
+    uvicorn.run(app, host="0.0.0.0", port=port)
 
 
 def cmd_firm(cfg, a):
