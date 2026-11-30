@@ -241,6 +241,21 @@ def cmd_dashboard(cfg, a):
     uvicorn.run(app, host=cfg["dashboard"]["host"], port=cfg["dashboard"]["port"])
 
 
+def cmd_firm(cfg, a):
+    from engine.firm.backoffice import org_status, run_daily
+    from engine.firm.firm import memos
+    if a.action == "daily":
+        out = run_daily(cfg)
+        print(out["report"]); return
+    if a.action == "memos":
+        for m in memos(a.n):
+            print(f"{m['created'][5:16]} [{m['dept']:<15}] {m['kind']:<16} {m['decision']:<8} {m['subject']}")
+        return
+    for d in org_status(cfg):
+        l = d["last"]
+        print(f"{d['name']:<26} {d['role']:<34} {(l or {}).get('created', '')[5:16]:<12} {(l or {}).get('subject', '—')}")
+
+
 def cmd_kill(cfg, a):
     Path(cfg["risk"]["kill_switch_path"]).touch()
     registry.event("warn", "risk", "KILL switch engaged")
@@ -271,6 +286,9 @@ def main():
     r.add_argument("--stocks", action="store_true", help="Trading 212 stocks (modes: sim | paper=T212 practice | live)")
     sp.add_parser("multi-backtest"); sp.add_parser("multi-validate")
     sp.add_parser("stocks-backtest"); sp.add_parser("stocks-validate")
+    r = sp.add_parser("firm", help="the AI investment firm: status | memos | daily")
+    r.add_argument("action", nargs="?", default="status", choices=["status", "memos", "daily"])
+    r.add_argument("--n", type=int, default=40)
     a = p.parse_args()
     cfg = load_config(a.config)
     globals()[f"cmd_{a.cmd.replace('-', '_')}"](cfg, a)

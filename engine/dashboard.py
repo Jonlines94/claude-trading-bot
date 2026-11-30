@@ -53,6 +53,13 @@ def overview():
     }
 
 
+@app.get("/api/firm")
+def firm():
+    from .firm.backoffice import org_status
+    from .firm.firm import memos
+    return {"departments": org_status(CFG), "memos": memos(80)}
+
+
 @app.get("/api/version/{vid}")
 def version(vid: str):
     v = registry.get_version(vid)

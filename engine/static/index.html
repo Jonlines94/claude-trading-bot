@@ -76,6 +76,9 @@ td{padding:6px;border-bottom:1px solid #121b2b}
 
   <section class="grid" id="detail"><div class="panel full empty">Select a version.</div></section>
 
+  <div class="panel full"><h2>The Firm <small>departments · latest activity · decision trail</small></h2>
+    <div id="depts" class="grid" style="grid-template-columns:repeat(auto-fill,minmax(230px,1fr))"></div>
+    <h2 style="margin-top:16px">Memo trail</h2><div id="memos"></div></div>
   <div class="panel o full"><h2>Multi-Agent Research Loop <small>latest tickets</small></h2><div id="tickets" class="grid"></div></div>
   <div class="panel g"><h2>Paper / Live Monitor</h2><div id="account"></div><div id="trades"></div></div>
   <div class="panel"><h2>Event Bus</h2><div id="events"></div></div>
@@ -210,7 +213,14 @@ function renderMonitor(){
     :'<div class="empty">No paper/live trades yet.</div>';
 }
 function renderEvents(){ $("#events").innerHTML=OV.events.slice(0,30).map(e=>`<div class="ev ${e.level}">${esc(e.created.slice(5,16))} [${esc(e.source)}] ${esc(e.message)}</div>`).join(""); }
-load(); setInterval(load,15000);
+async function loadFirm(){
+  const F=await (await fetch("/api/firm")).json();
+  $("#depts").innerHTML=F.departments.map(d=>`<div class="step"><b>${esc(d.name)}</b><span>${esc(d.role)}</span>
+    <div style="margin-top:6px;font:11px var(--mono);color:var(--txt)">${d.last?esc((d.last.created||"").slice(5,16))+" · "+esc(d.last.subject||""):"— idle —"}</div></div>`).join("");
+  $("#memos").innerHTML=F.memos.slice(0,40).map(m=>{const tr=(m.body&&m.body.trail)?" · "+m.body.trail.filter(t=>t[1]!=="propose").map(t=>t[0]+":"+t[1]).join(" → "):"";
+    return `<div class="ev ${m.decision==="NO"||m.kind==="escalation"?"warn":""}">${esc(m.created.slice(5,16))} [${esc(m.dept)}] ${esc(m.subject)} <b>${esc(m.decision||"")}</b>${esc(tr)}</div>`}).join("")||'<div class="empty">No memos yet — departments write here as soon as the engine runs.</div>';
+}
+load(); loadFirm(); setInterval(()=>{load();loadFirm()},15000);
 </script>
 </body>
 </html>

@@ -68,6 +68,17 @@ stocks:                           # Trading 212 Stocks ISA (or Invest) — S&P 5
     lockbox_start: "2023-01-01"   # untouched until the end
     validation_start: "1998-01-01"
 
+firm:                             # the AI investment firm (engine/firm)
+  ai_provider: rules              # investment committee: rules (no AI) | ollama | anthropic
+                                  # AI may only VETO or SHRINK trades — never add or enlarge
+  max_new_positions_per_day: 99   # CIO cap on new positions per run
+  blocked_symbols: []             # compliance restricted list
+  risk:                           # risk department limits per book (can only shrink/reject)
+    crypto: {max_position_pct: 0.35, max_stop_pct: 30, drawdown_tiers: []}
+    stocks: {max_position_pct: 0.15, max_stop_pct: 35, drawdown_tiers: []}
+    # drawdown_tiers example: [[15, 0.5], [25, 0]] = half size once 15% below peak, stop at 25%
+  audit_min_trades: 20
+
 costs:
   fee_rate: 0.001            # 0.10% per side (Binance spot standard; 0.075% with BNB)
   slippage_bps: 2.0          # 2 basis points per side

@@ -20,6 +20,7 @@ from .data import INTERVAL_MS
 from .execution import alert, BinanceBroker, check_gate, RiskManager
 from .multi import EXCLUDE, _slippage_bps
 from .strategy import generate
+from .firm import Firm, Idea
 
 STATE = "multi_positions_{mode}"
 ACCT = "multi_paper_account"
@@ -166,6 +167,7 @@ class MultiRunner:
         self.iv = cfg["market"]["interval"]
         self.K = int(M["max_positions"])
         self.lookback = max(1100, int(M.get("regime_sma", 0)) + 50)
+        self.firm = Firm(cfg)
 
     # one call per closed bar
     def step(self, frames: dict | None = None):
@@ -227,6 +229,7 @@ class MultiRunner:
                        "entry": p["entry"], "exit": f["price"], "qty": p["qty"], "pnl": round(pnl, 4),
                        "r": round(pnl / (p["qty"] * p["sd"]), 3), "exit_reason": why, "bars_held": p["bars"]}
                 registry.log_trade(n, self.mode, rec)
+                self.firm.record_exit("crypto", s, n, why, rec["r"])
                 alert(f"[{self.mode}] EXIT {s} ({n}) {why} {rec['r']:+.2f}R pnl {pnl:+.2f}")
                 pos.pop(k)
                 continue
@@ -267,16 +270,27 @@ class MultiRunner:
             cands.sort(reverse=True)
             eq = self.broker.equity(prices)
             risk = self.cfg["backtest"]["risk_per_trade"]
-            for _, s, n, sd in cands:
-                if free <= 0:
-                    break
-                if (one and s in held) or f"{s}|{n}" in pos:
+            # RESEARCH → proposals (one per coin when one_position_per_coin), sized by the buy desk's rule
+            ideas, seen = [], set(held)
+            for mom, s, n, sd in cands:
+                if (one and s in seen) or f"{s}|{n}" in pos:
                     continue
                 price = prices[s]
+                ideas.append(Idea("crypto", s, n, price, sd, min(eq * risk / sd, eq / self.K / price), score=mom,
+                                  notes={"adv": info[s]["adv"]}))
+                if one:
+                    seen.add(s)
+            # COMPLIANCE → RISK → CIO → AI COMMITTEE
+            peak = registry.get_state(f"multi_peak_{self.mode}", eq) or eq
+            ctx = {"kill_switch": self.cfg["risk"]["kill_switch_path"], "approved_strategies": set(self.specs),
+                   "equity": eq, "book_drawdown_pct": max(0.0, (peak - eq) / peak * 100) if peak else 0.0,
+                   "open_positions": len(pos), "max_positions": self.K, "min_notional": 10,
+                   "blocked": set(self.cfg.get("firm", {}).get("blocked_symbols", []))}
+            approved = self.firm.review_entries("crypto", ideas, ctx, free)
+            # BUY DESK → execution
+            for idea in approved:
+                s, n, sd, qty, price = idea.symbol, idea.strategy, idea.stop_dist, idea.approved_qty, idea.price
                 slip = float(_slippage_bps(np.array([info[s]["adv"]]), self.cfg["costs"]["slippage_bps"])[0])
-                qty = min(eq * risk / sd, eq / self.K / price)
-                if qty * price < 10:
-                    continue
                 try:
                     f = self.broker.buy(s, qty, price, slip)
                 except Exception as e:
@@ -293,6 +307,7 @@ class MultiRunner:
                 p["oco_id"] = self._protect(s, p) if self.mode != "paper" else None
                 pos[f"{s}|{n}"] = p
                 held.add(s); free -= 1
+                self.firm.record_fill("crypto", s, n, f["qty"], f["price"])
                 alert(f"[{self.mode}] BUY {s} ({n}) {f['qty']:.6g} @ {f['price']:.6g} stop {p['stop']:.6g}")
         registry.set_state(self.key, pos)
         self._guardians(prices, pos, risk_on, len(info))
@@ -317,6 +332,12 @@ class MultiRunner:
         today = pd.Timestamp.now(tz="UTC").strftime("%Y-%m-%d")
         if registry.get_state(f"multi_daily_{self.mode}") != today:
             registry.set_state(f"multi_daily_{self.mode}", today)
+            try:
+                from .firm.backoffice import run_daily
+                run_daily(self.cfg, crypto_mode=self.mode,
+                          broker_crypto=None if self.mode == "paper" else self.broker._for("BTCUSDT"))
+            except Exception as e:
+                alert(f"back office error: {e}", "warn")
             alert(f"[daily] {self.mode} equity ${eq:,.2f} · {dd:.1f}% below peak · {len(pos)} open · "
                   f"{scanned} coins scanned · market {'risk-on' if risk_on else 'risk-off'}")
 

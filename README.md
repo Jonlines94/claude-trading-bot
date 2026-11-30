@@ -262,6 +262,42 @@ docker compose --profile stocks up -d
 | Momentum, other settings (top 10/20, 6/12 months) | 16.6–17.0%/yr | 0.9–2.8%/yr · DD 50–59% | 5–7%/yr | rejected |
 | 50% bot / 50% S&P 500 fund, rebalanced yearly | — | 2013→now 12.4%/yr · DD 31% | 17.5%/yr | a middle option (1998→now 9.7%/yr · DD 41%) |
 
+## The Firm — run like an AI investment company (`engine/firm/`)
+Both books (crypto on Binance, stocks on Trading 212) run through the same departments:
+
+| Department | Job | Who decides |
+|---|---|---|
+| **Board (you)** | Only sees escalations: circuit breaker, reconciliation breaks, strategy decay, promotions to live | you |
+| Data ops | Price feeds, staleness and bad-tick checks | code |
+| Research | Generates signals; the nightly research loop proposes better strategy versions | AI + code |
+| Compliance | Approved strategies only, restricted list, no US ETFs (UK), minimums, duplicate-order guard, kill switch | code (hard rules) |
+| Risk | Position caps, max stop distance, optional drawdown-based size cuts | code (shrink/reject only) |
+| CIO / portfolio manager | Ranks survivors, caps new positions per day, final allocation | code |
+| AI investment committee | Reviews the CIO's list | AI: **may only veto or shrink** |
+| Buy desk / Sell desk | Execution (Binance OCO, Trading 212 queued orders + GTC stops); exits are never blocked | code |
+| Operations | Daily reconciliation: our positions vs the broker's, every position has a live stop | code → escalates |
+| Internal audit | Live results vs the backtest's expected edge (bootstrap test) → flags strategy decay | code → escalates |
+| Reporting | Daily report from the memo trail | code (+ AI narrative optional) |
+
+Every idea leaves a **memo trail** (table `memos`), for example:
+`research:propose → compliance:pass → risk:pass → cio:approve → ai_committee:pass → buy_desk:FILLED → sell_desk:STOP`.
+
+**Safety design.** AI departments are asymmetric: they can say no, never "more". A broken or offline AI changes
+nothing, because the rules decision stands. Tested: an AI that tried to triple a position was capped at the proposed size;
+its veto and halving were applied; an unapproved strategy was stopped by Compliance; a nonsense reply was ignored.
+
+**No change to validated performance:** with the committee in rules mode, replays through the firm were identical to
+before (crypto past year $9,509.96 / 93 trades; stocks 2023→now $17,600.38).
+
+```bash
+python cli.py firm             # org chart + each department's latest activity
+python cli.py firm memos       # decision trail
+python cli.py firm daily       # run operations, audit and reporting now
+# config.yaml → firm.ai_provider: ollama | anthropic   (turn on the AI committee)
+# config.yaml → firm.risk.<book>.drawdown_tiers: [[15, 0.5], [25, 0]]   (tighter risk dept, optional)
+```
+The dashboard has a **Firm** panel showing the departments and the live memo trail.
+
 ## Running unattended for years
 * **Docker** `restart: unless-stopped` brings everything back after reboots and power cuts. Put the Mac mini on a UPS.
 * **Daily status alert** (`ALERT_WEBHOOK`): one message a day. If it stops arriving, something is wrong.

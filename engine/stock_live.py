@@ -22,6 +22,7 @@ from . import registry
 from .execution import alert, check_gate
 from .multi import _slippage_bps
 from .strategy import generate
+from .firm import Firm, Idea
 from .t212 import T212Client, SimT212, T212Error, account_value_gbp, ticker_map, fx_gbpusd, floor_qty
 
 STATE = "stocks_{mode}"
@@ -48,6 +49,7 @@ class StockRunner:
         self.risk = S.get("risk_per_trade", 0.01)
         self.client = client or (SimT212() if mode == "sim" else T212Client("live" if mode == "live" else "demo"))
         self.key = STATE.format(mode=mode)
+        self.firm = Firm(cfg)
         self.fx_fixed = None
 
     # -------------------------------------------------------------- state
@@ -100,6 +102,7 @@ class StockRunner:
                 p["stop_id"] = self._place_stop(sym, tmap, q, p["stop"])
                 st["pos"][sym] = p
                 st["pending_buy"].pop(sym)
+                self.firm.record_fill("stocks", sym, self.vid, q, entry)
                 alert(f"[{self.mode}] BOUGHT {sym} {q:g} @ ~${entry:.2f} · stop ${p['stop']:.2f} on Trading 212")
             elif status in ("CANCELLED", "REJECTED"):
                 st["pending_buy"].pop(sym)
@@ -178,11 +181,21 @@ class StockRunner:
                     mom = float(d.close.iloc[-1] / d.close.iloc[-1 - M["rank_lookback"]] - 1)
                     cands.append((mom, sym, float(g.stop_dist), float(d.close.iloc[-1])))
             cands.sort(reverse=True)
+            # RESEARCH → proposals sized by the buy desk's rule
+            ideas = [Idea("stocks", sym, self.vid, px, sd, min(eq_usd * self.risk / sd, eq_usd / K / px), score=mom)
+                     for mom, sym, sd, px in cands]
+            from . import stocks as _stocks
+            ctx = {"kill_switch": self.cfg["risk"]["kill_switch_path"], "approved_strategies": {self.vid},
+                   "equity": eq_usd, "book_drawdown_pct": (st.get("peak", 0) - total_gbp) / st["peak"] * 100 if st.get("peak") else 0.0,
+                   "open_positions": len(st["pos"]) + len(st["pending_buy"]), "max_positions": K, "min_notional": 5,
+                   "etfs": set(_stocks.ETFS), "pending_symbols": set(st["pending_buy"]) | set(st["pending_sell"]),
+                   "blocked": set(self.cfg.get("firm", {}).get("blocked_symbols", []))}
+            approved = self.firm.review_entries("stocks", ideas, ctx, free)
+            # BUY DESK
             budget = cash_usd
-            for mom, sym, sd, px in cands:
-                if free <= 0:
-                    break
-                qty = floor_qty(min(eq_usd * self.risk / sd, eq_usd / K / px, budget / (px * 1.003)), 2)
+            for idea in approved:
+                sym, sd, px = idea.symbol, idea.stop_dist, idea.price
+                qty = floor_qty(min(idea.approved_qty, budget / (px * 1.003)), 2)
                 if qty * px < 5:
                     continue
                 oid = self._order(sym, tmap, qty)
@@ -201,6 +214,12 @@ class StockRunner:
             ks.touch()
             alert(f"CIRCUIT BREAKER (stocks): account {dd:.1f}% below peak — new buys halted.", "error")
         self._save(st)
+        if not isinstance(self.client, SimT212):
+            try:
+                from .firm.backoffice import run_daily
+                run_daily(self.cfg, stock_mode=self.mode, client_stocks=self.client)
+            except Exception as e:
+                alert(f"back office error: {e}", "warn")
         registry.set_state(f"stocks_heartbeat_{self.mode}", {"time": registry.now(), "asof": str(today),
                            "value_gbp": round(total_gbp, 2), "open": len(st["pos"]), "risk_on": risk_on})
         alert(f"[daily stocks {self.mode}] £{total_gbp:,.2f} · {len(st['pos'])} held · "
@@ -241,6 +260,7 @@ class StockRunner:
                "entry": p["entry"], "exit": px, "qty": p["qty"], "pnl_usd": round(pnl, 2),
                "r": round(pnl / (p["qty"] * p["sd"]), 3), "exit_reason": why}
         registry.log_trade(self.vid, f"stocks-{self.mode}", rec)
+        self.firm.record_exit("stocks", sym, self.vid, why, rec["r"])
         alert(f"[{self.mode}] SOLD {sym} ({why}) {rec['r']:+.2f}R ≈ ${pnl:+,.2f}")
 
 
