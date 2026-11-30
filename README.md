@@ -253,6 +253,15 @@ docker compose --profile stocks up -d
 * The API is beta and may change, so check `docs.trading212.com` if an order starts failing.
 * Data: the free S&P dataset is missing a few failed companies (e.g. Lehman), so results are slightly optimistic.
 
+### Stock improvements tested (30 Nov 2026) — none beat the current bot on unseen data
+| Idea | 1998–2012 (tuning) | 2013–2022 (unseen) | 2023→now | Verdict |
+|---|---|---|---|---|
+| **Current bot** (EMA 20/100) | 11.2%/yr · DD 32% | 9.4%/yr · DD 29% | 15.2%/yr | kept |
+| Park idle cash in an S&P fund while risk-on (`multi.idle_asset`) | 7.3%/yr · DD 41% | 9.9%/yr | 14.6%/yr | rejected: worse in bear markets |
+| Monthly momentum rotation, top 10 by 6-month return (`tools/momentum_test.py`) | **22.0%/yr** · DD 31% | **2.1%/yr · DD 52%** | 7.7%/yr | rejected: classic overfit, momentum crashes |
+| Momentum, other settings (top 10/20, 6/12 months) | 16.6–17.0%/yr | 0.9–2.8%/yr · DD 50–59% | 5–7%/yr | rejected |
+| 50% bot / 50% S&P 500 fund, rebalanced yearly | — | 2013→now 12.4%/yr · DD 31% | 17.5%/yr | a middle option (1998→now 9.7%/yr · DD 41%) |
+
 ## Running unattended for years
 * **Docker** `restart: unless-stopped` brings everything back after reboots and power cuts. Put the Mac mini on a UPS.
 * **Daily status alert** (`ALERT_WEBHOOK`): one message a day. If it stops arriving, something is wrong.

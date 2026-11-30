@@ -162,13 +162,24 @@ def run(uni: dict, specs: dict, cfg: dict, start=None, end=None, start_equity=No
     sel_every = pd.Timedelta(days=M.get("select_every_days", 30))
     selected, next_sel = None, None
     cash = eq0
+    idle_sym = M.get("idle_asset")      # e.g. SPY as a proxy for a UK-listed S&P 500 fund (VUSA/CSPX)
+    idle_fee = M.get("idle_fee", 0.0005)
+    idle_units = 0.0
+    IP = prep.get(idle_sym) if idle_sym else None
     pos: dict[tuple, dict] = {}         # (sym, strategy) → position
     last_px: dict[str, float] = {}
     trades, curve = [], []
     pending_exit, pending_entry = [], []
 
+    def idle_px(k, field="c"):
+        if IP is None:
+            return None
+        i = int(IP["loc"][k])
+        return IP[field][i] if i >= 0 else None
+
     def equity():
-        return cash + sum(p["qty"] * last_px.get(k[0], p["entry"]) for k, p in pos.items())
+        iv = idle_units * (last_px.get("__idle__") or 0)
+        return cash + iv + sum(p["qty"] * last_px.get(k[0], p["entry"]) for k, p in pos.items())
 
     def do_close(key, px, t, why, slip_bps):
         nonlocal cash
@@ -188,6 +199,12 @@ def run(uni: dict, specs: dict, cfg: dict, start=None, end=None, start_equity=No
                 if i >= 0:
                     do_close(key, P["o"][i], t, "signal", P["slip"][i])
         pending_exit = []
+        if IP is not None and idle_units > 0 and pending_entry:
+            po = idle_px(k, "o")
+            if po:
+                need = sum(min(sb * risk / sd_, sb / K) for (_, sd_, _, sb) in pending_entry) * 1.01
+                sell_u = min(idle_units, max(0.0, need - cash) / po)
+                cash += sell_u * po * (1 - idle_fee); idle_units -= sell_u
         for (key, sd, slip_bps, size_base) in pending_entry:
             P = prep[key[0]]; i = int(P["loc"][k])
             if i < 0 or key in pos or len(pos) >= K:
@@ -257,6 +274,18 @@ def run(uni: dict, specs: dict, cfg: dict, start=None, end=None, start_equity=No
                     continue
                 pending_entry.append((key, sd, slip_bps, eq_now))
                 held.add(key[0]); free -= 1
+        if IP is not None:
+            pc = idle_px(k)
+            if pc:
+                last_px["__idle__"] = pc
+                eqv = equity()
+                target = (cash + idle_units * pc) * 0.98 if risk_on else 0.0
+                cur = idle_units * pc
+                if abs(target - cur) > 0.02 * eqv or (not risk_on and idle_units > 0):
+                    if target > cur:
+                        buy = (target - cur); idle_units += buy / pc; cash -= buy * (1 + idle_fee)
+                    else:
+                        sell = (cur - target); idle_units -= sell / pc; cash += sell * (1 - idle_fee)
         curve.append((t, equity()))
 
     eq = pd.Series(dict(curve))

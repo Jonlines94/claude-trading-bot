@@ -55,7 +55,8 @@ stocks:                           # Trading 212 Stocks ISA (or Invest) — S&P 5
     one_position_per_coin: true
     take_profit_pct: 0            # no take-profit: on stocks, capping winners halved returns
     stop_loss_pct: 15             # sell if a stock falls 15% (placed as a GTC stop on Trading 212)
-    protect_delay_bars: 1         # T212 stops can only be placed after the buy fills → model 1 unprotected day
+    protect_delay_bars: 1
+    idle_asset: null              # tested: parking idle cash in an S&P fund hurt in bear markets → off         # T212 stops can only be placed after the buy fills → model 1 unprotected day
     select_top: 0
   risk_per_trade: 0.01
   account_drawdown_stop_pct: 40   # circuit breaker: worst drop in 30 years of testing was 31%
