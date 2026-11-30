@@ -55,6 +55,11 @@ def overview():
 
 @app.get("/floor")
 def floor_page():
+    return FileResponse(STATIC / "office.html")
+
+
+@app.get("/floor-legacy")
+def floor_legacy_page():
     return FileResponse(STATIC / "floor.html")
 
 
