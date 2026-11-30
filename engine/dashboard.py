@@ -26,6 +26,13 @@ def _slim(v):
 
 @app.get("/")
 def index():
+    """The animated investment office is the primary application experience."""
+    return FileResponse(STATIC / "office.html")
+
+
+@app.get("/dashboard")
+def dashboard_page():
+    """Original quantitative dashboard retained as a separate workspace."""
     return FileResponse(STATIC / "index.html")
 
 
