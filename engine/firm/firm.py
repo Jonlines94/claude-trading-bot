@@ -9,6 +9,7 @@ import numpy as np
 import pandas as pd
 
 from .. import registry
+from .telemetry import agent_task, record_memo
 
 MEMO_SQL = """CREATE TABLE IF NOT EXISTS memos(
   id INTEGER PRIMARY KEY AUTOINCREMENT, dept TEXT, to_dept TEXT, kind TEXT, book TEXT,
@@ -21,6 +22,7 @@ def memo(dept, kind, subject, decision="", body=None, to="", book=""):
         c.execute(MEMO_SQL)
         c.execute("INSERT INTO memos(dept,to_dept,kind,book,subject,decision,body,created) VALUES(?,?,?,?,?,?,?,?)",
                   (dept, to, kind, book, subject, decision, json.dumps(body or {}, default=str), registry.now()))
+    record_memo(dept, kind, subject, decision, body or {}, book)
 
 
 def memos(limit=200, dept=None):
@@ -295,18 +297,23 @@ class Firm:
     # ---- the investment process for new positions
     def review_entries(self, book: str, ideas: list[Idea], ctx: dict, free_slots: int) -> list[Idea]:
         for i in ideas:
-            i.stamp("research", "propose", f"{i.strategy} signal, score {i.score:.3f}")
-            ok, why = self.compliance.review(i, ctx)
+            with agent_task("research", f"Evaluating {i.symbol} research signal", {"book": book, "symbol": i.symbol}):
+                i.stamp("research", "propose", f"{i.strategy} signal, score {i.score:.3f}")
+            with agent_task("compliance", f"Checking {i.symbol} against firm rules", {"book": book, "symbol": i.symbol}):
+                ok, why = self.compliance.review(i, ctx)
             if not ok:
                 i.stamp("compliance", "reject", why); i.approved_qty = 0; continue
             i.stamp("compliance", "pass", why)
-            q, why = self.risk[book].review(i, {**ctx, "open_positions": ctx.get("open_positions", 0)})
+            with agent_task("risk", f"Calculating approved risk for {i.symbol}", {"book": book, "symbol": i.symbol}):
+                q, why = self.risk[book].review(i, {**ctx, "open_positions": ctx.get("open_positions", 0)})
             if q <= 0:
                 i.stamp("risk", "reject", why); i.approved_qty = 0; continue
             i.approved_qty = min(q, i.qty)
             i.stamp("risk", "pass" if i.approved_qty >= i.qty else "resize", why)
-        approved = self.cio.decide(ideas, free_slots)
-        approved = self.committee.review(approved, ctx, llm=ctx.get("_llm"))
+        with agent_task("cio", f"Ranking {len(ideas)} opportunities for {book}", {"book": book, "ideas": len(ideas)}):
+            approved = self.cio.decide(ideas, free_slots)
+        with agent_task("ai_committee", f"Reviewing {len(approved)} CIO-approved opportunities", {"book": book, "ideas": len(approved)}):
+            approved = self.committee.review(approved, ctx, llm=ctx.get("_llm"))
         for i in ideas:
             memo("cio", "trade_decision", f"{book} {i.symbol} ({i.strategy})",
                  "BUY" if i.approved_qty > 0 else "NO", {"trail": i.trail, "qty": i.qty,
