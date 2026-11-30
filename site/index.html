@@ -71,7 +71,16 @@ scene.add(new THREE.HemisphereLight(0xe5eee8,0x111a18,1.95));
 const key=new THREE.DirectionalLight(0xf2e9d6,3.6);key.position.set(-22,35,24);key.castShadow=true;key.shadow.mapSize.set(2048,2048);scene.add(key);
 const fill=new THREE.DirectionalLight(0xc0d5ca,1.45);fill.position.set(24,18,-25);scene.add(fill);
 const mat=(color,rough=.6,metal=0)=>new THREE.MeshStandardMaterial({color,roughness:rough,metalness:metal});
-const mats={floor:mat(0x454d48,.24,.18),floorLine:mat(0x8f9d91,.32,.48),stone:mat(0x69716a,.42,.1),walnut:mat(0x46382d,.34,.12),dark:mat(0x0d1415,.24,.3),glass:new THREE.MeshPhysicalMaterial({color:0xb8cec4,transparent:true,opacity:.105,roughness:.08,metalness:.18,side:THREE.DoubleSide,clearcoat:.8}),brass:mat(0xb6a17a,.24,.65),chair:mat(0x202a28,.36,.12),screen:new THREE.MeshStandardMaterial({color:0x9cb8ad,emissive:0x254b43,emissiveIntensity:.72}),skin:mat(0xd4ad8a,.75),white:mat(0xe1e5dc,.32,.08)};
+const mats={floor:mat(0x454d48,.34,.12),floorLine:mat(0x8f9d91,.32,.48),stone:mat(0x69716a,.42,.1),walnut:mat(0x46382d,.34,.12),dark:mat(0x0d1415,.24,.3),glass:new THREE.MeshPhysicalMaterial({color:0xb8cec4,transparent:true,opacity:.105,roughness:.08,metalness:.18,side:THREE.DoubleSide,clearcoat:.8}),brass:mat(0xb6a17a,.24,.65),chair:mat(0x202a28,.36,.12),screen:new THREE.MeshStandardMaterial({color:0x9cb8ad,emissive:0x254b43,emissiveIntensity:.72}),skin:mat(0xd4ad8a,.75),white:mat(0xe1e5dc,.32,.08)};
+function makeGrainTexture(base=128){
+ const canvas=document.createElement('canvas');canvas.width=256;canvas.height=256;
+ const ctx=canvas.getContext('2d'),img=ctx.createImageData(256,256);
+ let seed=19;for(let i=0;i<img.data.length;i+=4){seed=(seed*1664525+1013904223)>>>0;const n=116+((seed>>>24)%24);img.data[i]=n;img.data[i+1]=n;img.data[i+2]=n;img.data[i+3]=255}
+ ctx.putImageData(img,0,0);
+ const tex=new THREE.CanvasTexture(canvas);tex.wrapS=tex.wrapT=THREE.RepeatWrapping;tex.repeat.set(4,4);tex.colorSpace=THREE.NoColorSpace;return tex;
+}
+const grain=makeGrainTexture();mats.floor.bumpMap=grain;mats.floor.bumpScale=.035;mats.floor.roughness=.42;
+mats.stone.bumpMap=grain;mats.stone.bumpScale=.025;
 const building=new THREE.Group();scene.add(building);const roomObjects=[],pickables=[],walkers=[];
 function box(parent,w,h,d,material,x,y,z,opts={}){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),material);m.position.set(x,y,z);m.castShadow=opts.cast!==false;m.receiveShadow=true;parent.add(m);return m}
 function cylinder(parent,r1,r2,h,material,x,y,z){const m=new THREE.Mesh(new THREE.CylinderGeometry(r1,r2,h,10),material);m.position.set(x,y,z);m.castShadow=true;parent.add(m);return m}
@@ -319,15 +328,34 @@ function build(){
  box(meeting,7.3,.16,6.2,mats.stone,0,.08,0);box(meeting,7.0,.045,5.9,carpetMat,0,.19,0);
  for(const x of [-3.55,3.55])box(meeting,.09,3.2,6.0,mats.glass,x,1.8,0,{cast:false});
  box(meeting,7.1,3.2,.09,mats.glass,0,1.8,-3.0,{cast:false});box(meeting,7.1,3.2,.09,mats.glass,0,1.8,3.0,{cast:false});
- box(meeting,3.6,.16,1.65,mats.walnut,0,.95,0);for(let i=0;i<6;i++){const x=-2.55+i*1.02;box(meeting,.55,.5,.55,leatherMat,x,.5,-1.4);box(meeting,.55,.5,.55,leatherMat,x,.5,1.4)}
+ box(meeting,3.9,.18,1.85,mats.walnut,0,.95,0);
+ box(meeting,3.75,.025,1.7,mat(0x6b5138,.24,.18),0,1.055,0);
+ for(let i=0;i<3;i++)box(meeting,.42,.025,.28,mats.dark,-1.15+i*1.15,1.09,-.12);
+ const meetingPendant=new THREE.PointLight(0xe5d6b7,.65,9);meetingPendant.position.set(0,3.05,0);meeting.add(meetingPendant);for(let i=0;i<6;i++){
+ const x=-2.55+i*1.02,seat=new THREE.Group();seat.position.set(x,0,0);meeting.add(seat);
+ box(seat,.62,.16,.62,leatherMat,0,.56,-1.4);box(seat,.62,.72,.14,leatherMat,0,.94,-1.66);
+ box(seat,.62,.16,.62,leatherMat,0,.56,1.4);box(seat,.62,.72,.14,leatherMat,0,.94,1.66);
+ cylinder(seat,.045,.045,.42,trimMat,0,.24,-1.4);cylinder(seat,.045,.045,.42,trimMat,0,.24,1.4);
+}
  const meetingSign=textSprite('EXECUTIVE MEETING',0xe1d1ae);meetingSign.position.set(0,2.65,-2.7);meeting.add(meetingSign);
  const lounge=new THREE.Group();lounge.position.set(12,0,5.2);building.add(lounge);
  box(lounge,7.3,.15,6.2,mats.stone,0,.08,0);box(lounge,7,.045,5.9,mat(0x39453f,.7,.02),0,.19,0);
- for(const x of [-2.25,2.25]){box(lounge,2.25,.55,.82,leatherMat,x,.53,-.7);box(lounge,2.25,.55,.82,leatherMat,x,.53,1.25)}
+ for(const x of [-2.25,2.25]){
+ box(lounge,2.3,.52,.9,leatherMat,x,.52,-.7);box(lounge,2.3,.52,.9,leatherMat,x,.52,1.25);
+ box(lounge,2.3,.72,.18,leatherMat,x,.88,-1.08);box(lounge,2.3,.72,.18,leatherMat,x,.88,1.68);
+ for(const k of [-.65,.65])box(lounge,.82,.13,.66,mat(0x414b45,.8),x+k,.88,-.72);
+}
+ // Reception concierge desk, bronze front reveal and a discreet illuminated fascia.
+ box(lounge,3.4,1.0,.82,mats.walnut,0,.58,-2.05);
+ box(lounge,3.42,.055,.86,trimMat,0,1.1,-2.05);
+ box(lounge,3.1,.045,.025,mat(0xc4b18b,.25,.42),0,.52,-2.47);
+ box(lounge,1.0,.06,.52,mat(0x222a27,.25,.18),.65,1.14,-2.0);
+ for(const x of [-1.0,1.0]){const vase=cylinder(lounge,.1,.14,.28,mat(0x9b8b70,.35,.12),x,.78,-2.0);sphere(lounge,.09,mat(0x456b58,.8),x,1.02,-2.0)}
  box(lounge,1.5,.32,1.25,mats.walnut,0,.38,.25);addPlant(lounge,-3,2.2);addPlant(lounge,3,-2.2);
  const loungeSign=textSprite('RECEPTION  /  PRIVATE CLIENT LOUNGE',0xe1d1ae);loungeSign.position.set(0,2.55,-2.7);lounge.add(loungeSign);
  // The open trading hall is crowned by a sculptural suspended bronze light, not a low ceiling raft.
- const centreLight=new THREE.PointLight(0xe8dfc9,1.45,30);centreLight.position.set(0,4.2,0);building.add(centreLight);
+ const centreLight=new THREE.PointLight(0xe8dfc9,1.8,34);centreLight.position.set(0,4.2,0);building.add(centreLight);
+ const marketWash=new THREE.SpotLight(0xb6c9bd,1.15,28,Math.PI/4,.7,1.3);marketWash.position.set(0,5.7,-4);marketWash.target.position.set(0,2.8,-7);building.add(marketWash,marketWash.target);
  addPlant(building,-18,10);addPlant(building,18,-10);
  addFacade();
 }
