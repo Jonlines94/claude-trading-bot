@@ -47,6 +47,7 @@
 import * as THREE from "three";
 import {OrbitControls} from "three/addons/controls/OrbitControls.js";
 import {GLTFLoader} from "three/addons/loaders/GLTFLoader.js";
+import {RGBELoader} from "three/addons/loaders/RGBELoader.js";
 const LIVE_MODE=false;
 const defs=[
 {id:'board',name:'Boardroom',role:'Executive oversight',desc:'Private executive suite for governance, strategic decisions and critical escalations.',team:['Board director','Executive aide'],color:0xc9ad79},
@@ -340,7 +341,7 @@ function addPlant(parent,x,z){
  }
 }
 function addTradingPod(x,z,index){
- const pod=new THREE.Group();pod.position.set(x,0,z);building.add(pod);
+ const pod=new THREE.Group();pod.name='trading-pod-'+index;pod.position.set(x,0,z);building.add(pod);
  const topMat=mat(0x51402f,.27,.12),metal=mat(0x8c7959,.25,.68),leather=mat(0x27312e,.42,.04);
  // A substantial double-sided trading island with a bronze reveal and inset work surface.
  box(pod,8.2,.18,2.45,topMat,0,.96,0);box(pod,8.25,.025,2.5,metal,0,.855,0);
@@ -355,7 +356,7 @@ function addTradingPod(x,z,index){
      box(pod,1.29,.64,.018,screenGlow,px,1.53,zz-.04,{cast:false});
      box(pod,.06,.35,.06,metal,px,1.12,zz);
      box(pod,.86,.035,.28,mats.dark,px,1.11,side*.28);
-     const chair=new THREE.Group();chair.position.set(px,0,side*1.53);pod.add(chair);
+     const chair=new THREE.Group();chair.name='procedural-trading-chair';chair.visible=false;chair.position.set(px,0,side*1.53);pod.add(chair);
      box(chair,.78,.15,.76,leather,0,.57,0);
      box(chair,.76,.85,.15,leather,0,1.0,-.28);
      cylinder(chair,.055,.055,.45,metal,0,.26,0);
@@ -403,7 +404,7 @@ function build(){
  box(meeting,3.75,.025,1.7,mat(0x6b5138,.24,.18),0,1.055,0);
  for(let i=0;i<3;i++)box(meeting,.42,.025,.28,mats.dark,-1.15+i*1.15,1.09,-.12);
  const meetingPendant=new THREE.PointLight(0xe5d6b7,.65,9);meetingPendant.position.set(0,3.05,0);meeting.add(meetingPendant);for(let i=0;i<6;i++){
- const x=-2.55+i*1.02,seat=new THREE.Group();seat.position.set(x,0,0);meeting.add(seat);
+ const x=-2.55+i*1.02,seat=new THREE.Group();seat.position.set(x,0,0);seat.visible=false;meeting.add(seat);
  box(seat,.62,.16,.62,leatherMat,0,.56,-1.4);box(seat,.62,.72,.14,leatherMat,0,.94,-1.66);
  box(seat,.62,.16,.62,leatherMat,0,.56,1.4);box(seat,.62,.72,.14,leatherMat,0,.94,1.66);
  cylinder(seat,.045,.045,.42,trimMat,0,.24,-1.4);cylinder(seat,.045,.045,.42,trimMat,0,.24,1.4);
@@ -535,9 +536,22 @@ function fitRealAsset(source,targetWidth,targetHeight,targetDepth){
  object.traverse(node=>{if(node.isMesh){node.castShadow=true;node.receiveShadow=true;node.frustumCulled=true}});
  return object;
 }
+async function loadStudioEnvironment(){
+ try{
+  const response=await fetch('https://api.polyhaven.com/files/poly_haven_studio',{mode:'cors',cache:'force-cache',headers:{'X-Asset-Client':'LinesDev-InvestmentHouse-Preview'}});
+  if(!response.ok)throw new Error('HDRI metadata request '+response.status);
+  const files=await response.json(),url=files?.hdri?.['1k']?.hdr?.url;
+  if(!url)throw new Error('1K studio HDRI unavailable');
+  const hdr=await new RGBELoader().loadAsync(url);hdr.mapping=THREE.EquirectangularReflectionMapping;
+  const generator=new THREE.PMREMGenerator(renderer),target=generator.fromEquirectangular(hdr);
+  scene.environment=target.texture;hdr.dispose();generator.dispose();
+  return true;
+ }catch(error){console.warn('Studio HDRI unavailable; retaining authored lighting',error);return false}
+}
 async function hydratePhotorealAssets(){
  const hint=document.querySelector('.hint');
  if(hint)hint.textContent='LOADING REAL 3D MODELS · PLEASE WAIT';
+ const environmentPromise=loadStudioEnvironment();
  const tasks=[
   loadPolyHavenModel('metal_office_desk'),
   loadPolyHavenModel('modern_arm_chair_01'),
@@ -589,10 +603,19 @@ async function hydratePhotorealAssets(){
    }
   }
  }
+ if(chairResult.status==='fulfilled'){
+  building.traverse(node=>{
+   if(node.name==='procedural-trading-chair'&&node.parent){
+    const chair=fitRealAsset(chairResult.value,.9,1.0,.9);
+    chair.position.copy(node.position);chair.rotation.copy(node.rotation);node.parent.add(chair);installed++;
+   }
+  });
+ }
+ const environmentLoaded=await environmentPromise;
  const failed=settled.filter(x=>x.status==='rejected').length;
  const names=['metal_office_desk','modern_arm_chair_01','potted_plant_04','sofa_02'];
  if(failed===0){
-  assetStatus.textContent='REAL 3D ASSETS LOADED · POLY HAVEN · CC0';
+  assetStatus.textContent='REAL 3D ASSETS LOADED · POLY HAVEN · CC0'+(environmentLoaded?' · STUDIO HDRI':'');
   if(hint)hint.textContent='REAL 3D FURNITURE & PLANTS · DRAG TO ORBIT · PINCH TO ZOOM';
  }else{
   assetStatus.textContent='3D ASSET LIBRARY PARTIALLY UNAVAILABLE · '+(4-failed)+'/4 LOADED';
