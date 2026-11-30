@@ -5,16 +5,79 @@
 <title>The Firm | Virtual Headquarters</title>
 <meta name="description" content="An interactive, multi-floor virtual investment firm headquarters.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<style>
-:root{color-scheme:dark;--bg:#07111d;--panel:#0d1c2b;--panel2:#11263a;--line:#29445b;--text:#eaf2f8;--muted:#8da4b8;--blue:#78c8f4;--green:#55d5a6;--amber:#efb968;--red:#ff777d}
-*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 48% -15%,#1d3d57 0,#0a1725 42%,#050b13 100%);color:var(--text);font:13px Manrope,system-ui;min-height:100vh}.app{max-width:1800px;margin:auto;padding:18px 22px 24px}.top{display:flex;justify-content:space-between;align-items:center;gap:15px;flex-wrap:wrap;margin-bottom:15px}.brand{display:flex;gap:12px;align-items:center}.logo{width:43px;height:43px;border-radius:12px;background:linear-gradient(145deg,#b5e8ff,#367ba5);display:grid;place-items:center;color:#071421;font-size:21px;font-weight:900;box-shadow:0 8px 24px #58b5e855}.eyebrow{font:9px 'DM Mono';letter-spacing:.17em;text-transform:uppercase;color:var(--blue)}h1{font-size:25px;letter-spacing:-.05em;margin:2px 0}.subtitle{font-size:10px;color:var(--muted)}.topright{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.pill{border:1px solid #31516b;background:#10283b;border-radius:30px;padding:8px 11px;font:9px 'DM Mono';color:#b9d4e7}.pill.live{color:var(--green);border-color:#28664f}.btn{border:1px solid #35536b;background:linear-gradient(180deg,#173149,#102437);color:var(--text);border-radius:8px;padding:9px 12px;font:10px Manrope;cursor:pointer}.btn:hover,.btn.active{border-color:var(--blue);background:#1a3b55}.metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;margin-bottom:12px}.metric{background:linear-gradient(145deg,#12283b,#0b1927);border:1px solid #233d53;border-radius:10px;padding:10px 13px}.metric label{font:8px 'DM Mono';letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}.metric strong{display:block;font-size:20px;margin-top:2px}.metric small{font-size:9px;color:var(--muted)}.workspace{display:grid;grid-template-columns:minmax(0,1fr) 310px;gap:12px;align-items:stretch}.scenePanel{min-width:0;border:1px solid #2a465e;border-radius:14px;overflow:hidden;background:linear-gradient(160deg,#10283c,#081521 75%);box-shadow:0 22px 60px #0007}.sceneHead{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 14px;border-bottom:1px solid #20394e}.sceneHead h2{font-size:13px;margin:0}.sceneHead p{font-size:9px;color:var(--muted);margin:3px 0 0}.sceneTools{display:flex;gap:6px;flex-wrap:wrap}.canvasWrap{height:min(68vh,690px);min-height:470px;position:relative;background:radial-gradient(ellipse at 48% 40%,#1b3b54,#0a1927 70%)}#building{width:100%;height:100%;display:block;touch-action:none;cursor:grab}#building:active{cursor:grabbing}.hint{position:absolute;left:13px;bottom:12px;padding:7px 10px;border-radius:7px;background:#06111dcc;border:1px solid #35516a;color:#a9bfd1;font:8px 'DM Mono';pointer-events:none}.floorRail{position:absolute;right:12px;top:12px;display:flex;flex-direction:column;gap:5px}.floorBtn{min-width:95px;text-align:left;background:#091725eF;border:1px solid #35516a;color:#b9cad8;border-radius:7px;padding:7px 9px;font:8px 'DM Mono';cursor:pointer}.floorBtn span{display:block;color:#718da4;font-size:7px;margin-top:2px}.floorBtn.active{border-color:#80cff6;color:#fff;background:#16405a}.side{display:flex;flex-direction:column;gap:10px}.sideCard{background:linear-gradient(150deg,#12283b,#0a1725);border:1px solid #263f55;border-radius:11px;padding:13px}.sideCard h3{font-size:11px;margin:0 0 9px}.sideCard p{font-size:9px;line-height:1.6;color:var(--muted);margin:5px 0}.deptTitle{font-size:19px;font-weight:800;letter-spacing:-.04em;margin:5px 0}.deptMeta{font:8px 'DM Mono';color:var(--blue);text-transform:uppercase;letter-spacing:.1em}.statusLine{display:flex;align-items:center;gap:7px;font:9px 'DM Mono';margin:9px 0}.dot{width:7px;height:7px;border-radius:50%;background:#71879a;box-shadow:0 0 8px currentColor}.dot.working{background:var(--green);color:var(--green)}.dot.attention,.dot.stale{background:var(--amber);color:var(--amber)}.dot.error{background:var(--red);color:var(--red)}.team{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:9px}.staff{border:1px solid #29465c;background:#0c1c2a;border-radius:7px;padding:7px 4px;text-align:center}.avatar{width:22px;height:27px;margin:0 auto 5px;position:relative}.avatar:before{content:"";position:absolute;width:10px;height:10px;top:0;left:6px;border-radius:50%;background:#d9b18e;box-shadow:0 -2px 0 1px #42372f}.avatar:after{content:"";position:absolute;left:3px;bottom:0;width:16px;height:16px;border-radius:6px 6px 2px 2px;background:var(--shirt,#4c9bc5)}.staff b{display:block;font-size:7px}.staff small{font-size:7px;color:var(--muted)}.activity{max-height:195px;overflow:auto}.activityItem{border-top:1px solid #20394d;padding:8px 0}.activityItem b{font-size:9px}.activityItem small{display:block;font-size:8px;color:var(--muted);margin-top:3px}.deptList{display:grid;grid-template-columns:1fr 1fr;gap:5px}.deptChip{border:1px solid #29445b;background:#0c1d2c;border-radius:6px;padding:7px;text-align:left;color:#d7e4ed;font:8px Manrope;cursor:pointer}.deptChip:hover,.deptChip.active{border-color:#7acaf3;background:#14364d}.foot{font-size:8px;color:#71889c;text-align:center;margin-top:12px}.toast{position:absolute;top:12px;left:50%;transform:translateX(-50%);background:#0a1a29ee;border:1px solid #45637c;border-radius:7px;padding:7px 10px;font:8px 'DM Mono';color:#d7e9f4;pointer-events:none;opacity:0;transition:opacity .2s}.toast.show{opacity:1}
-@media(max-width:1050px){.workspace{grid-template-columns:minmax(0,1fr) 270px}.canvasWrap{height:570px}.metrics{grid-template-columns:repeat(2,1fr)}}@media(max-width:760px){.app{padding:12px}.workspace{grid-template-columns:1fr}.canvasWrap{height:58vh;min-height:400px}.side{display:grid;grid-template-columns:1fr 1fr}.sideCard:first-child{grid-row:span 2}.floorRail{right:7px;top:7px}.floorBtn{min-width:82px;padding:6px}.sceneHead{align-items:flex-start;flex-direction:column}}@media(max-width:480px){.side{display:flex}.canvasWrap{min-height:380px;height:54vh}.metrics{gap:6px}.metric{padding:8px}.metric strong{font-size:17px}}
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600&family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>:root{color-scheme:dark;--bg:#080b0e;--panel:#101519;--panel2:#151d22;--line:rgba(206,178,125,.22);--text:#f1eee7;--muted:#8d9697;--gold:#c9ad79;--gold2:#ead8ad;--green:#8bc6a4;--amber:#d6b477;--red:#d98279}
+*{box-sizing:border-box}
+html{background:var(--bg);scroll-behavior:smooth}
+body{margin:0;background:radial-gradient(ellipse at 48% -30%,#263039 0,#11181d 35%,#080b0e 78%);color:var(--text);font:13px Manrope,system-ui,sans-serif;min-height:100vh;letter-spacing:.005em}
+.app{max-width:1880px;margin:auto;padding:26px 34px 28px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:20px;flex-wrap:wrap;margin-bottom:26px;padding-bottom:21px;border-bottom:1px solid var(--line)}
+.brand{display:flex;gap:15px;align-items:center}
+.logo{width:48px;height:48px;border:1px solid #9d855b;border-radius:50%;background:linear-gradient(145deg,#d9c69f,#8b7048);display:grid;place-items:center;color:#15130f;font:600 21px 'Cormorant Garamond',Georgia,serif;box-shadow:0 0 0 5px #c9ad7912,0 8px 28px #0008}
+.eyebrow{font:9px 'DM Mono',monospace;letter-spacing:.24em;text-transform:uppercase;color:var(--gold)}
+h1{font:500 31px 'Cormorant Garamond',Georgia,serif;letter-spacing:.005em;margin:0;color:#f5f0e5}
+.subtitle{font-size:10px;color:#929b9c;letter-spacing:.08em;margin-top:2px}
+.topright{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+.pill{border:1px solid var(--line);background:#12191e;border-radius:2px;padding:9px 12px;font:8px 'DM Mono';letter-spacing:.12em;color:#c4c0b5;text-transform:uppercase}
+.pill.live{color:var(--green);border-color:#456b57}
+.btn{border:1px solid #6e6047;background:linear-gradient(180deg,#30291e,#1d1a15);color:#e8ddc6;border-radius:2px;padding:10px 14px;font:9px 'DM Mono';letter-spacing:.1em;text-transform:uppercase;cursor:pointer;transition:.2s}
+.btn:hover,.btn.active{border-color:var(--gold2);background:#403625;color:#fff4d9}
+.metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:0;margin:0 0 19px;border-top:1px solid var(--line);border-bottom:1px solid var(--line);background:linear-gradient(90deg,#11171a,#151a1c,#101619)}
+.metric{position:relative;padding:15px 21px 14px;border-right:1px solid var(--line);background:transparent}
+.metric:last-child{border-right:0}
+.metric label{font:8px 'DM Mono';letter-spacing:.2em;text-transform:uppercase;color:#a68f66}
+.metric strong{display:block;font:500 25px 'Cormorant Garamond',Georgia,serif;margin-top:3px;color:#f2ebdc}
+.metric small{font-size:9px;color:#7f898a;letter-spacing:.035em}
+.workspace{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:17px;align-items:stretch}
+.scenePanel{min-width:0;border:1px solid #3a3b34;border-radius:3px;overflow:hidden;background:#0c1216;box-shadow:0 28px 85px #0009,0 0 0 1px #d0b47a08}
+.sceneHead{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:17px 19px;border-bottom:1px solid #30332e;background:linear-gradient(90deg,#171d20,#11171a)}
+.sceneHead h2{font:500 19px 'Cormorant Garamond',Georgia,serif;margin:0;color:#f0e9db;letter-spacing:.015em}
+.sceneHead p{font-size:9px;color:#929b9b;margin:4px 0 0;letter-spacing:.035em}
+.sceneTools{display:flex;gap:6px;flex-wrap:wrap}
+.canvasWrap{height:min(72vh,790px);min-height:500px;position:relative;background:radial-gradient(ellipse at 50% 43%,#27353a 0,#111b20 49%,#090f13 100%)}
+#building{width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+#building:active{cursor:grabbing}
+.hint{position:absolute;left:16px;bottom:15px;padding:9px 12px;border:1px solid #8f795144;border-radius:2px;background:#090e10d9;color:#b9b2a3;font:8px 'DM Mono';letter-spacing:.12em;text-transform:uppercase;pointer-events:none}
+.floorRail{position:absolute;right:14px;top:14px;display:flex;flex-direction:column;gap:6px}
+.floorBtn{min-width:132px;text-align:left;background:#0c1215ed;border:1px solid #8f79514a;color:#c9c3b6;border-radius:2px;padding:9px 11px;font:8px 'DM Mono';letter-spacing:.1em;cursor:pointer;backdrop-filter:blur(12px)}
+.floorBtn span{display:block;color:#828b8a;font-size:7px;margin-top:4px;letter-spacing:.05em}
+.floorBtn.active{border-color:var(--gold);color:#f2dfb8;background:#29251d}
+.side{display:flex;flex-direction:column;gap:12px}
+.sideCard{background:linear-gradient(145deg,#171e21,#101619);border:1px solid #3b3b33;border-radius:2px;padding:16px;box-shadow:0 12px 32px #0003}
+.sideCard h3{font:8px 'DM Mono';letter-spacing:.2em;text-transform:uppercase;color:var(--gold);margin:0 0 13px}
+.sideCard p{font-size:10px;line-height:1.75;color:#9ca4a2;margin:7px 0}
+.deptTitle{font:500 25px 'Cormorant Garamond',Georgia,serif;letter-spacing:.01em;margin:7px 0;color:#f0e9dc}
+.deptMeta{font:8px 'DM Mono';color:var(--gold);text-transform:uppercase;letter-spacing:.17em}
+.statusLine{display:flex;align-items:center;gap:8px;font:8px 'DM Mono';letter-spacing:.12em;color:#c9c5b8;margin:11px 0}
+.dot{width:6px;height:6px;border-radius:50%;background:#718079;box-shadow:0 0 8px currentColor}
+.dot.working{background:var(--green);color:var(--green)}.dot.attention,.dot.stale{background:var(--amber);color:var(--amber)}.dot.error{background:var(--red);color:var(--red)}
+.team{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:12px}
+.staff{border:1px solid #343b38;background:#0d1417;border-radius:2px;padding:9px 4px;text-align:center}
+.avatar{width:22px;height:27px;margin:0 auto 6px;position:relative}
+.avatar:before{content:"";position:absolute;width:10px;height:10px;top:0;left:6px;border-radius:50%;background:#d9b18e;box-shadow:0 -2px 0 1px #42372f}
+.avatar:after{content:"";position:absolute;left:3px;bottom:0;width:16px;height:16px;border-radius:5px 5px 1px 1px;background:var(--shirt,#a88b5c)}
+.staff b{display:block;font-size:7px;color:#e4dfd4;font-weight:600}
+.staff small{font-size:7px;color:#89918f}
+.activity{max-height:205px;overflow:auto}
+.activityItem{border-top:1px solid #303733;padding:9px 0}
+.activityItem b{font-size:9px;color:#e2ddcf;font-weight:600}
+.activityItem small{display:block;font-size:8px;color:#8d9693;margin-top:4px;line-height:1.55}
+.deptList{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.deptChip{border:1px solid #343c39;background:#0e1518;border-radius:2px;padding:9px 8px;text-align:left;color:#d2d1c8;font:8px Manrope;cursor:pointer;transition:.18s}
+.deptChip:hover,.deptChip.active{border-color:var(--gold);background:#29251d;color:#f3dfb5}
+.foot{font:8px 'DM Mono';letter-spacing:.08em;color:#697473;text-align:center;margin-top:17px}
+.toast{position:absolute;top:13px;left:50%;transform:translateX(-50%);background:#0c1215ed;border:1px solid #8f7951;border-radius:2px;padding:8px 12px;font:8px 'DM Mono';letter-spacing:.1em;color:#ead8ad;pointer-events:none;opacity:0;transition:opacity .2s}
+.toast.show{opacity:1}
+button:disabled{opacity:.45;cursor:default}
+@media(max-width:1100px){.workspace{grid-template-columns:minmax(0,1fr) 290px}.canvasWrap{height:620px}.app{padding:22px}}
+@media(max-width:760px){.app{padding:13px 12px 20px}.top{margin-bottom:15px;padding-bottom:14px}.brand{gap:11px}.logo{width:40px;height:40px}.eyebrow{font-size:8px}h1{font-size:25px}.subtitle{font-size:9px}.topright{width:100%;justify-content:space-between}.pill{padding:8px 9px}.metrics{grid-template-columns:repeat(2,1fr);margin-bottom:12px}.metric{padding:10px 12px;border-bottom:1px solid var(--line)}.metric:nth-child(2){border-right:0}.metric:nth-child(3),.metric:nth-child(4){border-bottom:0}.metric strong{font-size:21px}.workspace{grid-template-columns:1fr;gap:11px}.canvasWrap{height:58vh;min-height:410px}.side{display:grid;grid-template-columns:1fr 1fr}.sideCard:first-child{grid-row:span 2}.sceneHead{align-items:flex-start;flex-direction:column;padding:13px}.sceneTools{width:100%}.sceneTools .btn{flex:1}.floorRail{right:7px;top:7px}.floorBtn{min-width:100px;padding:7px 8px;font-size:7px}.hint{left:8px;bottom:8px;font-size:7px;max-width:62%}}
+@media(max-width:480px){.side{display:flex}.canvasWrap{min-height:385px;height:55vh}.metric{padding:9px 10px}.metric label{font-size:7px}.metric small{font-size:8px}.metric strong{font-size:20px}.sceneHead h2{font-size:18px}.sideCard{padding:14px}.floorBtn{min-width:90px}.foot{line-height:1.7}}
+@media(orientation:landscape) and (max-height:520px){.canvasWrap{height:72vh;min-height:300px}.side{display:grid;grid-template-columns:repeat(3,1fr)}.app{padding:10px 16px}.top{margin-bottom:10px;padding-bottom:10px}}
 </style>
 </head>
 <body><main class="app">
-<header class="top"><div class="brand"><div class="logo">F</div><div><div class="eyebrow">THE FIRM · VIRTUAL HEADQUARTERS</div><h1>Investment House</h1><div class="subtitle">A living, explorable model of the firm's operations</div></div></div><div class="topright"><span class="pill" id="mode">● INTERACTIVE PREVIEW</span><span class="pill" id="clock">--:--</span><button class="btn" id="resetView">Reset building view</button></div></header>
-<section class="metrics"><div class="metric"><label>Building</label><strong>4 floors</strong><small>12 operating departments</small></div><div class="metric"><label>Workspaces</label><strong>12</strong><small>Individual department interiors</small></div><div class="metric"><label>Virtual team</label><strong>28</strong><small>Illustrative staff stations</small></div><div class="metric"><label>Engine connection</label><strong id="engineState">Preview</strong><small id="engineSub">No private data displayed</small></div></section>
+<header class="top"><div class="brand"><div class="logo">F</div><div><div class="eyebrow">THE FIRM <span style="color:#756b57">/</span> PRIVATE CAPITAL & OPERATIONS</div><h1>The Investment House</h1><div class="subtitle">A private view inside the firm's operating architecture</div></div></div><div class="topright"><span class="pill" id="mode">● INTERACTIVE PREVIEW</span><span class="pill" id="clock">--:--</span><button class="btn" id="resetView">Return to overview ↗</button></div></header>
+<section class="metrics"><div class="metric"><label>Architecture</label><strong>04 levels</strong><small>Executive to operational control</small></div><div class="metric"><label>Departments</label><strong>12 suites</strong><small>Distinct teams and workspaces</small></div><div class="metric"><label>Workstations</label><strong>28 desks</strong><small>Illustrative office environment</small></div><div class="metric"><label>System status</label><strong id="engineState">Preview</strong><small id="engineSub">Private telemetry not displayed</small></div></section>
 <section class="workspace">
 <div class="scenePanel"><div class="sceneHead"><div><h2 id="sceneTitle">Headquarters · Building overview</h2><p id="sceneDesc">Select a floor or department to explore the building.</p></div><div class="sceneTools"><button class="btn active" id="buildingBtn">Building</button><button class="btn" id="allFloorsBtn">All floors</button><button class="btn" id="focusBtn">Enter selected</button></div></div>
 <div class="canvasWrap"><canvas id="building"></canvas><div class="floorRail" id="floorRail"></div><div class="hint">DRAG TO ORBIT · SCROLL TO ZOOM · SELECT A ROOM TO ENTER</div><div class="toast" id="toast">Department selected</div></div></div>
@@ -23,7 +86,7 @@
 <div class="sideCard"><h3>Explore departments</h3><div class="deptList" id="deptList"></div></div>
 <div class="sideCard"><h3>Department activity</h3><div class="activity" id="activity"><p>Select a department to inspect its activity.</p></div></div>
 </aside></section>
-<div class="foot">Virtual office environment · Staff visualisations are illustrative · Live operational status is shown only when connected to the protected engine.</div>
+<div class="foot">THE INVESTMENT HOUSE &nbsp;·&nbsp; PRIVATE OPERATING ENVIRONMENT &nbsp;·&nbsp; STAFF FIGURES ARE ILLUSTRATIVE</div>
 </main>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 <script type="module">
@@ -49,14 +112,14 @@ const status={};
 defs.forEach(d=>status[d.id]={status:'monitoring',task:'Monitoring for next scheduled task',events:[]});
 const canvas=document.getElementById('building'),wrap=canvas.parentElement;
 const renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:true});renderer.setPixelRatio(Math.min(devicePixelRatio,1.6));renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;
-const scene=new THREE.Scene();scene.background=new THREE.Color(0x0b1b29);scene.fog=new THREE.Fog(0x0b1b29,38,75);
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x10191d);scene.fog=new THREE.Fog(0x10191d,42,82);
 const camera=new THREE.PerspectiveCamera(34,1,.1,150);camera.position.set(28,24,31);
 const controls=new OrbitControls(camera,canvas);controls.enableDamping=true;controls.dampingFactor=.07;controls.target.set(0,7,0);controls.minDistance=8;controls.maxDistance=90;controls.maxPolarAngle=Math.PI*.48;controls.minPolarAngle=.15;
-scene.add(new THREE.HemisphereLight(0xc4e7ff,0x172332,2.0));
-const key=new THREE.DirectionalLight(0xffe5c4,3.2);key.position.set(-14,28,20);key.castShadow=true;key.shadow.mapSize.set(2048,2048);scene.add(key);
-const fill=new THREE.DirectionalLight(0x63bfff,1.2);fill.position.set(18,16,-16);scene.add(fill);
+scene.add(new THREE.HemisphereLight(0xd9d0bd,0x17201f,1.65));
+const key=new THREE.DirectionalLight(0xf2dfba,3.0);key.position.set(-14,28,20);key.castShadow=true;key.shadow.mapSize.set(2048,2048);scene.add(key);
+const fill=new THREE.DirectionalLight(0x8ba9a4,1.0);fill.position.set(18,16,-16);scene.add(fill);
 const mat=(color,rough=.6,metal=0)=>new THREE.MeshStandardMaterial({color,roughness:rough,metalness:metal});
-const mats={slab:mat(0x24394b,.8),edge:mat(0x426078,.5,.35),glass:new THREE.MeshPhysicalMaterial({color:0x79bde0,transparent:true,opacity:.13,roughness:.15,metalness:.2,side:THREE.DoubleSide}),wall:mat(0x314b60),desk:mat(0x795f49),dark:mat(0x142638),screen:new THREE.MeshStandardMaterial({color:0x3aa9d4,emissive:0x124e70,emissiveIntensity:1.1}),chair:mat(0x263d52),skin:mat(0xd4a783),};
+const mats={slab:mat(0x202a2c,.82),edge:mat(0x8b7958,.38,.55),glass:new THREE.MeshPhysicalMaterial({color:0x9bb4ad,transparent:true,opacity:.10,roughness:.12,metalness:.28,side:THREE.DoubleSide}),wall:mat(0x3a4541),desk:mat(0x6f5940,.48),dark:mat(0x111b1d),screen:new THREE.MeshStandardMaterial({color:0x6a9d9b,emissive:0x183f3c,emissiveIntensity:.75}),chair:mat(0x263331),skin:mat(0xd4a783),};
 const building=new THREE.Group();scene.add(building);const roomObjects=[],animated=[];
 function box(parent,w,h,d,material,x,y,z,opts={}){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),material);m.position.set(x,y,z);m.castShadow=opts.cast!==false;m.receiveShadow=true;parent.add(m);return m}
 function cylinder(parent,r1,r2,h,material,x,y,z){const m=new THREE.Mesh(new THREE.CylinderGeometry(r1,r2,h,8),material);m.position.set(x,y,z);m.castShadow=true;parent.add(m);return m}
