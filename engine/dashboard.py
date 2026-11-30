@@ -110,6 +110,13 @@ def firm():
     return {"departments": org_status(CFG), "memos": memos(80)}
 
 
+@app.get("/api/firm/runtime")
+def firm_runtime():
+    """Live operational state observed from actual engine tasks; read-only."""
+    from .firm.telemetry import snapshot
+    return snapshot()
+
+
 @app.get("/api/version/{vid}")
 def version(vid: str):
     v = registry.get_version(vid)
