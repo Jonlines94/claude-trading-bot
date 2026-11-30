@@ -2,6 +2,7 @@
 from __future__ import annotations
 import json
 import re
+from functools import wraps
 from dataclasses import dataclass, field, asdict
 from pathlib import Path
 
@@ -14,6 +15,17 @@ from .telemetry import agent_task, record_memo
 MEMO_SQL = """CREATE TABLE IF NOT EXISTS memos(
   id INTEGER PRIMARY KEY AUTOINCREMENT, dept TEXT, to_dept TEXT, kind TEXT, book TEXT,
   subject TEXT, decision TEXT, body TEXT, created TEXT)"""
+
+
+def observed_task(dept, describe):
+    """Expose the duration of a real engine operation to the office UI."""
+    def decorate(fn):
+        @wraps(fn)
+        def wrapped(self, *args, **kwargs):
+            with agent_task(dept, describe(*args, **kwargs)):
+                return fn(self, *args, **kwargs)
+        return wrapped
+    return decorate
 
 
 # ================================================================ memo bus
@@ -207,6 +219,7 @@ Reply ONLY with JSON: {{"decisions": [{{"symbol": "...", "multiplier": 1.0, "rea
 class DataOps:
     name = "data_ops"
 
+    @observed_task("data_ops", lambda frames, book, max_age_days: f"Validating {len(frames)} {book} price series")
     def check(self, frames: dict, book: str, max_age_days: float) -> list[str]:
         issues = []
         now = pd.Timestamp.now(tz="UTC")
@@ -228,6 +241,7 @@ class Operations:
     """Reconciliation: internal positions vs broker, every position has a live stop."""
     name = "operations"
 
+    @observed_task("operations", lambda book, internal, broker_positions, stops_ok: f"Reconciling {book} positions with broker")
     def reconcile(self, book: str, internal: dict, broker_positions: dict, stops_ok: dict) -> list[str]:
         breaks = []
         for s, q in internal.items():
@@ -247,6 +261,7 @@ class Audit:
     """Is live trading behaving like the backtest said it would?"""
     name = "internal_audit"
 
+    @observed_task("internal_audit", lambda book, live_r, expected_r, min_trades=20: f"Auditing {book} live results against tested expectancy")
     def check(self, book: str, live_r: list[float], expected_r: float, min_trades=20) -> dict:
         if len(live_r) < min_trades:
             res = {"status": "insufficient", "trades": len(live_r)}
