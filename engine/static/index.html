@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Loop Engine</title>
+<link rel="icon" href="data:,">
+<style>
+:root{--bg:#04060a;--panel:#0a0f18;--line:#1b2a44;--blue:#3b82f6;--cyan:#38bdf8;--orange:#ff8a2a;
+--green:#2fd27a;--red:#ff4d5e;--purple:#a78bfa;--txt:#e6edf7;--dim:#7d8aa3;--mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--txt);font:14px/1.45 -apple-system,"Segoe UI",Inter,system-ui,sans-serif;
+background-image:linear-gradient(#0c1422 1px,transparent 1px),linear-gradient(90deg,#0c1422 1px,transparent 1px);background-size:44px 44px}
+header{display:flex;align-items:center;gap:18px;padding:18px 26px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.brand{font-weight:800;font-size:20px;letter-spacing:.04em;border-left:3px solid var(--red);padding-left:10px}
+.brand b{color:var(--orange)}.tag{font:600 11px var(--mono);color:var(--dim);letter-spacing:.14em}
+.pill{margin-left:auto;font:600 12px var(--mono);letter-spacing:.1em;padding:8px 16px;border:1px solid var(--blue);border-radius:99px;box-shadow:0 0 18px #3b82f633}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--green);margin-right:8px;box-shadow:0 0 8px var(--green)}
+.dot.off{background:var(--dim);box-shadow:none}.dot.bad{background:var(--red);box-shadow:0 0 8px var(--red)}
+button{background:transparent;color:var(--txt);border:1px solid var(--line);border-radius:8px;padding:7px 12px;font:600 12px var(--mono);cursor:pointer}
+button:hover{border-color:var(--cyan)}button.danger{border-color:var(--red);color:var(--red)}button.go{border-color:var(--green);color:var(--green)}
+main{padding:22px 26px;display:grid;gap:18px;grid-template-columns:330px 1fr}
+@media(max-width:1000px){main{grid-template-columns:1fr}}
+.panel{background:linear-gradient(180deg,#0b1220,#070b13);border:1px solid var(--line);border-radius:14px;padding:16px 18px;box-shadow:inset 0 0 30px #3b82f60d}
+.panel.o{border-color:#5a3412;box-shadow:inset 0 0 30px #ff8a2a10}.panel.g{border-color:#134a31}
+h2{margin:0 0 12px;font-size:15px;display:flex;align-items:center;gap:8px}h2 small{color:var(--dim);font-weight:400}
+h1{margin:0;font-size:30px;line-height:1.1}h1 em{font-style:normal;color:var(--orange)}
+.sub{color:var(--dim);margin:6px 0 0}
+.loop{grid-column:1/-1;display:flex;gap:10px;align-items:stretch;flex-wrap:wrap}
+.step{flex:1;min-width:120px;border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:#08101c}
+.step b{display:block;font-size:13px}.step span{font:11px var(--mono);color:var(--dim)}.step .n{float:right;color:var(--orange);font:700 16px var(--mono)}
+.arrow{align-self:center;color:var(--blue)}
+.tree .line{font:700 11px var(--mono);color:var(--dim);letter-spacing:.12em;margin:14px 0 6px}
+.v{display:flex;align-items:center;gap:8px;padding:7px 8px;border-radius:8px;cursor:pointer;border:1px solid transparent}
+.v:hover{background:#0f1a2c}.v.sel{border-color:var(--orange);background:#1a120a}
+.v .id{font:600 13px var(--mono)}.v .ch{color:var(--dim);font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:1}
+.chip{font:700 10px var(--mono);letter-spacing:.08em;padding:3px 7px;border-radius:99px;border:1px solid;text-transform:uppercase;white-space:nowrap}
+.s-approved{color:var(--green)}.s-rejected,.s-rejected_review{color:var(--red)}.s-frontier{color:var(--purple)}.s-champion{color:var(--cyan)}
+.s-deployed_paper{color:var(--orange)}.s-deployed_live{color:#fff;background:var(--red);border-color:var(--red)}.s-validating,.s-in_validation{color:var(--dim)}
+.grid{display:grid;gap:16px;grid-template-columns:repeat(2,minmax(0,1fr))}@media(max-width:1300px){.grid{grid-template-columns:1fr}}
+.full{grid-column:1/-1}
+.check{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px dashed #1a2538;font-size:13px}
+.check i{font:700 11px var(--mono);font-style:normal}.pass{color:var(--green)}.fail{color:var(--red)}
+.check small{display:block;color:var(--dim);font:11px var(--mono)}
+.final{margin-top:12px;font:700 13px var(--mono);letter-spacing:.1em}
+.final span{padding:5px 14px;border-radius:6px;border:1px solid}
+svg{width:100%;height:auto;display:block}
+.legend{font:11px var(--mono);color:var(--dim);display:flex;gap:14px;margin-bottom:6px}
+.legend i{display:inline-block;width:14px;height:3px;vertical-align:middle;margin-right:5px}
+table{width:100%;border-collapse:collapse;font:12px var(--mono)}th{text-align:left;color:var(--dim);font-weight:600;padding:6px;border-bottom:1px solid var(--line)}
+td{padding:6px;border-bottom:1px solid #121b2b}
+.kv{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}.kv div{background:#08101c;border:1px solid var(--line);border-radius:10px;padding:10px}
+.kv b{display:block;font:700 18px var(--mono)}.kv span{font:11px var(--mono);color:var(--dim)}
+.ticket{border-left:2px solid var(--line);padding:4px 0 10px 12px;margin-left:4px}.ticket h4{margin:0;font-size:13px}
+.ticket p{margin:2px 0;color:var(--dim);font-size:12px}.ticket code{color:var(--cyan);font-size:11px}
+.weak{padding:8px 0;border-bottom:1px dashed #3a1a1f}.weak b{color:var(--red);font:600 12px var(--mono)}
+.foot{grid-column:1/-1;text-align:center;font:600 10px var(--mono);letter-spacing:.2em;color:#4a5672;padding:10px}
+.empty{color:var(--dim);font-style:italic;padding:20px 0}
+.ev{font:11px var(--mono);padding:3px 0;color:var(--dim)}.ev.warn{color:var(--orange)}.ev.error{color:var(--red)}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">LOOP <b>ENGINE</b></div>
+  <div class="tag">AI | ALGO TRADING | SYSTEMS</div>
+  <div class="pill" id="pill"><span class="dot off"></span>LOADING…</div>
+  <button id="kill" class="danger">KILL SWITCH</button>
+</header>
+<main>
+  <div class="full">
+    <h1>Self-Improving <em>Trading Engine</em></h1>
+    <p class="sub" id="subtitle">It researches, tests and upgrades its own strategies.</p>
+  </div>
+  <div class="loop" id="loop"></div>
+
+  <aside class="panel tree"><h2>Version Tree <small>click to inspect</small></h2><div id="tree"></div></aside>
+
+  <section class="grid" id="detail"><div class="panel full empty">Select a version.</div></section>
+
+  <div class="panel o full"><h2>Multi-Agent Research Loop <small>latest tickets</small></h2><div id="tickets" class="grid"></div></div>
+  <div class="panel g"><h2>Paper / Live Monitor</h2><div id="account"></div><div id="trades"></div></div>
+  <div class="panel"><h2>Event Bus</h2><div id="events"></div></div>
+  <div class="foot">PAPER FIRST · EDUCATIONAL · NOT FINANCIAL ADVICE · PAST RESULTS DO NOT PREDICT FUTURE RESULTS</div>
+</main>
+<script>
+const $=s=>document.querySelector(s), esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+let OV=null, SEL=null;
+const chip=s=>`<span class="chip s-${s}">${esc((s||"").replace("deployed_","").replace("_"," "))}</span>`;
+const fmt=(x,d=2)=>x==null||isNaN(x)?"–":(+x).toFixed(d);
+
+async function load(){
+  OV=await (await fetch("/api/overview")).json();
+  renderHeader(); renderLoop(); renderTree(); renderTickets(); renderMonitor(); renderEvents();
+  if(!SEL){const d=OV.deployed[0]||OV.versions.filter(v=>v.verdict).slice(-1)[0]; if(d) select(d.id);}
+}
+function renderHeader(){
+  const dep=OV.deployed[0], hb=Object.entries(OV.heartbeat).find(([m,h])=>h);
+  const fresh=hb&&(Date.now()-Date.parse(hb[1].time))<3*3600e3;
+  const cand=OV.versions.filter(v=>v.status==="validating").length;
+  $("#pill").innerHTML=OV.kill_switch?`<span class="dot bad"></span>KILL SWITCH ENGAGED`:
+    `<span class="dot ${fresh?"":"off"}"></span>${fresh?"ENGINE RUNNING":"ENGINE IDLE"} · ${dep?esc(dep.id)+" · "+(dep.status==="deployed_live"?(OV.testnet?"TESTNET":"LIVE"):"PAPER")+" MODE":"NO VERSION DEPLOYED"}${cand?` · ${cand} IN VALIDATION`:""}`;
+  $("#kill").textContent=OV.kill_switch?"RESUME":"KILL SWITCH";
+  $("#kill").className=OV.kill_switch?"go":"danger";
+  $("#subtitle").textContent=`${OV.symbol} · ${OV.interval} · research provider: ${OV.provider} · ${OV.testnet?"Binance testnet":"Binance mainnet"}`;
+}
+$("#kill").onclick=async()=>{ if(!OV.kill_switch&&!confirm("Halt all trading?"))return;
+  await fetch(`/api/kill/${OV.kill_switch?0:1}`,{method:"POST"}); load(); };
+
+function renderLoop(){
+  const t=OV.tickets, v=OV.versions;
+  const steps=[["Trade data","results in",OV.trades.length],["Analyze","find weak spots",v.filter(x=>x.verdict).length],
+   ["Propose","one new idea",t.length],["Test","backtest + OOS",v.filter(x=>x.verdict).length],
+   ["Approve","only if robust",v.filter(x=>x.verdict==="APPROVED").length],["Deploy","paper first",OV.deployed.length]];
+  $("#loop").innerHTML=steps.map((s,i)=>`<div class="step"><span class="n">${s[2]}</span><b>${s[0]}</b><span>${s[1]}</span></div>${i<5?'<div class="arrow">→</div>':""}`).join("");
+}
+function renderTree(){
+  const lines={}; OV.versions.forEach(v=>(lines[v.line]=lines[v.line]||[]).push(v));
+  $("#tree").innerHTML=Object.entries(lines).map(([l,vs])=>`<div class="line">${esc(l.toUpperCase())}</div>`+
+    vs.map(v=>`<div class="v ${SEL===v.id?"sel":""}" data-id="${esc(v.id)}"><span class="id">v${v.n}</span>
+      <span class="ch" title="${esc(v.change_note)}">${v.parent?"↳ ":""}${esc(v.change_note)}</span>${chip(v.status)}</div>`).join("")).join("")||'<div class="empty">No versions yet — run <code>python cli.py seed</code></div>';
+  document.querySelectorAll(".v").forEach(e=>e.onclick=()=>select(e.dataset.id));
+}
+async function select(id){ SEL=id; renderTree(); const v=await (await fetch("/api/version/"+id)).json(); renderDetail(v); }
+
+/* ---------- tiny SVG charts ---------- */
+function lineChart(series,{h=190,w=560,zero=null}={}){
+  const all=series.flatMap(s=>s.pts.map(p=>p[1])); if(!all.length) return '<div class="empty">no trades</div>';
+  let lo=Math.min(...all),hi=Math.max(...all); if(zero!=null){lo=Math.min(lo,zero);hi=Math.max(hi,zero)} if(hi===lo)hi=lo+1;
+  const n=Math.max(...series.map(s=>s.pts.length)),X=i=>30+i*(w-40)/Math.max(1,n-1),Y=v=>h-20-(v-lo)/(hi-lo)*(h-34);
+  let g=`<svg viewBox="0 0 ${w} ${h}"><line x1="30" x2="${w-10}" y1="${h-20}" y2="${h-20}" stroke="#1b2a44"/>`;
+  if(zero!=null) g+=`<line x1="30" x2="${w-10}" y1="${Y(zero)}" y2="${Y(zero)}" stroke="#334" stroke-dasharray="3 4"/>`;
+  g+=`<text x="2" y="${Y(hi)+4}" fill="#7d8aa3" font-size="10" font-family="monospace">${fmt(hi,0)}</text><text x="2" y="${Y(lo)}" fill="#7d8aa3" font-size="10" font-family="monospace">${fmt(lo,0)}</text>`;
+  series.forEach(s=>{ g+=`<polyline fill="none" stroke="${s.c}" stroke-width="${s.wd||2}" opacity="${s.o||1}" points="${s.pts.map((p,i)=>X(i)+","+Y(p[1])).join(" ")}"/>`; });
+  const f=series[0].pts; if(f.length) g+=`<text x="30" y="${h-5}" fill="#7d8aa3" font-size="10" font-family="monospace">${esc(f[0][0])}</text><text x="${w-10}" y="${h-5}" text-anchor="end" fill="#7d8aa3" font-size="10" font-family="monospace">${esc(f[f.length-1][0])}</text>`;
+  return g+"</svg>";
+}
+function radar(a,b){
+  const keys=Object.keys(a||{}); if(!keys.length) return "";
+  const cx=150,cy=125,R=90,pt=(i,v)=>{const t=-Math.PI/2+i*2*Math.PI/keys.length;return [cx+Math.cos(t)*R*v,cy+Math.sin(t)*R*v]};
+  let g=`<svg viewBox="0 0 300 250">`;
+  [0.25,.5,.75,1].forEach(r=>g+=`<polygon fill="none" stroke="#1b2a44" points="${keys.map((k,i)=>pt(i,r).join(",")).join(" ")}"/>`);
+  keys.forEach((k,i)=>{const [x,y]=pt(i,1.22);g+=`<text x="${x}" y="${y}" text-anchor="middle" fill="#7d8aa3" font-size="9" font-family="monospace">${k.replace(/_/g," ")}</text>`});
+  const poly=(o,c,f)=>`<polygon fill="${f}" stroke="${c}" stroke-width="2" points="${keys.map((k,i)=>pt(i,o[k]||0).join(",")).join(" ")}"/>`;
+  if(b) g+=poly(b,"#3b82f6","#3b82f622"); g+=poly(a,"#ff8a2a","#ff8a2a2a");
+  return g+"</svg>";
+}
+function wfBars(wf){
+  const w=560,h=24*wf.length+30; let g=`<svg viewBox="0 0 ${w} ${h}">`;
+  wf.forEach((x,i)=>{const y=10+i*24, v=Math.max(-1,Math.min(1,x.expectancy_r)), mid=330, bw=Math.abs(v)*200;
+    g+=`<text x="0" y="${y+13}" fill="#7d8aa3" font-size="10" font-family="monospace">W${i+1} ${x.start}→${x.end}</text>
+    <rect x="${v<0?mid-bw:mid}" y="${y+2}" width="${bw}" height="14" fill="${v<0?"#ff4d5e":"#3b82f6"}" rx="2"/>
+    <text x="${w-4}" y="${y+13}" text-anchor="end" fill="${x.passed?"#2fd27a":"#ff4d5e"}" font-size="11" font-family="monospace">${x.passed?"✓":"✗"} ${fmt(x.expectancy_r,3)}R · ${x.trades}</text>`});
+  return g+`<line x1="330" x2="330" y1="6" y2="${h-14}" stroke="#334"/></svg>`;
+}
+function mcFan(mc){
+  if(!mc||!mc.fan||!mc.fan[50]) return '<div class="empty">no data</div>';
+  const s=q=>mc.fan[q].map((v,i)=>[i,v]);
+  return lineChart([{pts:s(95),c:"#ff8a2a",o:.4,wd:1},{pts:s(75),c:"#ff8a2a",o:.7,wd:1},{pts:s(50),c:"#ffffff",wd:2},
+    {pts:s(25),c:"#a78bfa",o:.7,wd:1},{pts:s(5),c:"#a78bfa",o:.4,wd:1}],{zero:1,h:170});
+}
+
+function renderDetail(v){
+  const r=v.report;
+  if(!r||!r.checks){$("#detail").innerHTML=`<div class="panel full"><h2>${esc(v.id)} ${chip(v.status)}</h2><div class="empty">Not validated yet.</div></div>`;return}
+  const o=r.out_of_sample, pr=v.parent_report||{};
+  const canPromote=r.status==="APPROVED"&&!["deployed_paper","deployed_live"].includes(v.status);
+  $("#detail").innerHTML=`
+  <div class="panel full"><h2>${esc(v.id)} ${chip(v.status)} <small>parent: ${esc(v.parent||"— seed")}</small>
+    ${canPromote?`<button class="go" style="margin-left:auto" onclick="promote('${esc(v.id)}')">DEPLOY TO PAPER</button>`:""}</h2>
+    <div style="font-size:13px"><b>Change:</b> <code>${esc(v.change_note)}</code><br><b>Hypothesis:</b> ${esc(v.hypothesis)}</div>
+    <div class="kv" style="margin-top:12px">
+      <div><b>${o.trades}</b><span>OOS trades</span></div><div><b>${fmt(o.profit_factor)}</b><span>profit factor</span></div>
+      <div><b>${fmt(o.expectancy_r,3)}R</b><span>expectancy / trade</span></div><div><b>${fmt(o.max_dd_pct,1)}%</b><span>max drawdown</span></div>
+      <div><b>${fmt(o.net_return_pct,1)}%</b><span>net return (after costs)</span></div><div><b>${fmt(o.sharpe)}</b><span>Sharpe</span></div>
+      <div><b>${fmt(o.win_rate*100,0)}%</b><span>win rate</span></div><div><b>${fmt(o.cvar95_r)}R</b><span>tail risk CVaR95</span></div>
+    </div></div>
+  <div class="panel"><h2>Validation Results</h2>
+    ${r.checks.map(c=>`<div class="check"><div>${esc(c.name)}<small>${esc(c.detail)}</small></div><i class="${c.passed?"pass":"fail"}">${c.passed?"✓ PASS":"✗ FAIL"}</i></div>`).join("")}
+    <div class="final">FINAL STATUS: <span class="${r.status==="APPROVED"?"pass":"fail"}">${r.status}</span></div></div>
+  <div class="panel o"><h2>Fingerprint <small><span style="color:#3b82f6">parent</span> vs <span style="color:#ff8a2a">this</span></small></h2>${radar(r.fingerprint,pr.fingerprint)}</div>
+  <div class="panel"><h2>Equity: out-of-sample <small>(unseen data)</small></h2>
+    <div class="legend"><span><i style="background:#3b82f6"></i>parent</span><span><i style="background:#ff8a2a"></i>this version</span></div>
+    ${lineChart([...(pr.equity_oos?[{pts:pr.equity_oos,c:"#3b82f6"}]:[]),{pts:r.equity_oos,c:"#ff8a2a"}],{zero:10000})}</div>
+  <div class="panel"><h2>Walk-Forward Windows <small>expectancy R · trades</small></h2>${wfBars(r.walk_forward)}</div>
+  <div class="panel o"><h2>Monte Carlo Fan <small>p95 DD ${fmt(r.monte_carlo.dd_p95,1)}% · median ${fmt(r.monte_carlo.dd_p50,1)}%</small></h2>${mcFan(r.monte_carlo)}</div>
+  <div class="panel" style="border-color:#4a1a22"><h2>⚠ Weakness Detected <small>auto-diagnosis → next research ticket</small></h2>
+    ${(r.weaknesses||[]).map(w=>`<div class="weak"><b>${esc(w.slice)}</b> — ${w.symptom?esc(w.symptom):`${w.trades} trades, ${fmt(w.expectancy_r,3)}R avg, ${fmt(w.total_r,1)}R total`}</div>`).join("")||'<div class="empty">nothing stands out</div>'}</div>`;
+}
+async function promote(id){ if(!confirm(`Deploy ${id} to PAPER trading?`))return;
+  const r=await fetch("/api/promote/"+id,{method:"POST"}); if(!r.ok) alert((await r.json()).detail); load(); select(id); }
+
+function renderTickets(){
+  $("#tickets").innerHTML=OV.tickets.slice(0,8).map(t=>`<div class="ticket"><h4>Ticket #${t.id} ${chip(t.status)}</h4>
+    <p><b style="color:#ff4d5e">Issue</b> ${esc(t.issue)}</p><p><b style="color:#ff8a2a">Hypothesis</b> ${esc(t.hypothesis)}</p>
+    <p><b style="color:#a78bfa">Implementation</b> <code>${esc(t.implementation)}</code></p>
+    <p><b style="color:#2fd27a">Source</b> ${esc(t.agent_log?.idea?.source||"")} · ${esc(t.created)}</p></div>`).join("")||'<div class="empty">No research yet — run <code>python cli.py research</code></div>';
+}
+function renderMonitor(){
+  const sl=Object.entries(OV.sleeves||{}), pos=Object.entries(OV.positions).filter(([m,p])=>p);
+  const pa=OV.portfolio_account, px=Object.values(OV.sleeves||{})[0]?.price||0;
+  const tot=pa?pa.usdt+pa.base*px:sl.reduce((t,[k,v])=>t+(v.equity||0),0);
+  const alloc=Object.entries(OV.allocations||{}).map(([k,w])=>`${esc(k)} ${(w*100).toFixed(0)}%`).join("<br>");
+  $("#account").innerHTML=`<div class="kv" style="grid-template-columns:repeat(3,1fr);margin-bottom:10px">
+    <div><b>${sl.length?fmt(tot,2):"–"}</b><span>portfolio equity (USDT)</span></div>
+    <div style="grid-column:span 2"><b style="font-size:12px">${alloc||"–"}</b><span>allocation</span></div>
+    <div style="grid-column:span 2"><b style="font-size:13px">${pos.length?pos.map(([m,p])=>`${esc(m.split(":")[1])}: ${fmt(p.qty,5)} @ ${fmt(p.entry,2)}`).join("<br>"):"flat"}</b><span>open position</span></div>
+    <div><b>${OV.loss_streak}</b><span>loss streak</span></div></div>`;
+  const tr=OV.trades.slice(0,25);
+  $("#trades").innerHTML=tr.length?`<table><tr><th>mode</th><th>version</th><th>exit</th><th>R</th><th>P&amp;L</th><th>why</th></tr>${tr.map(t=>{const r=t.record;
+    return `<tr><td>${esc(t.mode)}</td><td>${esc(t.version)}</td><td>${esc((r.exit_time||"").slice(5,16))}</td><td class="${r.r>0?"pass":"fail"}">${fmt(r.r)}</td><td>${fmt(r.pnl)}</td><td>${esc(r.exit_reason)}</td></tr>`}).join("")}</table>`
+    :'<div class="empty">No paper/live trades yet.</div>';
+}
+function renderEvents(){ $("#events").innerHTML=OV.events.slice(0,30).map(e=>`<div class="ev ${e.level}">${esc(e.created.slice(5,16))} [${esc(e.source)}] ${esc(e.message)}</div>`).join(""); }
+load(); setInterval(load,15000);
+</script>
+</body>
+</html>

@@ -1,0 +1,26 @@
+# docker compose up -d   → dashboard on http://<host>:8787, nightly research, paper trading
+services:
+  dashboard:
+    build: .
+    command: python cli.py dashboard
+    ports: ["8787:8787"]
+    volumes: ["./data:/app/data", "./config.yaml:/app/config.yaml:ro"]
+    restart: unless-stopped
+
+  research:
+    build: .
+    command: python scheduler.py
+    volumes: ["./data:/app/data", "./config.yaml:/app/config.yaml:ro"]
+    env_file: [.env]
+    environment:
+      OLLAMA_URL: http://host.docker.internal:11434   # Ollama running on the Mac itself
+    extra_hosts: ["host.docker.internal:host-gateway"]
+    restart: unless-stopped
+
+  trader:
+    build: .
+    command: python cli.py run --multi --mode paper    # paper | testnet | live  (drop --multi for BTC-only)
+    volumes: ["./data:/app/data", "./config.yaml:/app/config.yaml:ro"]
+    env_file: [.env]
+    restart: unless-stopped
+    profiles: ["trading"]                               # start with: docker compose --profile trading up -d

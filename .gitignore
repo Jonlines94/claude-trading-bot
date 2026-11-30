@@ -1,0 +1,14 @@
+# secrets
+.env
+# market data (re-download with: python cli.py fetch / tools/import_universe.py / tools/import_stocks.py)
+data/stocks/
+data/universe/4h/*
+!data/universe/4h/BTCUSDT.parquet
+!data/universe/4h/ETHUSDT.parquet
+data/BTCUSDT_15m.parquet
+data/BTCUSDT_1h.parquet
+data/BTCUSDT_1d.parquet
+data/KILL
+__pycache__/
+*.pyc
+.DS_Store

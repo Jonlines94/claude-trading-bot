@@ -1,0 +1,115 @@
+# Loop Engine — self-improving trading engine
+# Everything is PAPER by default. Live trading needs mode: live AND the env var
+# LIVE_TRADING=I_UNDERSTAND_THE_RISK, and only ever runs an APPROVED version.
+
+exchange:
+  name: binance
+  testnet: true              # true = Binance Spot Testnet (fake money, real API)
+  base_url: https://api.binance.com
+  testnet_url: https://testnet.binance.vision
+  # API keys are read from env: BINANCE_API_KEY / BINANCE_API_SECRET
+
+market:
+  symbol: BTCUSDT
+  interval: 4h
+  history_start: "2021-01-01"
+
+multi:                            # multi-asset mode (python cli.py run --multi)
+  # PRESET "majors" (default, best on unseen data):   symbols: [BTCUSDT, ETHUSDT]
+  # PRESET "everything": symbols: all, min_adv_usd: 100000000, regime_sma: 1200,
+  #                      max_positions: 8, one_position_per_coin: true
+  #                      (scans every liquid Binance USDT pair — lost to BTC-only on 2024-25 data)
+  symbols: [BTCUSDT, ETHUSDT]     # list of pairs, or: all
+  min_adv_usd: 0                  # only coins turning over ≥ this many $/day (30-day median)
+  min_history_days: 60            # skip brand-new listings
+  max_positions: 6                # max open positions; each capped at equity / max_positions
+  rank_lookback: 180              # momentum lookback (180 × 4h = 30 days)
+  rank_by: liquidity              # momentum | liquidity | low_vol — which signal wins a free slot
+  regime_sma: 0                   # >0: only buy while BTC is above its N-bar SMA (1200 = 200 days)
+  one_position_per_coin: false    # false = each strategy may hold the same coin (3 strategies × 2 coins)
+  top_n_live: 150                 # live: scan the top-N USDT pairs by 24h volume
+  # Auto-sell levels, placed on Binance as an OCO the moment a coin is bought:
+  take_profit_pct: 30             # sell when +30% (or earlier if the strategy's own exit fires)
+  stop_loss_pct: 3                # sell when -3% (the tighter of this and the strategy's ATR stop)
+  # Winner spotter (backtest research only): every select_every_days, keep the select_top
+  # coin+strategy pairs with the best trailing shadow results. Tested 30 Nov 2026: +35–70%/yr
+  # in-sample (2021-23) but −24% to +2%/yr on 2024-25 → OFF.
+  select_top: 0
+  select_lookback_days: 90
+  select_every_days: 30
+  select_min_trades: 3
+
+stocks:                           # Trading 212 Stocks ISA (or Invest) — S&P 500 + ETFs, daily bars
+  fee_rate: 0.0015                # T212: no commission, 0.15% FX fee each way on US shares in a GBP account
+  slippage_bps: 3.0
+  multi:
+    symbols: all
+    bars_per_day: 1
+    min_adv_usd: 20000000         # $20M/day traded
+    min_history_days: 250
+    max_positions: 10
+    rank_lookback: 126            # 6-month momentum ranks competing signals
+    rank_by: momentum
+    regime_symbol: SPY
+    regime_sma: 200               # only buy while SPY is above its 200-day average
+    one_position_per_coin: true
+    take_profit_pct: 0
+    stop_loss_pct: 0
+    select_top: 0
+  validation:
+    in_sample_end: "2013-01-01"   # tune on 1998–2012
+    oos_start: "2013-01-01"       # judge on 2013–2022
+    lockbox_start: "2023-01-01"   # untouched until the end
+    validation_start: "1998-01-01"
+
+costs:
+  fee_rate: 0.001            # 0.10% per side (Binance spot standard; 0.075% with BNB)
+  slippage_bps: 2.0          # 2 basis points per side
+
+backtest:
+  start_equity: 10000 
+  risk_per_trade: 0.03       # 3% of each SLEEVE risked per trade (stop = 1R). 0.02 = more cautious
+
+validation:
+  in_sample_end: "2024-01-01"     # fit on data before this…
+  oos_start: "2024-01-01"         # …score on data after it (never seen while building)
+  lockbox_start: "2026-01-01"     # final untouched period: excluded from research AND
+                                  # validation; only checked once, when promoting to live
+  walk_forward_windows: 6
+  walk_forward_min_pass: 5        # must pass 5 of 6 windows
+  min_trades: 30
+  min_profit_factor: 1.15
+  min_expectancy_r: 0.05
+  max_drawdown_pct: 25
+  param_jitter: 0.15              # +/-15% on every numeric param
+  param_min_pass_ratio: 0.7       # 70% of jittered neighbours must stay profitable
+  cost_stress_multiplier: 2.0
+  monte_carlo_runs: 500
+  monte_carlo_dd_p95_max_pct: 35
+  must_beat_parent: true          # candidate must beat its parent out-of-sample
+  sizing:                         # strategies are judged at this standard size, so edge
+    risk_per_trade: 0.02          # tests don't depend on how aggressively you trade them.
+    max_position_pct: 0.50        # Real sizing is checked at portfolio level before deploying.
+  portfolio_dd_p95_max_pct: 30    # portfolio Monte Carlo (deployment sizing) must stay under this
+
+risk:                             # live/paper execution limits
+  max_position_pct: 1.00          # a sleeve may be fully invested (spot, no leverage). 0.5 = more cautious
+  daily_loss_stop_pct: 3.0        # stop trading for the day after -3%
+  max_open_positions: 1
+  max_consecutive_losses: 6       # pause + alert (raised per strategy to 1.5× its worst tested streak)
+  kill_switch_file: data/KILL     # create this file to halt everything
+  account_drawdown_stop_pct: 30   # circuit breaker: halt new trades if the account falls 30% from its peak
+
+research:
+  provider: ollama                # ollama | anthropic | rules
+  ollama_url: http://localhost:11434
+  ollama_model: llama3.1:8b
+  anthropic_model: claude-sonnet-5-5   # needs ANTHROPIC_API_KEY
+  candidates_per_night: 3
+
+schedule:
+  nightly_research_utc: "02:30"
+
+dashboard:
+  host: 0.0.0.0
+  port: 8787
