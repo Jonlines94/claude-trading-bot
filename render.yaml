@@ -1,0 +1,18 @@
+services:
+  - type: web
+    name: loop-engine-office
+    runtime: docker
+    plan: starter
+    region: ohio
+    healthCheckPath: /healthz
+    envVars:
+      - key: DASHBOARD_USERNAME
+        sync: false
+      - key: DASHBOARD_PASSWORD
+        sync: false
+      - key: DATA_DIR
+        value: /var/data
+    disk:
+      name: loop-engine-data
+      mountPath: /var/data
+      sizeGB: 1
