@@ -6,18 +6,18 @@
 <title>Agents Office</title>
 <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-/* VOICE an operations console for an AI-run fund, modelled on the reference "Agents Office" screen
-   IDEA an isometric office map: each department is a coloured island of desks around a central hub, walkways between them
-   PICTURE the island map with agents at desks, floating stat cards, dashed flow lines, couriers carrying tickets; task panel on the right
-   COLOUR slate night ground #2c3346, island colours per department, white cards, green done / amber waiting / orange stopped
-   TYPE DM Serif Display for the title, Inter for everything else; small uppercase labels as in the reference
-   LAYOUT header strip; map left with zoom buttons; task status panel right; phone: header, map, panel stacked */
-:root{--bg:#2c3346;--bg2:#252b3c;--panel:#2f374c;--card:#384157;--line:#4a5470;--ink:#edf1f8;--mute:#a3adc4;--ok:#4fd18b;--wait:#f2b84b;--bad:#ff7a59;--sel:#c9b3ff}
+/* VOICE an operations console for an AI-run fund, modelled on the reference "Agents Office" render
+   IDEA a lit 3D model office: each department is a raised platform of desks and staff around a central brain
+   PICTURE WebGL scene with soft shadows, people typing at glowing monitors, couriers walking walkways; labels float above
+   COLOUR slate night ground, department colours on the platforms, white label chips, green done / amber waiting / orange stopped
+   TYPE DM Serif Display for the title, Inter for everything else
+   LAYOUT header strip; 3D map left with zoom buttons and timeline; task panel right; phone: header, map, panel stacked */
+:root{--bg:#2c3346;--panel:#2f374c;--card:#384157;--line:#4a5470;--ink:#edf1f8;--mute:#a3adc4;--ok:#4fd18b;--wait:#f2b84b;--bad:#ff7a59;--sel:#c9b3ff}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0;height:100%}
-body{background:radial-gradient(1200px 700px at 40% 45%,#384058,#262c3d 70%);color:var(--ink);font:14px/1.45 Inter,system-ui,sans-serif;overflow-x:clip}
-.top{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;padding:10px 16px;border-bottom:1px solid var(--line);background:#262c3dcc}
-.brand{font:400 22px/1 "DM Serif Display",Georgia,serif;letter-spacing:.01em;white-space:nowrap}
+body{background:#262c3d;color:var(--ink);font:14px/1.45 Inter,system-ui,sans-serif;overflow-x:clip}
+.top{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;padding:10px 16px;border-bottom:1px solid var(--line);background:#232937}
+.brand{font:400 22px/1 "DM Serif Display",Georgia,serif;white-space:nowrap}
 .brand small{font:600 12px Inter,sans-serif;color:var(--mute);margin-left:6px}
 .lbl{font:700 11px Inter,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--mute);white-space:nowrap}
 .chips{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
@@ -26,20 +26,36 @@ body{background:radial-gradient(1200px 700px at 40% 45%,#384058,#262c3d 70%);col
 .spacer{flex:1}
 .clock{font:600 14px Inter,sans-serif;background:var(--card);border-radius:8px;padding:4px 10px;white-space:nowrap}
 .main{display:grid;grid-template-columns:minmax(0,1fr) 380px;height:calc(100vh - 58px);min-height:560px}
-.mapwrap{position:relative;overflow:hidden;touch-action:none;cursor:grab}
-.mapwrap.drag{cursor:grabbing}
-#map{position:absolute;inset:0;width:100%;height:100%}
+.mapwrap{position:relative;overflow:hidden;touch-action:none;background:radial-gradient(900px 600px at 45% 45%,#3a4259,#222838 75%)}
+#gl{position:absolute;inset:0;width:100%;height:100%;display:block}
+#labels{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.tag{position:absolute;left:0;top:0;pointer-events:auto;cursor:pointer;white-space:nowrap;will-change:transform}
+.pill{display:flex;align-items:center;gap:7px;background:#f4f6fbf2;color:#1d2333;border-radius:99px;padding:4px 10px;font:700 10.5px Inter,sans-serif;letter-spacing:.03em;box-shadow:0 4px 14px #0006}
+.pill i{width:7px;height:7px;border-radius:50%;background:#9aa3b8;flex:none}.busy i{background:#2fae6c}
+.pill b{font-size:11.5px}
+.pill em{font-style:normal;background:var(--wait);color:#3a2a06;border-radius:99px;padding:0 6px;font-size:10px}
+.card{background:#f4f6fb;color:#1d2333;border-radius:11px;padding:10px 12px;width:178px;box-shadow:0 10px 30px #0008;border:2.5px solid #9b7cf0;font-size:11px}
+.card h4{margin:0 0 2px;font:700 11px Inter,sans-serif;letter-spacing:.05em;display:flex;gap:6px;align-items:center}
+.card h4 i{width:7px;height:7px;border-radius:50%;background:#9aa3b8}
+.card .n{font:400 28px/1 "DM Serif Display",serif}.card .n small{font:700 9.5px Inter,sans-serif;color:#5b6479;margin-left:4px}
+.card .r{display:flex;justify-content:space-between;color:#5b6479;font-weight:600;margin-top:3px}.card .r b{color:#1d2333;font-size:12.5px}
+.card .f{border-top:1px solid #d6dbe7;margin-top:7px;padding-top:6px;font-weight:700;font-size:9.5px;color:#7b8499}.card .f b{color:#1d2333}
+.card .w{margin-top:7px;background:var(--wait);color:#3a2a06;border-radius:99px;text-align:center;font-weight:800;font-size:10px;padding:2px}
+.role{position:absolute;left:0;top:0;pointer-events:none;background:#1b2030e0;color:#edf1f8;border-radius:99px;padding:2px 7px;font:700 8.5px Inter,sans-serif;letter-spacing:.04em;white-space:nowrap;text-transform:uppercase}
+.brain{background:#1f2433e8;color:#edf1f8;border:1px solid #7e88a6}
+.brain i{background:#8fd3ff}
 .zoom{position:absolute;right:14px;bottom:70px;display:grid;gap:8px}
 .zoom button,.play button{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--ink);font:600 18px Inter,sans-serif;cursor:pointer}
 .play{position:absolute;left:14px;right:72px;bottom:14px;display:flex;gap:10px;align-items:center;background:#262c3dd9;border:1px solid var(--line);border-radius:12px;padding:6px 10px}
 .play button{width:auto;height:36px;border-radius:9px;padding:0 12px;font-size:14px}
 .play input{flex:1;accent-color:var(--sel)}
 .play span{white-space:nowrap;font-weight:600}
+.load{position:absolute;inset:0;display:grid;place-items:center;color:var(--mute);font-weight:600;pointer-events:none;padding:20px;text-align:center}
 button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--sel);outline-offset:2px}
-.side{border-left:1px solid var(--line);background:#2a3144e6;display:flex;flex-direction:column;min-height:0}
+.side{border-left:1px solid var(--line);background:#2a3144;display:flex;flex-direction:column;min-height:0}
 .ask{padding:14px;border-bottom:1px solid var(--line)}
 .askrow{display:flex;gap:8px;margin-top:8px}
-.ask select,.ask input{font:inherit;font-size:15px;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:9px;padding:8px 10px;min-height:42px}
+.ask select,.ask input{font:inherit;font-size:16px;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:9px;padding:8px 10px;min-height:42px}
 .ask input{flex:1}
 .ask button{font:600 14px Inter,sans-serif;background:var(--ink);color:#1d2333;border:0;border-radius:9px;padding:0 14px;min-height:42px;cursor:pointer}
 .note{font-size:12px;color:var(--mute);margin-top:6px}
@@ -63,22 +79,14 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 .task time{color:var(--mute);font-size:11px;white-space:nowrap}
 .bar{grid-column:2/4;height:4px;background:var(--line);border-radius:4px;overflow:hidden}
 .bar i{display:block;height:100%;background:var(--sel)}
-svg text{font-family:Inter,sans-serif}
-.head{animation:bob .5s infinite ease-in-out;transform-box:fill-box}
-.quiet .head{animation:none}
-.flow{animation:dash 1.6s linear infinite}
-.scr{animation:glow 1.8s infinite}
-.quiet .scr{animation:none;opacity:.5}
-@keyframes bob{50%{transform:translateY(-1.2px)}}
-@keyframes dash{to{stroke-dashoffset:-24}}
-@keyframes glow{50%{opacity:.6}}
-@media(max-width:900px){.main{grid-template-columns:minmax(0,1fr);height:auto}.mapwrap{height:68vh;min-height:460px}.side{border-left:0;border-top:1px solid var(--line)}.tasks{max-height:none}}
-@media(prefers-reduced-motion:reduce){.head,.flow,.scr{animation:none}}
+@media(max-width:900px){.main{grid-template-columns:minmax(0,1fr);height:auto}.mapwrap{height:70vh;min-height:460px}.side{border-left:0;border-top:1px solid var(--line)}}
+@media(max-width:600px){.pill{padding:3px 8px;font-size:9.5px;gap:5px}.pill b{font-size:10.5px}.card{width:160px}}
 </style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
 </head>
 <body>
 <header class="top">
-  <div class="brand">Agents Office <small>v3</small></div>
+  <div class="brand">Agents Office <small>v4</small></div>
   <span class="lbl">The Firm</span>
   <div class="chips"><span class="lbl">Connected to</span><span class="chip" id="c-bin">Binance</span><span class="chip" id="c-t212">Trading 212</span><span class="chip" id="c-llm">Ollama</span><span class="chip on">Registry</span></div>
   <div class="spacer"></div>
@@ -89,7 +97,9 @@ svg text{font-family:Inter,sans-serif}
 
 <div class="main">
   <div class="mapwrap" id="wrap">
-    <svg id="map" role="img" aria-label="Isometric office map of the AI investment firm"></svg>
+    <canvas id="gl" aria-label="3D office model of the AI investment firm"></canvas>
+    <div id="labels"></div>
+    <div class="load" id="load">Building the office…</div>
     <div class="zoom"><button id="zin" aria-label="Zoom in">+</button><button id="zout" aria-label="Zoom out">−</button><button id="zhome" aria-label="Reset view">⌂</button></div>
     <div class="play"><button id="play">Pause</button><input type="range" id="scrub" min="0" max="1000" value="0" aria-label="Timeline"><span id="tlabel">Live</span></div>
   </div>
@@ -110,42 +120,35 @@ svg text{font-family:Inter,sans-serif}
   </aside>
 </div>
 
-<script>
+<script type="module">
+import * as THREE from "three";
+import {OrbitControls} from "three/addons/controls/OrbitControls.js";
+import {RoundedBoxGeometry} from "three/addons/geometries/RoundedBoxGeometry.js";
+import {RoomEnvironment} from "three/addons/environments/RoomEnvironment.js";
 {
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-/* ---------------- departments: grid cell, colour, agents ---------------- */
+const REDUCED=matchMedia("(prefers-reduced-motion: reduce)").matches;
+/* ---------------- departments ---------------- */
 const D=[
- {k:"research",n:"Research",c:"#3fb489",g:[0,0],a:[["Research lead"],["Signal scanner"],["Strategy researcher"],["Backtest runner"],["Data scientist"]]},
- {k:"data_ops",n:"Data Ops",c:"#4aa6a8",g:[1,0],a:[["Feed engineer"],["Quality checker"],["Archive keeper"]]},
- {k:"compliance",n:"Compliance",c:"#8c6fe0",g:[2,0],a:[["Compliance lead"],["Rules checker"],["Restricted list"]]},
- {k:"risk",n:"Risk",c:"#e0566d",g:[3,0],a:[["Chief risk officer"],["Position sizer"],["Limits monitor"]]},
- {k:"cio",n:"CIO Office",c:"#4c8ee6",g:[3,1],a:[["Chief investment officer"],["Portfolio analyst"]]},
- {k:"ai_committee",n:"AI Committee",c:"#6577e8",g:[3,2],a:[["Committee chair"],["Reviewer"],["Reviewer"]]},
- {k:"buy_desk",n:"Buy Desk",c:"#cdb33f",g:[3,3],a:[["Execution lead"],["Order router"],["Stop placer"]]},
- {k:"sell_desk",n:"Sell Desk",c:"#e08a3c",g:[2,3],a:[["Exit trader"],["Stop manager"],["Target watcher"]]},
- {k:"operations",n:"Operations",c:"#7f93ad",g:[1,3],a:[["Operations lead"],["Reconciliation"]]},
- {k:"internal_audit",n:"Internal Audit",c:"#d46aa8",g:[0,3],a:[["Head of audit"],["Performance analyst"]]},
- {k:"reporting",n:"Reporting",c:"#47b7d8",g:[0,2],a:[["Report writer"],["Memo clerk"]]},
- {k:"board",n:"Board",c:"#d9a441",g:[0,1],a:[["You"]]}];
+ {k:"research",n:"Research",c:"#3fb489",g:[0,0],a:["Research lead","Signal scanner","Strategy researcher","Backtest runner","Data scientist"]},
+ {k:"data_ops",n:"Data Ops",c:"#4aa6a8",g:[1,0],a:["Feed engineer","Quality checker","Archive keeper"]},
+ {k:"compliance",n:"Compliance",c:"#8c6fe0",g:[2,0],a:["Compliance lead","Rules checker","Restricted list"]},
+ {k:"risk",n:"Risk",c:"#e0566d",g:[3,0],a:["Chief risk officer","Position sizer","Limits monitor"]},
+ {k:"cio",n:"CIO Office",c:"#4c8ee6",g:[3,1],a:["Chief investment officer","Portfolio analyst"]},
+ {k:"ai_committee",n:"AI Committee",c:"#6577e8",g:[3,2],a:["Committee chair","Reviewer","Reviewer"]},
+ {k:"buy_desk",n:"Buy Desk",c:"#cdb33f",g:[3,3],a:["Execution lead","Order router","Stop placer"]},
+ {k:"sell_desk",n:"Sell Desk",c:"#e08a3c",g:[2,3],a:["Exit trader","Stop manager","Target watcher"]},
+ {k:"operations",n:"Operations",c:"#7f93ad",g:[1,3],a:["Operations lead","Reconciliation"]},
+ {k:"internal_audit",n:"Internal Audit",c:"#d46aa8",g:[0,3],a:["Head of audit","Performance analyst"]},
+ {k:"reporting",n:"Reporting",c:"#47b7d8",g:[0,2],a:["Report writer","Memo clerk"]},
+ {k:"board",n:"Board",c:"#d9a441",g:[0,1],a:["You"]}];
 const byK=Object.fromEntries(D.map(d=>[d.k,d]));
 $("#agentsTotal").textContent=D.reduce((s,d)=>s+d.a.length,0)+" agents";
 const ROUTE=["research","compliance","risk","cio","ai_committee","buy_desk","sell_desk"];
 
-/* ---------------- isometric projection ---------------- */
-const CELL=10.5,PS=5.6,CO=11,TW=34,TH=17,ZH=17;
-const iso=(x,y,z=0)=>[(x-y)*TW/2,(x+y)*TH/2-z*ZH];
-const P=(pts)=>pts.map(p=>p.join(",")).join(" ");
-const shade=(hex,f)=>{const n=parseInt(hex.slice(1),16);let r=n>>16,g=n>>8&255,b=n&255;r=Math.round(r*f);g=Math.round(g*f);b=Math.round(b*f);return `rgb(${r},${g},${b})`};
-function box(x,y,w,d,h,col,z0=0){const t=[iso(x,y,z0+h),iso(x+w,y,z0+h),iso(x+w,y+d,z0+h),iso(x,y+d,z0+h)];
-  const L=[iso(x,y+d,z0+h),iso(x+w,y+d,z0+h),iso(x+w,y+d,z0),iso(x,y+d,z0)],R=[iso(x+w,y,z0+h),iso(x+w,y+d,z0+h),iso(x+w,y+d,z0),iso(x+w,y,z0)];
-  return `<polygon points="${P(L)}" fill="${shade(col,.62)}"/><polygon points="${P(R)}" fill="${shade(col,.78)}"/><polygon points="${P(t)}" fill="${col}"/>`}
-const origin=d=>[d.g[0]*CELL,d.g[1]*CELL];
-const centre=d=>{const [x,y]=origin(d);return [x+PS/2,y+PS/2]};
-const HUB=[1.5*CELL+PS/2,1.5*CELL+PS/2];
-
 /* ---------------- data ---------------- */
-let DATA=null,LIVE=false,memos=[],T0=0,T1=0,now=0,playing=true,sel=null,filter="all",runtime={},couriers=[],notes=[];
+let DATA=null,LIVE=false,memos=[],T0=0,T1=0,now=0,playing=true,sel=null,filter="all",runtime={},notes=[];
 function prep(d){DATA=d;memos=(d.memos||[]).slice().sort((a,b)=>a.created<b.created?-1:1);
   memos.forEach(m=>m.t=Date.parse(m.created.length<=10?m.created+"T12:00:00":m.created));
   T0=memos.length?memos[0].t:Date.now();T1=memos.length?memos[memos.length-1].t:Date.now()}
@@ -175,96 +178,193 @@ function stats(k){const j=jobs(k),day=now-864e5,week=now-7*864e5;
     risk:["Sized OK",m.done-m.bad,"Cut / refused",m.bad],cio:["Approved",m.done-m.bad,"Deferred",m.bad],ai_committee:["Reviewed",m.done,"Vetoes",m.bad],
     buy_desk:["Fills",m.done,"This week",m.week],sell_desk:["Exits",m.done,"Losing exits",m.bad],operations:["Reconciliations",m.done,"Breaks",m.bad],
     internal_audit:["Audits",m.done,"Flags",m.bad],reporting:["Reports",m.done,"This week",m.week],board:["Escalations",m.wait,"Notes",m.done-m.wait]}[k];
-  return {...m,lines,busy:m.today>0||(runtime[k]&&runtime[k].status==="working")}}
+  return {...m,lines,busy:m.week>0||(runtime[k]&&runtime[k].status==="working")}}
 
-/* ---------------- drawing ---------------- */
-let view={x:0,y:0,k:1},base=null,K=1,NARROW=false;
-function scene(){
-  const ord=D.slice().sort((a,b)=>(a.g[0]+a.g[1])-(b.g[0]+b.g[1]));
-  let g="";
-  // walkways to the hub
-  for(const d of D){const [cx,cy]=centre(d),[hx,hy]=HUB,w=.9;
-    const dx=hx-cx,dy=hy-cy,L=Math.hypot(dx,dy),nx=-dy/L*w,ny=dx/L*w;
-    g+=`<polygon points="${P([iso(cx+nx,cy+ny),iso(hx+nx,hy+ny),iso(hx-nx,hy-ny),iso(cx-nx,cy-ny)])}" fill="#59627a" opacity=".85"/>`}
-  // hub: the brain
-  const hx=1.5*CELL-1.8,hy=1.5*CELL-1.8,hs=PS+3.6;
-  g+=box(hx,hy,hs,hs,.35,"#5d6680");
-  for(let i=0;i<14;i++){const a=i*2.399,r=1+((i*37)%10)/4,p=iso(HUB[0]+Math.cos(a)*r,HUB[1]+Math.sin(a)*r,.4);const q=iso(HUB[0]+Math.cos(a+2.1)*(r*.7),HUB[1]+Math.sin(a+2.1)*(r*.7),.4);
-    g+=`<line x1="${p[0]}" y1="${p[1]}" x2="${q[0]}" y2="${q[1]}" stroke="#b9c3dc" stroke-width=".6" opacity=".7"/><circle cx="${p[0]}" cy="${p[1]}" r="1.3" fill="#e6ebf6"/>`}
-  const hl=iso(HUB[0],HUB[1],.4);
-  g+=`<g transform="translate(${hl[0]},${hl[1]+34}) scale(${1/K})"><rect x="-58" y="-11" width="116" height="22" rx="11" fill="#2f374c" stroke="#7e88a6"/><text x="0" y="4" text-anchor="middle" font-size="10" font-weight="700" fill="#edf1f8" letter-spacing=".06em">● THE BRAIN · <tspan id="brainN">0</tspan> MEMOS</text></g>`;
-  // process flow lines (dashed curves) along the trade route
-  for(let i=0;i<ROUTE.length-1;i++){const a=iso(...centre(byK[ROUTE[i]]),1.4),b=iso(...centre(byK[ROUTE[i+1]]),1.4),mx=(a[0]+b[0])/2,my=Math.min(a[1],b[1])-40;
-    g+=`<path class="flow" d="M${a[0]} ${a[1]} Q${mx} ${my} ${b[0]} ${b[1]}" fill="none" stroke="#cfd6ea" stroke-width="1" stroke-dasharray="3 5" opacity=".55"/>`}
-  g+=`<g id="cour"></g>`;
-  // islands
-  for(const d of ord){const [x,y]=origin(d),s=stats(d.k);
-    g+=`<g class="isl ${s.busy?"":"quiet"}" data-k="${d.k}" style="cursor:pointer">${box(x,y,PS,PS,.55,d.c)}`;
-    if(sel===d.k)g+=`<polygon points="${P([iso(x,y,.56),iso(x+PS,y,.56),iso(x+PS,y+PS,.56),iso(x,y+PS,.56)])}" fill="none" stroke="#fff" stroke-width="2"/>`;
-    const n=d.a.length,cols=Math.min(3,n),rows=Math.ceil(n/cols);
-    d.a.forEach((ag,i)=>{const c=i%cols,r=Math.floor(i/cols),dx=x+.6+(PS-1.2)*(c+.5)/cols-.55,dy=y+.7+(PS-1.4)*(r+.5)/rows-.3;
-      g+=box(dx,dy,1.1,.6,.32,"#e9e2d3",.55);
-      const m1=iso(dx+.15,dy+.05,.87),m2=iso(dx+.95,dy+.05,.87),m3=iso(dx+.95,dy+.05,1.25),m4=iso(dx+.15,dy+.05,1.25);
-      g+=`<polygon points="${P([m1,m2,m3,m4])}" fill="#232a3a"/><polygon class="scr" points="${P([iso(dx+.22,dy+.05,.92),iso(dx+.88,dy+.05,.92),iso(dx+.88,dy+.05,1.2),iso(dx+.22,dy+.05,1.2)])}" fill="${shade(d.c,1.25)}"/>`;
-      const h=iso(dx+.55,dy+.95,.55);const shirt=["#2c3e66","#5b3a6e","#2f6a5a","#7a4a2a","#394a5c"][i%5],skin=["#f1c7a5","#c98e66","#8d5a3b"][(i+d.g[0])%3];
-      g+=`<g><ellipse cx="${h[0]}" cy="${h[1]-4}" rx="5.2" ry="3.6" fill="${shirt}"/><circle class="head" cx="${h[0]}" cy="${h[1]-10}" r="3.3" fill="${skin}"/></g>`;
-      if(view.k>=1.6&&i<3){const lp=iso(dx+.55,dy,1.9+(c%2)*.75);const t=ag[0].toUpperCase();const w=t.length*4.6+12;
-        g+=`<g transform="translate(${lp[0]},${lp[1]-4}) scale(${1/K})"><rect x="${-w/2}" y="-7" width="${w}" height="12" rx="6" fill="#1f2433" opacity=".88"/><text x="0" y="2" text-anchor="middle" font-size="7.5" font-weight="700" fill="#edf1f8" letter-spacing=".04em">${esc(t)}</text></g>`}});
-    g+=`</g>`}
-  // labels: a compact chip on every island; the full stat card on the open one (fixed on-screen size)
-  const S=(NARROW?.78:1)/K;let top="";
-  for(const d of D){const s=stats(d.k),[cx,cy]=centre(d),p=iso(cx,cy,2.9),nm=d.n.toUpperCase(),num=String(s.lines[1]);
-    if(sel===d.k){const W=150,H=96,x=-W/2,y=-H-14;
-      top+=`<g class="card" data-k="${d.k}" style="cursor:pointer" transform="translate(${p[0]},${p[1]}) scale(${S})"><path d="M-8 ${-14} L0 -4 L8 -14Z" fill="#f4f6fb"/><rect x="${x}" y="${y}" width="${W}" height="${H}" rx="10" fill="#f4f6fb" stroke="#9b7cf0" stroke-width="3"/>
-       <circle cx="${x+12}" cy="${y+15}" r="3.5" fill="${s.busy?"#2fae6c":"#9aa3b8"}"/><text x="${x+20}" y="${y+19}" font-size="10.5" font-weight="700" fill="#1d2333" letter-spacing=".04em">${esc(nm)}</text>
-       <text x="${x+12}" y="${y+46}" font-size="24" fill="#1d2333" font-family="DM Serif Display,Georgia,serif">${d.a.length}</text><text x="${x+34}" y="${y+45}" font-size="9" font-weight="700" fill="#5b6479">AGENTS</text>
-       <text x="${x+82}" y="${y+36}" font-size="9.5" font-weight="600" fill="#5b6479">${esc(s.lines[0])}</text><text x="${x+W-10}" y="${y+48}" text-anchor="end" font-size="13" font-weight="700" fill="#1d2333">${s.lines[1]}</text>
-       <line x1="${x+10}" x2="${x+W-10}" y1="${y+58}" y2="${y+58}" stroke="#d6dbe7"/>
-       <text x="${x+12}" y="${y+73}" font-size="9.5" font-weight="600" fill="#5b6479">${esc(s.lines[2])}</text><text x="${x+W-10}" y="${y+73}" text-anchor="end" font-size="12" font-weight="700" fill="#1d2333">${s.lines[3]}</text>
-       <text x="${x+12}" y="${y+88}" font-size="9" font-weight="700" fill="#7b8499">TODAY <tspan fill="#1d2333">${s.today}</tspan> · WEEK <tspan fill="#1d2333">${s.week}</tspan> · DONE <tspan fill="#1d2333">${s.done}</tspan></text></g>`}
-    else{const w=nm.length*6.9+num.length*7.5+38;
-      top+=`<g class="card" data-k="${d.k}" style="cursor:pointer" transform="translate(${p[0]},${p[1]}) scale(${S})"><rect x="${-w/2}" y="-24" width="${w}" height="22" rx="11" fill="#f4f6fb" opacity=".96"/>
-       <circle cx="${-w/2+11}" cy="-13" r="3.5" fill="${s.busy?"#2fae6c":"#9aa3b8"}"/><text x="${-w/2+19}" y="-9" font-size="10" font-weight="700" fill="#1d2333" letter-spacing=".03em">${esc(nm)}</text><text x="${w/2-10}" y="-9" text-anchor="end" font-size="11" font-weight="700" fill="${d.c}" style="filter:brightness(.7)">${num}</text>
-       ${s.wait?`<g transform="translate(${w/2-2},-26)"><circle r="8" fill="#f2b84b"/><text y="3.5" text-anchor="middle" font-size="9.5" font-weight="800" fill="#3a2a06">${s.wait}</text></g>`:""}</g>`}}
-  g+=top;
+/* ---------------- 3D scene ---------------- */
+const wrap=$("#wrap"),canvas=$("#gl");
+const renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:true});
+renderer.setPixelRatio(Math.min(2,devicePixelRatio));
+renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=.95;
+const scene=new THREE.Scene();
+scene.environment=new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(),.04).texture;
+scene.environmentIntensity=.35;
+const cam=new THREE.OrthographicCamera(-1,1,1,-1,.1,500);
+const HOME=new THREE.Vector3(60,62,60);cam.position.copy(HOME);
+const controls=new OrbitControls(cam,canvas);
+controls.enableDamping=true;controls.minZoom=.6;controls.maxZoom=4;controls.minPolarAngle=.45;controls.maxPolarAngle=1.12;
+controls.screenSpacePanning=true;controls.zoomSpeed=1.2;
+controls.mouseButtons={LEFT:THREE.MOUSE.PAN,MIDDLE:THREE.MOUSE.DOLLY,RIGHT:THREE.MOUSE.ROTATE};
+controls.touches={ONE:THREE.TOUCH.PAN,TWO:THREE.TOUCH.DOLLY_ROTATE};
+scene.add(new THREE.HemisphereLight(0xdfe7ff,0x30364a,.75));
+const sun=new THREE.DirectionalLight(0xfff1dc,2.4);sun.position.set(-28,48,22);sun.castShadow=true;
+const SM=innerWidth<700?1024:2048;sun.shadow.mapSize.set(SM,SM);Object.assign(sun.shadow.camera,{left:-42,right:42,top:42,bottom:-42,near:1,far:140});
+sun.shadow.bias=-.0004;sun.shadow.normalBias=.03;sun.shadow.radius=4;scene.add(sun);
+const rim=new THREE.DirectionalLight(0x9db8ff,.6);rim.position.set(30,20,-30);scene.add(rim);
+
+const M=(c,o={})=>new THREE.MeshStandardMaterial({color:c,roughness:.6,metalness:.02,...o});
+const mats={walk:M(0x4b5470,{roughness:.85}),desk:M(0xe8dcc6,{roughness:.45}),leg:M(0xf2f2f2,{roughness:.4,metalness:.2}),
+  dark:M(0x20242e,{roughness:.4,metalness:.3}),chair:M(0x2d3240,{roughness:.7}),pot:M(0xe9e4da,{roughness:.6}),leaf:M(0x3f8f52,{roughness:.8}),
+  key:M(0x3a3f4c,{roughness:.5}),hair:M(0x2b211b,{roughness:.9}),blond:M(0xb8864b,{roughness:.9}),mug:M(0xffffff,{roughness:.3}),paper:M(0xf7f7f2,{roughness:.9}),trouser:M(0x262b36)};
+const SKIN=[0xf1c7a5,0xd9a27e,0xa86f4c,0x7a4a31].map(c=>M(c,{roughness:.7}));
+const SHIRT=[0x2c3e66,0x6b4a8a,0x2f6a5a,0x8a4f32,0x3f5470,0x9b3f4f,0x4f5f2c,0xd8d8d8].map(c=>M(c,{roughness:.85}));
+const box=(w,h,d,m,x=0,y=0,z=0,cast=true)=>{const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);o.castShadow=cast;o.receiveShadow=true;return o};
+const rbox=(w,h,d,r,m)=>{const o=new THREE.Mesh(new RoundedBoxGeometry(w,h,d,3,r),m);o.castShadow=true;o.receiveShadow=true;return o};
+
+const ground=new THREE.Mesh(new THREE.PlaneGeometry(400,400),new THREE.ShadowMaterial({opacity:.35}));
+ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;scene.add(ground);
+
+const SP=12.5,PS=8.2,TH=1.1;
+const pos=d=>new THREE.Vector3((d.g[0]-1.5)*SP,0,(d.g[1]-1.5)*SP);
+// walkways
+for(const d of D){const p=pos(d),L=p.length(),w=box(1.6,.22,L,mats.walk,p.x/2,.11,p.z/2,false);w.rotation.y=Math.atan2(p.x,p.z);scene.add(w)}
+// hub: the brain
+const hub=rbox(8.6,.8,8.6,.3,M(0x434b63,{roughness:.5,metalness:.25}));hub.position.y=.4;scene.add(hub);
+const brain=new THREE.Group();brain.position.y=2.6;scene.add(brain);
+const nodeMat=new THREE.MeshStandardMaterial({color:0xdfeaff,emissive:0x8fd3ff,emissiveIntensity:1.4});
+const nodes=[];for(let i=0;i<46;i++){const u=Math.acos(1-2*(i+.5)/46),v=i*2.39996,r=1.7+((i*37)%7)*.08;
+  const n=new THREE.Mesh(new THREE.SphereGeometry(.09+((i*13)%3)*.03,10,8),nodeMat);n.position.setFromSphericalCoords(r,u,v);brain.add(n);nodes.push(n.position)}
+const lp=[];nodes.forEach((a,i)=>{nodes.map((b,j)=>[j,a.distanceTo(b)]).filter(([j])=>j>i).sort((x,y)=>x[1]-y[1]).slice(0,2).forEach(([j])=>lp.push(a,nodes[j]))});
+brain.add(new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(lp),new THREE.LineBasicMaterial({color:0x9fc4ff,transparent:true,opacity:.55})));
+const glow=new THREE.PointLight(0x8fd3ff,8,14,1.6);glow.position.y=2.6;scene.add(glow);
+
+// a person (seated pose by default)
+function person(i,seed){const g=new THREE.Group(),sk=SKIN[(seed+i)%4],sh=SHIRT[(seed*3+i)%SHIRT.length];
+  const body=new THREE.Mesh(new THREE.CapsuleGeometry(.3,.5,4,10),sh);body.position.y=1.35;body.castShadow=true;g.add(body);
+  const head=new THREE.Group();head.position.y=2.05;g.add(head);
+  const hd=new THREE.Mesh(new THREE.SphereGeometry(.24,16,12),sk);hd.castShadow=true;head.add(hd);
+  const hr=new THREE.Mesh(new THREE.SphereGeometry(.255,16,12,0,Math.PI*2,0,Math.PI*.55),(seed+i)%5===2?mats.blond:mats.hair);hr.rotation.x=.25;hr.position.z=.02;head.add(hr);
+  const arms=[];for(const s of[-1,1]){const a=new THREE.Group();a.position.set(.33*s,1.65,0);const am=new THREE.Mesh(new THREE.CapsuleGeometry(.09,.45,3,6),sh);am.position.set(0,-.18,-.2);am.rotation.x=1.1;am.castShadow=true;a.add(am);
+    const hand=new THREE.Mesh(new THREE.SphereGeometry(.08,8,6),sk);hand.position.set(0,-.33,-.48);a.add(hand);g.add(a);arms.push(a)}
+  const legs=[];for(const s of[-1,1]){const l=new THREE.Mesh(new THREE.CapsuleGeometry(.11,.5,3,6),mats.trouser);l.position.set(.14*s,.95,-.3);l.rotation.x=Math.PI/2;l.castShadow=true;g.add(l);legs.push(l)}
+  return {g,head,arms,legs,phase:Math.random()*6}}
+const TEX={};
+function screenTex(c,i){const key=c+(i%3);if(TEX[key])return TEX[key];const cv=document.createElement("canvas");cv.width=160;cv.height=90;const x=cv.getContext("2d");
+  x.fillStyle="#0d1424";x.fillRect(0,0,160,90);x.fillStyle="#1b2640";x.fillRect(0,0,160,12);x.fillStyle=c;x.fillRect(6,4,30,4);
+  x.strokeStyle="#22304d";x.lineWidth=1;for(let g=24;g<90;g+=16){x.beginPath();x.moveTo(6,g);x.lineTo(154,g);x.stroke()}
+  if(i%3===1){for(let b=0;b<9;b++){const h=12+((b*37+i*11)%45);x.fillStyle=b%3?c:"#e8eefc";x.fillRect(10+b*16,84-h,10,h)}}
+  else{x.strokeStyle=c;x.lineWidth=3;x.beginPath();let y=60;for(let k=0;k<=20;k++){y=Math.max(20,Math.min(82,y+(((k*53+i*17)%21)-10)*.9));k?x.lineTo(6+k*7.4,y):x.moveTo(6,y)}x.stroke();
+    x.fillStyle="#e8eefc";for(let r=0;r<3;r++)x.fillRect(118,22+r*9,34-r*8,4)}
+  const t=new THREE.CanvasTexture(cv);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=4;return TEX[key]=t}
+function workstation(d,i){const g=new THREE.Group(),col=new THREE.Color(d.c);
+  g.add(box(1.9,.08,1,mats.desk,0,1.12,0));
+  g.add(box(.06,1.08,.9,mats.leg,-.9,.56,0),box(.06,1.08,.9,mats.leg,.9,.56,0));
+  const mon=new THREE.Group();mon.position.set(0,1.16,-.32);g.add(mon);
+  mon.add(box(.12,.4,.08,mats.dark,0,.2,0),box(.4,.03,.25,mats.dark,0,.015,0),box(1.1,.66,.05,mats.dark,0,.68,0));
+  const scrM=new THREE.MeshBasicMaterial({map:screenTex(d.c,i),toneMapped:false});scrM.userData.base=new THREE.Color(1,1,1);
+  const scr=new THREE.Mesh(new THREE.PlaneGeometry(1.0,.56),scrM);scr.position.set(0,.68,.04);mon.add(scr);
+  g.add(box(.7,.03,.22,mats.key,0,1.175,.12));
+  if((i+d.g[0])%2){const mug=new THREE.Mesh(new THREE.CylinderGeometry(.07,.06,.14,12),mats.mug);mug.position.set(.72,1.23,.15);mug.castShadow=true;g.add(mug)}
+  else g.add(box(.3,.02,.4,mats.paper,-.66,1.17,.1));
+  const ch=new THREE.Group();ch.position.set(0,0,.85);g.add(ch);
+  ch.add(box(.62,.1,.6,mats.chair,0,.82,0),box(.62,.7,.08,mats.chair,0,1.22,.3));
+  const pole=new THREE.Mesh(new THREE.CylinderGeometry(.04,.04,.72,8),mats.dark);pole.position.y=.42;ch.add(pole);
+  for(let j=0;j<5;j++){const f=box(.36,.04,.05,mats.dark,0,.06,0);f.rotation.y=j*1.2566;f.translateX(.18);ch.add(f)}
+  const p=person(i,d.g[0]*4+d.g[1]);p.g.position.set(0,-.05,.85);g.add(p.g);
+  return {g,scrM,p,busy:false}}
+function plant(s=1){const g=new THREE.Group();const pot=new THREE.Mesh(new THREE.CylinderGeometry(.28*s,.22*s,.45*s,14),mats.pot);pot.position.y=.22*s;pot.castShadow=true;g.add(pot);
+  for(let i=0;i<5;i++){const l=new THREE.Mesh(new THREE.IcosahedronGeometry(.32*s,0),mats.leaf);l.position.set(Math.cos(i*1.3)*.18*s,(.65+i*.12)*s,Math.sin(i*1.3)*.18*s);l.scale.y=1.3;l.castShadow=true;g.add(l)}
   return g}
-function draw(){const s=$("#map"),W=s.clientWidth,H=s.clientHeight;if(!W||!DATA)return;NARROW=W<600;
-  const cxw=(iso(0,3*CELL+PS)[0]+iso(3*CELL+PS,0)[0])/2,cyw=(iso(0,0)[1]+iso(3*CELL+PS,3*CELL+PS)[1])/2,Hm=H-70;
-  let kk=9;const lim=(px,py,mx,my)=>{const dx=Math.abs(px-cxw),dy=Math.abs(py-cyw);if(dx)kk=Math.min(kk,(W/2-mx)/dx);if(dy)kk=Math.min(kk,(Hm/2-my)/dy)};
-  for(const d of D){const [x,y]=origin(d);[iso(x,y),iso(x+PS,y+PS),iso(x+PS,y),iso(x,y+PS)].forEach(p=>lim(p[0],p[1],24,24));
-    const [cx,cy]=centre(d),dx=cx-HUB[0],dy=cy-HUB[1],L=Math.hypot(dx,dy)||1,c=iso(cx,cy,2.9);lim(c[0],c[1],NARROW?18:70,NARROW?18:40)}
-  base={k:kk,cx:cxw,cy:cyw};
-  const k=base.k*view.k;K=k;const tx=W/2-base.cx*k+view.x,ty=(H-70)/2-base.cy*k+view.y;
-  s.innerHTML=`<g id="world" transform="translate(${tx},${ty}) scale(${k})">${scene()}</g>`;
-  $("#brainN").textContent=upto().length;
-  s.querySelectorAll(".isl,.card").forEach(n=>n.addEventListener("click",e=>{if(moved)return;select(n.dataset.k)}));
-}
-/* couriers along walkways: platform → hub → platform */
-function spawn(m){let a,b,col="#4fd18b";
-  if(m.kind==="trade_decision"){const s=stopAt(m);a="research";b=s||"buy_desk";if(s)col="#ff7a59"}
-  else if(m.kind==="exit"){a="buy_desk";b="sell_desk";col="#8fd3ff"}
-  else if(m.kind==="escalation"){a=m.dept;b="board";col="#f2b84b"}
-  else if(["reconciliation","performance_audit","daily_report"].includes(m.kind)){a=m.dept;b="reporting";col="#8fd3ff"}
-  if(a&&b&&byK[a]&&byK[b])couriers.push({a,b,p:0,col})}
-function tickCouriers(dt){const g=document.getElementById("cour");if(!g)return;
-  couriers.forEach(c=>c.p+=dt*.55);couriers=couriers.filter(c=>c.p<1).slice(-30);
-  g.innerHTML=couriers.map(c=>{const A=centre(byK[c.a]),B=centre(byK[c.b]),f=c.p<.5?c.p*2:(c.p-.5)*2;
-    const [x,y]=c.p<.5?[A[0]+(HUB[0]-A[0])*f,A[1]+(HUB[1]-A[1])*f]:[HUB[0]+(B[0]-HUB[0])*f,HUB[1]+(B[1]-HUB[1])*f];const p=iso(x,y,.1);
-    return `<g transform="translate(${p[0]},${p[1]})"><ellipse cx="0" cy="-3" rx="4.2" ry="3" fill="#394a5c"/><circle cx="0" cy="-8" r="2.8" fill="#f1c7a5"/><rect x="3" y="-9" width="5" height="6" rx="1" fill="${c.col}"/></g>`}).join("")}
+
+const isl={};
+for(const d of D){const G=new THREE.Group();G.position.copy(pos(d));G.userData.k=d.k;scene.add(G);
+  const col=new THREE.Color(d.c);
+  const slab=rbox(PS,TH,PS,.35,M(col.clone().multiplyScalar(.85),{roughness:.5}));slab.position.y=TH/2;G.add(slab);
+  G.add(box(PS-1.1,.05,PS-1.1,M(col.clone().lerp(new THREE.Color(0xffffff),.08),{roughness:.95}),0,TH+.02,0,false));
+  const ring=new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(PS+.25,TH+.1,PS+.25)),new THREE.LineBasicMaterial({color:0xffffff}));ring.position.y=TH/2;ring.visible=false;G.add(ring);
+  const n=d.a.length,cols=Math.min(3,n),rows=Math.ceil(n/cols),ws=[];
+  d.a.forEach((r,i)=>{const c=i%cols,rr=Math.floor(i/cols),inRow=Math.min(cols,n-rr*cols);
+    const w=workstation(d,i);w.g.rotation.y=Math.PI/2;w.g.position.set((rr-(rows-1)/2)*3.1-.35,TH,(c-(inRow-1)/2)*2.35);G.add(w.g);w.role=r;ws.push(w)});
+  const pl=plant(1);pl.position.set(PS/2-.75,TH,-PS/2+.75);G.add(pl);
+  if(n<=3){const p2=plant(.8);p2.position.set(-PS/2+.75,TH,PS/2-.75);G.add(p2)}
+  isl[d.k]={G,ws,ring,lift:0}}
+// dashed flow arcs along the trade route
+const flows=[];
+for(let i=0;i<ROUTE.length-1;i++){const a=pos(byK[ROUTE[i]]).setY(TH+3),b=pos(byK[ROUTE[i+1]]).setY(TH+3),m=a.clone().add(b).multiplyScalar(.5).setY(TH+9);
+  const ln=new THREE.Line(new THREE.BufferGeometry().setFromPoints(new THREE.QuadraticBezierCurve3(a,m,b).getPoints(40)),new THREE.LineDashedMaterial({color:0xcfd6ea,dashSize:.6,gapSize:.6,transparent:true,opacity:.6}));
+  ln.computeLineDistances();scene.add(ln);flows.push(ln)}
+// couriers: people walking platform → brain → platform carrying a coloured ticket
+const couriers=[];
+function spawn(m){let a,b,c=0x4fd18b;
+  if(m.kind==="trade_decision"){const s=stopAt(m);a="research";b=s||"buy_desk";if(s)c=0xff7a59}
+  else if(m.kind==="exit"){a="buy_desk";b="sell_desk";c=0x8fd3ff}
+  else if(m.kind==="escalation"){a=m.dept;b="board";c=0xf2b84b}
+  else if(["reconciliation","performance_audit","daily_report"].includes(m.kind)){a=m.dept;b="reporting";c=0x8fd3ff}
+  if(!(a&&b&&byK[a]&&byK[b])||couriers.length>14)return;
+  const p=person(couriers.length,7);p.g.scale.setScalar(.85);
+  p.g.add(box(.28,.36,.04,new THREE.MeshStandardMaterial({color:c,emissive:c,emissiveIntensity:.6}),.42,1.2,-.1));
+  p.legs.forEach(l=>{l.rotation.x=0;l.position.z=0;l.position.y=.5});p.arms.forEach(a=>{a.children[0].rotation.x=0;a.children[0].position.z=0;a.children[1].position.z=0});
+  p.g.position.copy(pos(byK[a]));scene.add(p.g);couriers.push({p,A:pos(byK[a]),B:pos(byK[b]),f:0})}
+const ZERO=new THREE.Vector3();
+function moveCouriers(dt,t){for(const c of couriers){c.f+=dt*.16;const first=c.f<.5,f=first?c.f*2:(c.f-.5)*2,from=first?c.A:ZERO,to=first?ZERO:c.B;
+    const y=first?(f<.3?TH:.22):(f>.7?TH:.22);
+    c.p.g.position.lerpVectors(from,to,f).setY(y);c.p.g.rotation.y=Math.atan2(to.x-from.x,to.z-from.z)+Math.PI;
+    const sw=Math.sin(t*9+c.p.phase)*.6;c.p.legs[0].rotation.x=sw;c.p.legs[1].rotation.x=-sw;c.p.arms[0].rotation.x=-sw*.6;c.p.arms[1].rotation.x=sw*.6}
+  for(let i=couriers.length-1;i>=0;i--)if(couriers[i].f>=1){scene.remove(couriers[i].p.g);couriers.splice(i,1)}}
+
+/* ---------------- labels (HTML over the canvas) ---------------- */
+const LB=$("#labels");const tags={},roles=[];
+for(const d of D){const e=document.createElement("div");e.className="tag";e.addEventListener("click",()=>select(d.k));LB.appendChild(e);tags[d.k]=e;
+  isl[d.k].ws.forEach((w,i)=>{if(i>2)return;const r=document.createElement("div");r.className="role";r.textContent=w.role;LB.appendChild(r);roles.push({r,w})})}
+const bt=document.createElement("div");bt.className="tag";bt.innerHTML='<div class="pill brain"><i></i>THE BRAIN · <b id="brainN">0</b> MEMOS</div>';LB.appendChild(bt);
+function labelHTML(){for(const d of D){const s=stats(d.k),e=tags[d.k];
+  e.innerHTML=sel===d.k?`<div class="card"><h4 class="${s.busy?"busy":""}"><i></i>${esc(d.n.toUpperCase())}</h4>
+    <div class="n">${d.a.length}<small>AGENTS</small></div>
+    <div class="r"><span>${esc(s.lines[0])}</span><b>${s.lines[1]}</b></div><div class="r"><span>${esc(s.lines[2])}</span><b>${s.lines[3]}</b></div>
+    <div class="f">TODAY <b>${s.today}</b> · WEEK <b>${s.week}</b> · DONE <b>${s.done}</b></div>${s.wait?`<div class="w">▲ ${s.wait} WAITING FOR YOU</div>`:""}</div>`
+   :`<div class="pill ${s.busy?"busy":""}"><i></i>${esc(d.n.toUpperCase())} <b>${s.lines[1]}</b>${s.wait?`<em>${s.wait}</em>`:""}</div>`;
+  isl[d.k].ws.forEach(w=>{w.busy=s.busy})}
+  $("#brainN").textContent=upto().length}
+const V=new THREE.Vector3();
+function place(el,v){V.copy(v).project(cam);const x=(V.x+1)/2*canvas.clientWidth,y=(1-V.y)/2*canvas.clientHeight;
+  el.style.transform=`translate(${x.toFixed(1)}px,${y.toFixed(1)}px) translate(-50%,-100%)`}
+function placeAll(){for(const d of D){const I=isl[d.k];place(tags[d.k],V.set(I.G.position.x,I.G.position.y+TH+(sel===d.k?3.4:2.7),I.G.position.z));tags[d.k].style.zIndex=sel===d.k?5:1}
+  place(bt,V.set(0,5.2,0));
+  const show=cam.zoom>=1.6;for(const {r,w} of roles){r.style.display=show?"":"none";if(show){w.g.getWorldPosition(V);V.y+=2.8;place(r,V)}}}
+
+/* ---------------- sizing, picking, animation ---------------- */
+function resize(){const W=canvas.clientWidth,H=canvas.clientHeight;if(!W||!H)return;renderer.setSize(W,H,false);
+  const aspect=W/H,need=68,h=Math.max(need/aspect,need*.6)/2;
+  Object.assign(cam,{left:-h*aspect,right:h*aspect,top:h,bottom:-h});cam.updateProjectionMatrix()}
+new ResizeObserver(resize).observe(wrap);
+const ray=new THREE.Raycaster(),ptr=new THREE.Vector2();let down=null;
+canvas.addEventListener("pointerdown",e=>down=[e.clientX,e.clientY]);
+canvas.addEventListener("pointerup",e=>{if(!down||Math.hypot(e.clientX-down[0],e.clientY-down[1])>6)return;const r=canvas.getBoundingClientRect();
+  ptr.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);ray.setFromCamera(ptr,cam);
+  const hit=ray.intersectObjects(Object.values(isl).map(i=>i.G),true)[0];
+  if(hit){let o=hit.object;while(o&&!o.userData.k)o=o.parent;if(o)select(o.userData.k)}});
+const zoomBy=f=>{cam.zoom=Math.max(controls.minZoom,Math.min(controls.maxZoom,cam.zoom*f));cam.updateProjectionMatrix()};
+$("#zin").onclick=()=>zoomBy(1.3);$("#zout").onclick=()=>zoomBy(1/1.3);
+$("#zhome").onclick=()=>{cam.position.copy(HOME);controls.target.set(0,0,0);cam.zoom=1;cam.updateProjectionMatrix()};
+let clk=0,lastT=0,lastUI=0;
+function frame(ts){const dt=Math.min(.1,(ts-(lastT||ts))/1000);lastT=ts;clk+=dt;
+  if(playing&&!(LIVE&&now>=T1)){const prev=now;now=Math.min(T1,now+dt*7*864e5);memos.filter(m=>m.t>prev&&m.t<=now).forEach(spawn);
+    if(now>=T1&&!LIVE)now=T0;
+    $("#scrub").value=Math.round(1000*(now-T0)/Math.max(1,T1-T0));if(ts-lastUI>900){lastUI=ts;refreshAll()}}
+  const t=REDUCED?0:clk;
+  for(const k in isl){const I=isl[k],target=sel===k?.5:0;I.lift+=(target-I.lift)*Math.min(1,dt*8);I.G.position.y=I.lift;
+    for(const w of I.ws){const b=w.busy,p=w.p;
+      w.scrM.color.setScalar(b?1.15+Math.sin(t*3+p.phase)*.15:.8);
+      p.head.rotation.x=b?Math.sin(t*1.3+p.phase)*.06:.12;p.head.rotation.y=b?Math.sin(t*.7+p.phase)*.15:0;
+      p.arms[0].rotation.x=b?Math.sin(t*14+p.phase)*.08:0;p.arms[1].rotation.x=b?Math.sin(t*14+p.phase+1.7)*.08:0}}
+  brain.rotation.y=t*.25;nodeMat.emissiveIntensity=1.2+Math.sin(t*2)*.3;
+  flows.forEach(f=>f.material.dashOffset=-t*1.2);
+  moveCouriers(REDUCED?0:dt,t);
+  controls.update();renderer.render(scene,cam);placeAll();requestAnimationFrame(frame)}
 
 /* ---------------- side panel ---------------- */
-function select(k){sel=sel===k?null:k;draw();panel()}
+function select(k){sel=sel===k?null:k;for(const x in isl)isl[x].ring.visible=sel===x;labelHTML();panel()}
 function panel(){
   const d=sel&&byK[sel];
   $("#scope").textContent=d?d.n:"Whole office";
-  $("#askDept").innerHTML=D.map(x=>`<option value="${x.k}">${esc(x.n)}</option>`).join("");if(d)$("#askDept").value=d.k;
-  $("#askText").placeholder=`Type a note for ${(d||byK[$("#askDept").value]||D[0]).n.toLowerCase()}…`;
+  if(!$("#askDept").options.length)$("#askDept").innerHTML=D.map(x=>`<option value="${x.k}">${esc(x.n)}</option>`).join("");if(d)$("#askDept").value=d.k;
+  $("#askText").placeholder=`Type a note for ${byK[$("#askDept").value].n.toLowerCase()}…`;
   if(d){const s=stats(d.k),j=jobs(d.k),last=j[j.length-1];
     $("#dept").innerHTML=`<span class="lbl">${s.busy?"● Working":"○ Monitoring"}</span><h2>${esc(d.n)}</h2>
       <div class="note">${esc(runtime[d.k]?.current_task||(last?last.txt+" — "+last.detail:"Awaiting the next scheduled task"))}</div>
       <div class="team">${d.a.map((a,i)=>{const mine=j.filter((x,n)=>n%d.a.length===i),cur=mine[mine.length-1];
-        return `<div class="agent"><b>${esc(a[0])}</b><span>${esc(cur?cur.txt:"Monitoring")}</span></div>`}).join("")}</div>`}
-  else $("#dept").innerHTML=`<span class="lbl">Level 01</span><h2>The trading floor</h2><div class="note">Tap an island to open a department. Drag to pan; pinch, scroll or use + to zoom in and see each agent's role.</div>`;
+        return `<div class="agent"><b>${esc(a)}</b><span>${esc(cur?cur.txt:"Monitoring")}</span></div>`}).join("")}</div>`}
+  else $("#dept").innerHTML=`<span class="lbl">Level 01</span><h2>The trading floor</h2><div class="note">Tap a platform to open a department. Drag to move around, right-drag or twist with two fingers to turn, pinch or scroll to zoom in on the staff.</div>`;
   list()}
 function allTasks(){let t=[];for(const d of D)if(!sel||sel===d.k)t=t.concat(jobs(d.k));
   if(LIVE)for(const d of D){const r=runtime[d.k];if(r&&r.status==="working"&&(!sel||sel===d.k))t.push({t:Date.now(),k:d.k,txt:r.current_task,detail:"running now",st:"run",id:-1})}
@@ -280,32 +380,14 @@ function list(){const t=allTasks(),cnt={all:t.length,run:0,wait:0,bad:0,done:0};
   $("#list").querySelectorAll(".task").forEach(n=>n.onclick=()=>{if(sel!==n.dataset.k)select(n.dataset.k)})}
 $("#askDept").onchange=()=>{$("#askText").placeholder=`Type a note for ${byK[$("#askDept").value].n.toLowerCase()}…`};
 $("#askForm").onsubmit=async e=>{e.preventDefault();const txt=$("#askText").value.trim(),k=$("#askDept").value;if(!txt)return;
-  const n={t:LIVE?Date.now():now,k,txt,detail:"Note from the board",st:"wait",id:-2};notes.push(n);$("#askText").value="";
-  if(LIVE){try{await fetch("/api/firm/note",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({dept:k,text:txt})})}catch(err){}}
-  $("#askNote").textContent=LIVE?"Filed in the memo trail.":"Preview: added on this screen only.";list()};
+  notes.push({t:LIVE?Date.now():now,k,txt,detail:"Note from the board",st:"wait",id:-2});$("#askText").value="";
+  if(LIVE){try{const r=await fetch("/api/firm/note",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({dept:k,text:txt})});$("#askNote").textContent=r.ok?"Filed in the memo trail.":"The engine refused the note; it is on this screen only."}catch(err){$("#askNote").textContent="Couldn't reach the engine; the note is on this screen only."}}
+  else $("#askNote").textContent="Preview: added on this screen only.";list()};
 
-/* ---------------- pan, zoom, time ---------------- */
-let moved=false,ptrs=new Map(),pinch=0;
-const wrap=$("#wrap");
-wrap.addEventListener("pointerdown",e=>{ptrs.set(e.pointerId,[e.clientX,e.clientY]);moved=false;wrap.classList.add("drag")});
-wrap.addEventListener("pointermove",e=>{if(!ptrs.has(e.pointerId))return;const [px,py]=ptrs.get(e.pointerId);
-  if(ptrs.size===2){ptrs.set(e.pointerId,[e.clientX,e.clientY]);const [a,b]=[...ptrs.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]);if(pinch)zoom(d/pinch);pinch=d;moved=true;return}
-  const dx=e.clientX-px,dy=e.clientY-py;if(Math.abs(dx)+Math.abs(dy)>3)moved=true;view.x+=dx;view.y+=dy;ptrs.set(e.pointerId,[e.clientX,e.clientY]);if(moved)draw()});
-const up=e=>{ptrs.delete(e.pointerId);pinch=0;wrap.classList.remove("drag");setTimeout(()=>moved=false,0)};
-wrap.addEventListener("pointerup",up);wrap.addEventListener("pointercancel",up);
-wrap.addEventListener("wheel",e=>{e.preventDefault();zoom(e.deltaY<0?1.12:1/1.12)},{passive:false});
-function zoom(f){view.k=Math.max(.6,Math.min(3.5,view.k*f));draw()}
-$("#zin").onclick=()=>zoom(1.25);$("#zout").onclick=()=>zoom(.8);$("#zhome").onclick=()=>{view={x:0,y:0,k:1};draw()};
+/* ---------------- time ---------------- */
 $("#play").onclick=()=>{playing=!playing;$("#play").textContent=playing?"Pause":"Play";if(playing&&now>=T1&&!LIVE)now=T0};
-$("#scrub").oninput=e=>{now=T0+(T1-T0)*e.target.value/1000;couriers=[];playing=false;$("#play").textContent="Play";refreshAll()};
-function refreshAll(){draw();panel();$("#tlabel").textContent=LIVE&&now>=T1?"Live":new Date(now).toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"})}
-let last=0,lastUI=0;
-function frame(ts){const dt=Math.min(.1,(ts-(last||ts))/1000);last=ts;
-  if(playing&&!(LIVE&&now>=T1)){const prev=now;now=Math.min(T1,now+dt*7*864e5);memos.filter(m=>m.t>prev&&m.t<=now).forEach(spawn);
-    if(now>=T1&&!LIVE){now=T0;couriers=[]}
-    $("#scrub").value=Math.round(1000*(now-T0)/Math.max(1,T1-T0));if(ts-lastUI>900){lastUI=ts;refreshAll()}}
-  tickCouriers(dt);requestAnimationFrame(frame)}
-const ro=new ResizeObserver(()=>draw());ro.observe(wrap);
+$("#scrub").oninput=e=>{now=T0+(T1-T0)*e.target.value/1000;playing=false;$("#play").textContent="Play";refreshAll()};
+function refreshAll(){labelHTML();panel();$("#tlabel").textContent=LIVE&&now>=T1?"Live":new Date(now).toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"})}
 setInterval(()=>{$("#clock").textContent=new Date().toLocaleTimeString("en-GB")},1000);
 
 async function pull(){const [a,b]=await Promise.all([fetch("/api/firm/runtime",{cache:"no-store"}),fetch("/api/firm/full?memo_limit=600&trade_limit=0",{cache:"no-store"})]);
@@ -317,9 +399,10 @@ async function boot(){
   catch(e){const r=await fetch("data.json");prep(await r.json());now=T0;$("#headless").textContent="Preview · replay "+DATA.start+" → "+DATA.generated;
     ["c-bin","c-t212"].forEach(i=>$("#"+i).classList.add("on"))}
   if(LIVE){$("#c-bin").classList.add("on");$("#c-t212").classList.add("on");$("#c-llm").classList.toggle("on",(DATA.config||{}).ai_provider!=="rules")}
-  refreshAll();requestAnimationFrame(frame)}
+  resize();refreshAll();$("#load").remove();requestAnimationFrame(frame)}
 boot();
 }
 </script>
+<script>setTimeout(()=>{const l=document.getElementById("load");if(l)l.textContent="The 3D office needs WebGL and an internet connection to load its graphics library."},15000)</script>
 </body>
 </html>
