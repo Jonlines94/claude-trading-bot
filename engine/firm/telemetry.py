@@ -53,6 +53,15 @@ def _ensure():
 
 
 def _write(dept: str, **fields):
+    """Best-effort: a telemetry failure (e.g. a locked database) must never block a trade or a sale."""
+    try:
+        _write_unsafe(dept, **fields)
+    except Exception as exc:                          # noqa: BLE001
+        import logging
+        logging.getLogger("telemetry").warning("telemetry write skipped for %s: %s", dept, exc)
+
+
+def _write_unsafe(dept: str, **fields):
     _ensure()
     allowed = {
         "status", "task_id", "task", "started", "updated", "completed",

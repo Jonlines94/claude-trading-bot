@@ -5,6 +5,7 @@ services:
     command: python cli.py dashboard
     ports: ["8787:8787"]
     volumes: ["./data:/app/data", "./config.yaml:/app/config.yaml:ro"]
+    env_file: [.env]                                   # DASHBOARD_USERNAME / DASHBOARD_PASSWORD
     restart: unless-stopped
 
   research:

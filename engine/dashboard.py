@@ -110,10 +110,11 @@ def firm_page():
 
 
 @app.get("/api/firm/full")
-def firm_full():
+def firm_full(memo_limit: int = 3000, trade_limit: int = 5000):
     """Everything Firm HQ draws: memo trail, trades, book value history, open positions, settings."""
     from .firm.firm import memos
-    trades = [{"mode": t["mode"], **(t["record"] or {})} for t in registry.live_trades(5000)]
+    memo_limit, trade_limit = max(0, min(memo_limit, 3000)), max(0, min(trade_limit, 5000))
+    trades = [{"mode": t["mode"], **(t["record"] or {})} for t in registry.live_trades(trade_limit)] if trade_limit else []
     eq = {b: registry.get_state(f"equity_history_{b}", []) for b in ("crypto", "stocks")}
     pos = {"crypto": [], "stocks": []}
     for mode in ("paper", "testnet", "live"):
@@ -128,7 +129,7 @@ def firm_full():
                                   "last": p.get("last", p["entry"])})
     from .firm.firm import effective_settings
     return {"generated": registry.now()[:10], "start": (eq["crypto"] or eq["stocks"] or [[registry.now()[:10]]])[0][0],
-            "memos": memos(3000), "trades": trades, "equity": eq, "positions": pos, "config": effective_settings(CFG)}
+            "memos": memos(memo_limit), "trades": trades, "equity": eq, "positions": pos, "config": effective_settings(CFG)}
 
 
 @app.post("/api/firm/settings")
