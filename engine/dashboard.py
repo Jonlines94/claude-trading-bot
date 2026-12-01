@@ -150,6 +150,21 @@ def firm_settings(patch: dict):
     return {"ok": True, "overrides": cur}
 
 
+FIRM_DEPTS = {"research", "data_ops", "compliance", "risk", "cio", "ai_committee", "buy_desk",
+              "sell_desk", "operations", "internal_audit", "reporting", "board"}
+
+
+@app.post("/api/firm/note")
+def firm_note(note: dict):
+    """A board note filed in the memo trail for a department. Record only: it never changes trading rules."""
+    dept, text = note.get("dept"), str(note.get("text") or "").strip()
+    if dept not in FIRM_DEPTS or not text or len(text) > 500:
+        raise HTTPException(400, "need a known dept and 1-500 chars of text")
+    from .firm.firm import memo
+    memo("board", "note", text, "NOTED", {"dept": dept}, to=dept)
+    return {"ok": True}
+
+
 @app.get("/api/firm")
 def firm():
     from .firm.backoffice import org_status
