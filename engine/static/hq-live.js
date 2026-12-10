@@ -9,6 +9,7 @@ function offline(st) {
 }
 export const adapter = {
   label: "LIVE",
+  assetBase: "/assets/models/",
   demo: false,
   async load() {
     try {

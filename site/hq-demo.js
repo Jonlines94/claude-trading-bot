@@ -21,7 +21,7 @@ function play() {
   setTimeout(step, 800);
 }
 export const adapter = {
-  label: "DEMO · sample data", demo: true,
+  label: "DEMO · sample data", demo: true, assetBase: "assets/models/",
   async load() { await init(); return clone(state); },
   subscribe(f) { listeners.push(f); init(); return () => { listeners = listeners.filter(x => x !== f); }; }
 };

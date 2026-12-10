@@ -59,6 +59,19 @@ def record() -> dict:
              "floors": [{"floor": f, "name": n, "health": "healthy",
                          "agents": [{"agent": a["agent"], "state": "IDLE", "task": None, "department": a["department"],
                                      "responsibility": a["responsibility"]} for a in snap if a["floor"] == f]} for f, n in floors.items()]}
+    from engine.core import db as _db
+    pos = [{"symbol": p.symbol, "qty": p.qty, "unrealised_pnl": round(((p.market_price or p.avg_entry_price) - p.avg_entry_price) * p.qty, 2)}
+           for p in b.positions()]
+    acct = b.account()
+    state["screens"] = {"mode": "simulated", "account": {"equity": round(acct.equity), "buying_power": round(acct.buying_power),
+                                                         "daily_pnl": 0, "cash": round(acct.cash)},
+                        "positions": pos[:6], "orders": _db.q("SELECT symbol, side, qty, status FROM orders ORDER BY created DESC LIMIT 6"),
+                        "opportunities": [{"symbol": o["symbol"], "setup": o["setup"], "confidence": o["confidence"], "price": o["price"]}
+                                          for o in _db.q("SELECT symbol, setup, confidence, price FROM opportunities ORDER BY ts DESC LIMIT 6")],
+                        "risk": {"kill_switch": False, "broker_state": m.broker_state, "rejections_24h": _db.one(
+                            "SELECT COUNT(*) n FROM orders WHERE status IN ('risk_rejected','capital_rejected')")["n"], "live_armed": False},
+                        "health": {"database": "healthy", "market_data": "healthy", "broker": "healthy", "scanner": "healthy"},
+                        "research": {"last_backtest": "sample", "cagr_pct": None, "live_eligible": False}}
     return {"generated": time.strftime("%Y-%m-%d"), "note": "Sample data: events recorded from the engine running in simulated mode on generated prices. Not a real account, not real trades.",
             "state": state, "events": keep}
 
@@ -92,7 +105,7 @@ function play() {
   setTimeout(step, 800);
 }
 export const adapter = {
-  label: "DEMO · sample data", demo: true,
+  label: "DEMO · sample data", demo: true, assetBase: "assets/models/",
   async load() { await init(); return clone(state); },
   subscribe(f) { listeners.push(f); init(); return () => { listeners = listeners.filter(x => x !== f); }; }
 };
@@ -113,6 +126,9 @@ def build():
     assert "/api/" not in page and "/assets/" not in page and "hq-live" not in page
     (SITE / "index.html").write_text(page)
     shutil.copy(STATIC / "hq-scene.js", SITE / "hq-scene.js")
+    if (SITE / "assets").exists():
+        shutil.rmtree(SITE / "assets")
+    shutil.copytree(STATIC / "assets" / "models", SITE / "assets" / "models")
     (SITE / "hq-demo.js").write_text(DEMO_JS)
     (SITE / "hq-demo.json").write_text(json.dumps(record(), separators=(",", ":")))
     print("site built:", sorted(p.name for p in SITE.iterdir()))

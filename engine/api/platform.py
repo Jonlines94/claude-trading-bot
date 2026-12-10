@@ -149,7 +149,28 @@ def hq_state(u=Depends(viewer)):
                     "agents": [a for a in ag if a["floor"] == f]})
     last = events.recent(40)
     return {"floors": out, "overall": h["overall"], "execution": s.oms.status(), "market": cal.session(), "recent_events": last,
-            "last_event_id": last[-1]["id"] if last else 0}
+            "last_event_id": last[-1]["id"] if last else 0, "screens": _screens(s, h)}
+
+
+def _screens(s, h) -> dict:
+    """Real figures for the building's video walls (same sources as the control centre)."""
+    acct = _safe(_account)
+    pos = _safe(_positions, [])
+    opps = _opps(6)
+    orders = db.q("SELECT symbol, side, qty, status FROM orders WHERE mode=? ORDER BY created DESC LIMIT 6", (s.mode,))
+    rej = db.one("SELECT COUNT(*) n FROM orders WHERE mode=? AND status IN ('risk_rejected','capital_rejected') AND created>?",
+                 (s.mode, time.time() - 86400))["n"]
+    bt = db.one("SELECT strategy, metrics FROM backtests ORDER BY id DESC LIMIT 1")
+    return {"mode": s.mode,
+            "account": {k: acct.get(k) for k in ("equity", "buying_power", "daily_pnl", "cash")} if "equity" in acct else None,
+            "positions": [{k: p[k] for k in ("symbol", "qty", "unrealised_pnl")} for p in pos[:6]],
+            "opportunities": [{"symbol": o["symbol"], "setup": o["setup"], "confidence": o["confidence"], "price": o["price"]} for o in opps],
+            "orders": orders, "risk": {"kill_switch": s.oms.kill_switch, "broker_state": s.oms.broker_state, "rejections_24h": rej,
+                                       "live_armed": s.oms.status()["live_armed"]},
+            "health": {k: v["status"] for k, v in h["components"].items()},
+            "research": {"last_backtest": bt["strategy"] if bt else None,
+                         "cagr_pct": json.loads(bt["metrics"]).get("cagr_pct") if bt else None,
+                         "live_eligible": bool(db.kv_get("live_eligibility", {}))}}
 
 
 @router.get("/api/health")
@@ -538,6 +559,9 @@ def mount_pages(app, static):
     @app.get("/hq")
     def hq_page():
         return FileResponse(static / "hq.html")
+
+    from fastapi.staticfiles import StaticFiles
+    app.mount("/assets/models", StaticFiles(directory=static / "assets" / "models"), name="models")
 
     @app.get("/assets/auth.js")
     def auth_js():

@@ -1,0 +1,22 @@
+{
+  "note": "Every model here is redistributable with the attribution shown. Source: KhronosGroup/glTF-Sample-Assets. Optimised with gltf-transform (meshopt geometry, WebP textures ≤1024 px).",
+  "models": {
+    "sofa":   {"file": "GlamVelvetSofa.glb", "fit": {"width": 2.3}, "title": "Glam Velvet Sofa", "author": "Eric Chadwick", "license": "CC-BY-4.0",
+               "source": "https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/GlamVelvetSofa"},
+    "leatherSofa": {"file": "SheenWoodLeatherSofa.glb", "fit": {"width": 2.2}, "title": "Sheen Wood Leather Sofa", "author": "Eric Chadwick; Fran Calvente", "license": "CC-BY-4.0 / CC0-1.0",
+               "source": "https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/SheenWoodLeatherSofa"},
+    "loungeChair": {"file": "SheenChair.glb", "fit": {"height": 0.95}, "title": "Sheen Chair", "author": "Eric Chadwick", "license": "CC0-1.0",
+               "source": "https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/SheenChair"},
+    "boardChair": {"file": "ChairDamaskPurplegold.glb", "fit": {"height": 1.05}, "title": "Chair Damask Purplegold", "author": "Eric Chadwick", "license": "CC-BY-4.0",
+               "source": "https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/ChairDamaskPurplegold"},
+    "plant":  {"file": "DiffuseTransmissionPlant.glb", "fit": {"height": 1.5}, "title": "Diffuse Transmission Plant", "author": "Eric Chadwick; Rico Cilliers", "license": "CC-BY-4.0 / CC0-1.0",
+               "source": "https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/DiffuseTransmissionPlant"},
+    "lamp":   {"file": "AnisotropyBarnLamp.glb", "fit": {"height": 0.6}, "title": "Anisotropy Barn Lamp", "author": "Eric Chadwick", "license": "CC-BY-4.0",
+               "source": "https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/AnisotropyBarnLamp"}
+  },
+  "slots_for_licensed_assets": {
+    "person": "Drop a rigged, licensed GLB (with idle/typing/walk clips) here as person.glb and add an entry named 'person'; the scene uses it in place of the built-in figures, keeping state-driven animation.",
+    "officeChair": "Licensed office chair GLB to replace the built-in chair.",
+    "desk": "Licensed desk GLB to replace the built-in desk."
+  }
+}

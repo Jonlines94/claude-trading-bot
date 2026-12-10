@@ -7,6 +7,8 @@ import * as THREE from "three";
 import {OrbitControls} from "three/addons/controls/OrbitControls.js";
 import {RoomEnvironment} from "three/addons/environments/RoomEnvironment.js";
 import {RoundedBoxGeometry} from "three/addons/geometries/RoundedBoxGeometry.js";
+import {GLTFLoader} from "three/addons/loaders/GLTFLoader.js";
+import {MeshoptDecoder} from "three/addons/libs/meshopt_decoder.module.js";
 
 const FLOOR_H = 4.6, W = 32, D = 20, SLAB = 0.42;
 const HEALTH = {healthy:0x3ad29f, maintenance:0x6aa8ff, degraded:0xf2b84b, offline:0x7d8597, error:0xff5a4e};
@@ -30,6 +32,7 @@ export function mount(root, adapter, opts = {}) {
     return {dispose(){}};
   }
   const small = innerWidth < 700;
+  const low = small || (navigator.hardwareConcurrency || 8) <= 4;     // lower-cost materials on small/weak devices
   renderer.setPixelRatio(Math.min(small ? 1.5 : 1.75, devicePixelRatio));
   renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.0;
@@ -59,13 +62,18 @@ export function mount(root, adapter, opts = {}) {
   scene.add(sun);
 
   const M = (c, o = {}) => new THREE.MeshStandardMaterial({color: c, roughness: 0.6, metalness: 0.05, ...o});
+  const aniso = Math.min(8, renderer.capabilities.getMaxAnisotropy());
+  const carpetN = noiseNormal(256, 2.2, 11), stoneN = noiseNormal(256, 0.6, 3), wood = veneer();
+  [carpetN, stoneN].forEach(t => { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = aniso; });
+  carpetN.repeat.set(14, 9); stoneN.repeat.set(6, 4); wood.anisotropy = aniso;
   const mats = {
     concrete: M(0xb9b6ae, {roughness: 0.85}), slabEdge: M(0x2b2f38, {roughness: 0.4, metalness: 0.6}),
-    floor: M(0x8d8a84, {roughness: 0.35, metalness: 0.0}), carpet: M(0x3a4150, {roughness: 0.95}),
-    glass: new THREE.MeshPhysicalMaterial({color: 0x9fc3e6, roughness: 0.04, metalness: 0.1, transparent: true, opacity: 0.16,
-      envMapIntensity: 1.4, side: THREE.DoubleSide, depthWrite: false}),
+    floor: new THREE.MeshPhysicalMaterial({color: 0xcfc9bf, roughness: 0.18, metalness: 0, normalMap: stoneN, normalScale: new THREE.Vector2(0.15, 0.15), clearcoat: low ? 0 : 0.6, clearcoatRoughness: 0.12}),
+    carpet: M(0x3a4150, {roughness: 0.97, normalMap: carpetN, normalScale: new THREE.Vector2(0.6, 0.6)}),
+    glass: new THREE.MeshPhysicalMaterial({color: 0xa9c9e8, roughness: 0.02, metalness: 0.0, transparent: true, opacity: 0.22,
+      envMapIntensity: 2.2, clearcoat: 1, clearcoatRoughness: 0.02, ior: 1.5, specularIntensity: 1, side: THREE.DoubleSide, depthWrite: false}),
     mullion: M(0x2d3138, {roughness: 0.35, metalness: 0.8}), core: M(0xd7d2c8, {roughness: 0.8}),
-    desk: M(0xe9e4da, {roughness: 0.45}), deskLeg: M(0x3b3f47, {roughness: 0.3, metalness: 0.7}),
+    desk: new THREE.MeshPhysicalMaterial({map: wood, roughness: 0.42, clearcoat: 0.35, clearcoatRoughness: 0.3}), deskLeg: M(0x3b3f47, {roughness: 0.3, metalness: 0.7}),
     chair: M(0x1f232b, {roughness: 0.7}), screenBack: M(0x15181e, {roughness: 0.3, metalness: 0.4}),
     plaza: M(0x5d6066, {roughness: 0.9}), road: M(0x23262c, {roughness: 0.95}), wood: M(0x7a5a3c, {roughness: 0.5}),
     plant: M(0x2f6b42, {roughness: 0.85}), pot: M(0xd9d4ca, {roughness: 0.6}), skin: [0xe9c3a4,0xc99a77,0x9c6a4b,0x6e4a33].map(c=>M(c,{roughness:0.6})),
@@ -141,7 +149,7 @@ export function mount(root, adapter, opts = {}) {
   signMesh.position.set(-6, 6 * FLOOR_H + 2.1, 0.52); tower.add(signMesh);
   drawSign(sign, "MERIDIAN");
   // lobby entrance canopy
-  const canopy = new THREE.Mesh(new THREE.BoxGeometry(12, 0.3, 4), mats.slabEdge); canopy.position.set(6, 3.6, D / 2 + 2); canopy.castShadow = true; tower.add(canopy);
+
 
   // ---------------- furniture & people, laid out from the agents on each floor
   const deskGeo = new RoundedBoxGeometry(1.8, 0.06, 0.9, 2, 0.02);
@@ -176,10 +184,56 @@ export function mount(root, adapter, opts = {}) {
       fl.people.push({root, agent: a.agent, person, disp, ring, beacon, state: "IDLE", task: null, phase: i * 1.7 + fl.f});
     });
     if (fl.f === 1) { const r = reception(mats); r.position.set(8, SLAB + 0.11, 7.2); fl.g.add(r); }
-    for (const [px, pz] of [[W / 2 - 1.6, -D / 2 + 1.6], [-W / 2 + 13, D / 2 - 1.6], [W / 2 - 1.6, D / 2 - 1.6]]) {
-      const p = pottedPlant(mats); p.position.set(px, SLAB + 0.11, pz); fl.g.add(p);
+    if (fl.f === 1 || fl.f === 4) { const t = meetingTable(mats, fl.f !== 1); t.position.set(10.5, SLAB + 0.11, -6.5); fl.g.add(t); }
+  }
+
+  // ---------------- licensed GLB models (manifest-driven; procedural fallbacks stay if anything fails)
+  const assetBase = opts.assetBase ?? "/assets/models/";
+  const loader = new GLTFLoader(); loader.setMeshoptDecoder(MeshoptDecoder);
+  const modelCache = {};
+  let manifest = null;
+  const getModel = async name => {
+    if (!manifest) manifest = await (await fetch(assetBase + "manifest.json")).json();
+    const e = manifest.models[name]; if (!e) throw new Error("no model " + name);
+    modelCache[name] ||= loader.loadAsync(assetBase + e.file).then(g => {
+      const root = g.scene;
+      root.traverse(o => { if (!o.isMesh) return; o.castShadow = true; o.receiveShadow = true;
+        for (const mt of [].concat(o.material || [])) {
+          mt.envMapIntensity = 1.1;
+          // transmission forces a second full-scene render pass every frame: too costly for a whole building
+          if (mt.transmission) { mt.transmission = 0; mt.thickness = 0; }
+          if (low && mt.clearcoat) mt.clearcoat = 0;
+        } });
+      const b = new THREE.Box3().setFromObject(root), sz = b.getSize(new THREE.Vector3());
+      const k = e.fit.width ? e.fit.width / Math.max(sz.x, sz.z) : e.fit.height / sz.y;
+      root.scale.setScalar(k);
+      const b2 = new THREE.Box3().setFromObject(root), c = b2.getCenter(new THREE.Vector3());
+      const wrap = new THREE.Group(); root.position.set(-c.x, -b2.min.y, -c.z); wrap.add(root); return wrap;
+    });
+    return (await modelCache[name]).clone(true);
+  };
+  const place = async (name, parent, x, y, z, ry = 0, fallback = null) => {
+    try { const m = await getModel(name); m.position.set(x, y, z); m.rotation.y = ry; parent.add(m); return m; }
+    catch (err) { if (fallback) { const f = fallback(); f.position.set(x, y, z); f.rotation.y = ry; parent.add(f); } return null; }
+  };
+  async function furnish() {
+    const fy = SLAB + 0.11, f1 = floors[0].g;
+    try { if (!manifest) manifest = await (await fetch(assetBase + "manifest.json")).json();
+          await Promise.allSettled(Object.keys(manifest.models).map(getModel)); } catch (e) { /* procedural fallbacks remain */ }
+    // ground-floor lobby: lounge in front of reception, lamps over the desk
+    await place("sofa", f1, -2, fy, 6.8, 0);
+    await place("sofa", f1, 2.6, fy, 6.8, 0);
+    await place("loungeChair", f1, -5, fy, 4.6, Math.PI / 2.4);
+    await place("loungeChair", f1, 5.6, fy, 4.6, -Math.PI / 2.4);
+    for (const lx of [6.2, 9.8]) await place("lamp", f1, lx, fy + 1.15, 7.2, Math.PI);
+    // boardroom chairs on the executive floor's meeting table
+    for (let i = 0; i < 6; i++) await place("boardChair", f1, 8.7 + (i % 3) * 1.8, fy, -6.5 + (i < 3 ? -1.3 : 1.3), i < 3 ? 0 : Math.PI);
+    for (const fl of floors) {
+      for (const [px, pz] of [[W / 2 - 1.4, -D / 2 + 1.4], [-W / 2 + 13, D / 2 - 1.4], [W / 2 - 1.4, D / 2 - 1.4]])
+        await place("plant", fl.g, px, fy, pz, (px + pz) % 3, () => pottedPlant(mats));
+      if (fl.f === 4 || fl.f === 5) await place("leatherSofa", fl.g, W / 2 - 3.2, fy, -D / 2 + 1.6, 0);
     }
-    if (fl.f === 1 || fl.f === 4) { const t = meetingTable(mats); t.position.set(10.5, SLAB + 0.11, -6.5); fl.g.add(t); }
+    opts.onAssets && opts.onAssets(manifest);
   }
 
   // ---------------- labels
@@ -212,7 +266,7 @@ export function mount(root, adapter, opts = {}) {
         p.ring.material.color.setHex(STATE_COL[a.state] ?? STATE_COL.IDLE);
         drawScreen(p.disp, a);
       }
-      drawWall(fl.display, fd, st);
+      drawWall(fl.display, fd, st.screens || {});
     }
     floorTags.forEach((el, i) => {
       const fd = st.floors[i], working = fd.agents.filter(a => BUSY.has(a.state)).length;
@@ -232,7 +286,7 @@ export function mount(root, adapter, opts = {}) {
     opts.onEvent && opts.onEvent(ev);
   }
   const unsub = adapter.subscribe(onEvent);
-  refresh();
+  refresh().then(() => furnish());
   const poll = setInterval(refresh, 15000);
 
   // ---------------- interaction
@@ -406,27 +460,35 @@ function reception(m) {
   const top = new THREE.Mesh(new THREE.BoxGeometry(5.1, 0.05, 1.1), new THREE.MeshStandardMaterial({color: 0xf1ece4, roughness: 0.2})); top.position.y = 1.12; g.add(top);
   return g;
 }
-function meetingTable(m) {
+function meetingTable(m, chairs = true) {
   const g = new THREE.Group();
   const t = new THREE.Mesh(new RoundedBoxGeometry(5, 0.07, 2, 3, 0.03), m.wood); t.position.y = 0.74; t.castShadow = true; g.add(t);
   const base = new THREE.Mesh(new THREE.BoxGeometry(3, 0.72, 0.4), m.deskLeg); base.position.y = 0.36; g.add(base);
-  for (let i = 0; i < 6; i++) { const c = officeChair(m); c.position.set(-1.8 + (i % 3) * 1.8, 0, i < 3 ? -1.3 : 1.3); c.rotation.y = i < 3 ? 0 : Math.PI; g.add(c); }
+  if (chairs) for (let i = 0; i < 6; i++) { const c = officeChair(m); c.position.set(-1.8 + (i % 3) * 1.8, 0, i < 3 ? -1.3 : 1.3); c.rotation.y = i < 3 ? 0 : Math.PI; g.add(c); }
   return g;
 }
 function city(scene) {
   const tex = windowsTexture();
   const geo = new THREE.BoxGeometry(1, 1, 1);
-  const mat = new THREE.MeshStandardMaterial({color: 0x3b4250, roughness: 0.7, emissive: 0xffffff, emissiveMap: tex, emissiveIntensity: 0.32, map: tex});
-  const n = 110, im = new THREE.InstancedMesh(geo, mat, n), m = new THREE.Matrix4();
-  let k = 0, rng = 7;
-  const rnd = () => (rng = (rng * 16807) % 2147483647) / 2147483647;
-  for (let i = 0; i < 400 && k < n; i++) {
-    const x = (rnd() - 0.5) * 520, z = (rnd() - 0.5) * 520;
-    if (Math.hypot(x, z) < 150) continue;
-    const w = 14 + rnd() * 22, d = 14 + rnd() * 22, h = 12 + Math.pow(rnd(), 2) * 90;
-    m.compose(new THREE.Vector3(x, h / 2 - 0.4, z), new THREE.Quaternion(), new THREE.Vector3(w, h, d)); im.setMatrixAt(k++, m);
+  const mats = [
+    new THREE.MeshStandardMaterial({color: 0x3b4250, roughness: 0.7, emissive: 0xffffff, emissiveMap: tex, emissiveIntensity: 0.32, map: tex}),
+    new THREE.MeshPhysicalMaterial({color: 0x2a3a52, roughness: 0.08, metalness: 0.6, envMapIntensity: 1.6, emissive: 0xffffff, emissiveMap: tex, emissiveIntensity: 0.22, clearcoat: 1})];
+  const n = 130, ims = mats.map(mt => new THREE.InstancedMesh(geo, mt, n)), m = new THREE.Matrix4(), cnt = [0, 0];
+  let rng = 7; const rnd = () => (rng = (rng * 16807) % 2147483647) / 2147483647;
+  for (let i = 0; i < 600 && cnt[0] + cnt[1] < 2 * n - 2; i++) {
+    const gx = Math.round((rnd() - 0.5) * 12) * 42, gz = Math.round((rnd() - 0.5) * 12) * 42;
+    if (Math.hypot(gx, gz) < 150) continue;
+    const w = 16 + rnd() * 18, d = 16 + rnd() * 18, h = 14 + Math.pow(rnd(), 2) * 110, k = h > 60 ? 1 : 0;
+    if (cnt[k] >= n) continue;
+    m.compose(new THREE.Vector3(gx, h / 2 - 0.4, gz), new THREE.Quaternion(), new THREE.Vector3(w, h, d)); ims[k].setMatrixAt(cnt[k]++, m);
   }
-  im.count = k; im.receiveShadow = true; scene.add(im);
+  ims.forEach((im, k) => { im.count = cnt[k]; im.receiveShadow = true; scene.add(im); });
+  // streets with lamps around the plaza
+  const lampMat = new THREE.MeshBasicMaterial({color: 0xffd9a0, toneMapped: false}), pole = new THREE.MeshStandardMaterial({color: 0x2b2f38, metalness: 0.7, roughness: 0.4});
+  for (let i = -5; i <= 5; i++) for (const z of [-50, 50]) {
+    const p = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.1, 6, 8), pole); p.position.set(i * 11, 3, z); scene.add(p);
+    const b = new THREE.Mesh(new THREE.SphereGeometry(0.28, 12, 8), lampMat); b.position.set(i * 11, 6.1, z); scene.add(b);
+  }
 }
 function trees(scene, m) {
   const trunk = new THREE.MeshStandardMaterial({color: 0x4a3a2c, roughness: 0.9});
@@ -449,6 +511,26 @@ function windowsTexture() {
   for (let r = 0; r < 32; r++) for (let k = 0; k < 16; k++) if (((r * 31 + k * 17) % 7) < 2) { x.fillStyle = (r + k) % 3 ? "#f3d9a4" : "#cfe0ff"; x.fillRect(k * 8 + 2, r * 8 + 2, 4, 4); }
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; return t;
 }
+function noiseNormal(n, strength, seed) {
+  const c = document.createElement("canvas"); c.width = c.height = n; const x = c.getContext("2d"), img = x.createImageData(n, n);
+  const h = new Float32Array(n * n); let r = seed * 9301 + 49297;
+  const rnd = () => (r = (r * 16807) % 2147483647) / 2147483647;
+  for (let i = 0; i < n * n; i++) h[i] = rnd();
+  for (let pass = 0; pass < 2; pass++) for (let i = 0; i < n * n; i++) h[i] = (h[i] + h[(i + 1) % (n * n)] + h[(i + n) % (n * n)]) / 3;
+  for (let y = 0; y < n; y++) for (let xx = 0; xx < n; xx++) {
+    const i = y * n + xx, dx = (h[y * n + (xx + 1) % n] - h[i]) * strength, dy = (h[((y + 1) % n) * n + xx] - h[i]) * strength;
+    const l = Math.hypot(dx, dy, 1); img.data.set([(-dx / l * 0.5 + 0.5) * 255, (-dy / l * 0.5 + 0.5) * 255, (1 / l * 0.5 + 0.5) * 255, 255], i * 4);
+  }
+  x.putImageData(img, 0, 0); return new THREE.CanvasTexture(c);
+}
+function veneer() {
+  const c = document.createElement("canvas"); c.width = 512; c.height = 256; const x = c.getContext("2d");
+  x.fillStyle = "#cdb898"; x.fillRect(0, 0, 512, 256);
+  for (let i = 0; i < 140; i++) { x.strokeStyle = `rgba(${110 + (i * 37) % 40},${80 + (i * 13) % 30},${50 + (i * 7) % 20},${0.08 + (i % 5) * 0.03})`;
+    x.lineWidth = 1 + (i % 3); x.beginPath(); const y0 = (i * 53) % 256; x.moveTo(0, y0);
+    for (let xx = 0; xx <= 512; xx += 32) x.lineTo(xx, y0 + Math.sin(xx / 70 + i) * 4); x.stroke(); }
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+}
 function makeDisplay(w, h, transparent = false) {
   const c = document.createElement("canvas"); c.width = w; c.height = h;
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4;
@@ -470,23 +552,32 @@ function drawScreen(d, a) {
   }
   d.tex.needsUpdate = true;
 }
-function drawWall(d, fd, st) {
-  const {x, c} = d;
-  x.fillStyle = "#0a0f19"; x.fillRect(0, 0, c.width, c.height);
+function drawWall(d, fd, sc) {
+  const {x, c} = d, W = c.width, H = c.height;
+  const g = x.createLinearGradient(0, 0, 0, H); g.addColorStop(0, "#0b1322"); g.addColorStop(1, "#070b14");
+  x.fillStyle = g; x.fillRect(0, 0, W, H);
   const hc = "#" + (HEALTH[fd.health] ?? 0xf2b84b).toString(16).padStart(6, "0");
-  x.fillStyle = hc; x.fillRect(0, 0, 10, c.height);
-  x.fillStyle = "#eef2f8"; x.font = "600 44px Inter, Arial"; x.fillText(`${fd.floor} · ${fd.name}`, 36, 62);
-  x.font = "600 22px Inter, Arial"; x.fillStyle = hc; x.fillText(fd.health.toUpperCase(), 36, 98);
-  const working = fd.agents.filter(a => BUSY.has(a.state));
-  x.fillStyle = "#9aa5bb"; x.font = "500 22px Inter, Arial";
-  x.fillText(`${working.length} of ${fd.agents.length} agents working`, 260, 98);
-  let y = 150;
-  for (const a of fd.agents.slice(0, 6)) {
-    x.fillStyle = "#" + (STATE_COL[a.state] ?? 0x8a93a6).toString(16).padStart(6, "0"); x.beginPath(); x.arc(46, y - 8, 9, 0, 7); x.fill();
-    x.fillStyle = "#eef2f8"; x.font = "600 24px Inter, Arial"; x.fillText(a.agent.replace("_", " "), 68, y);
-    x.fillStyle = "#9aa5bb"; x.font = "500 22px Inter, Arial"; x.fillText((a.task || a.state.toLowerCase()).slice(0, 60), 300, y);
-    y += 38;
+  x.fillStyle = hc; x.fillRect(0, 0, W, 6);
+  x.fillStyle = "#eef2f8"; x.font = "600 34px Inter, Arial"; x.fillText(`${fd.floor} · ${fd.name}`, 28, 50);
+  x.textAlign = "right"; x.font = "600 20px Inter, Arial"; x.fillStyle = hc; x.fillText(fd.health.toUpperCase() + (sc.mode ? " · " + sc.mode.toUpperCase() : ""), W - 28, 46); x.textAlign = "left";
+  const rows = [], money = v => v == null ? "—" : (v < 0 ? "−$" : "$") + Math.abs(v).toLocaleString("en-US", {maximumFractionDigits: 0});
+  if (fd.floor === 1 && sc.account) rows.push(["Equity", money(sc.account.equity)], ["Daily P&L", money(sc.account.daily_pnl)], ["Buying power", money(sc.account.buying_power)], ["System", Object.values(sc.health || {}).every(v => v === "healthy") ? "all healthy" : "attention needed"]);
+  if (fd.floor === 2) (sc.opportunities || []).slice(0, 5).forEach(o => rows.push([o.symbol + " · " + o.setup, o.confidence != null ? Math.round(o.confidence * 100) + "% hist." : "—"]));
+  if (fd.floor === 3) { (sc.positions || []).slice(0, 3).forEach(p => rows.push([p.symbol + " × " + p.qty, money(p.unrealised_pnl)])); (sc.orders || []).slice(0, 5 - Math.min(3, (sc.positions || []).length)).forEach(o => rows.push([`${o.side} ${o.qty} ${o.symbol}`, o.status])); }
+  if (fd.floor === 4 && sc.research) rows.push(["Last backtest", sc.research.last_backtest || "none"], ["CAGR", sc.research.cagr_pct != null ? sc.research.cagr_pct + "%" : "—"], ["Live-eligible strategies", sc.research.live_eligible ? "yes" : "none"]);
+  if (fd.floor === 5 && sc.risk) rows.push(["Kill switch", sc.risk.kill_switch ? "ON" : "off"], ["Broker state", sc.risk.broker_state], ["Live", sc.risk.live_armed ? "ARMED" : "disarmed"], ["Rejections 24h", String(sc.risk.rejections_24h)]);
+  if (fd.floor === 6 && sc.health) Object.entries(sc.health).slice(0, 6).forEach(([k, v]) => rows.push([k.replace("_", " "), v]));
+  if (!rows.length) fd.agents.slice(0, 5).forEach(a => rows.push([a.agent.replace("_", " "), (a.task || a.state.toLowerCase()).slice(0, 40)]));
+  let y = 108;
+  for (const [k, v] of rows.slice(0, 6)) {
+    x.fillStyle = "#16213a"; x.fillRect(28, y - 30, W - 56, 40);
+    x.fillStyle = "#c8d2e4"; x.font = "500 22px Inter, Arial"; x.fillText(String(k).slice(0, 40), 44, y - 3);
+    x.textAlign = "right"; x.fillStyle = /ON|ARMED|offline|error|reject|blocked|uncertain|attention|−/.test(String(v)) ? "#ff8a80" : "#9ff0cf";
+    x.font = "600 22px Inter, Arial"; x.fillText(String(v).slice(0, 24), W - 44, y - 3); x.textAlign = "left";
+    y += 46;
   }
+  const working = fd.agents.filter(a => BUSY.has(a.state)).length;
+  x.fillStyle = "#7f8aa3"; x.font = "500 18px Inter, Arial"; x.fillText(`${working} of ${fd.agents.length} agents working`, 28, H - 14);
   d.tex.needsUpdate = true;
 }
 function wrap(x, text, px, py, w, lh, maxLines) {
