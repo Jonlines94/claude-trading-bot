@@ -35,7 +35,8 @@ def test_indicators_known_values():
     assert ind.atr(df).iloc[-1] == pytest.approx(2.0, abs=0.05)
     assert ind.vwap(df, 20).iloc[-1] == pytest.approx(df.close.iloc[-20:].mean(), rel=1e-6)
     b = ind.bollinger(up)
-    assert (b["upper"] >= b["lower"]).dropna().all()
+    bb = b.dropna()
+    assert len(bb) and (bb["upper"] >= bb["lower"]).all()
 
 
 def test_no_lookahead_in_features():
