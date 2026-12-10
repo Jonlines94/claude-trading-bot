@@ -308,6 +308,16 @@ def cmd_hq(cfg, a):
     elif a.action == "build-site":
         import subprocess, sys
         subprocess.check_call([sys.executable, "tools/build_site.py"])
+    elif a.action == "paper-validate":
+        import os, subprocess, sys, json as _json, time as _t
+        if not (os.environ.get("ALPACA_PAPER_KEY_ID") and os.environ.get("ALPACA_PAPER_SECRET_KEY")):
+            sys.exit("ALPACA_PAPER_KEY_ID / ALPACA_PAPER_SECRET_KEY not set — nothing to validate")
+        env = {k: v for k, v in os.environ.items() if not k.startswith("ALPACA_LIVE")}
+        env["RUN_ALPACA_PAPER"] = "1"
+        out = Path("data") / "paper_validation.xml"
+        rc = subprocess.call([sys.executable, "-m", "pytest", "-v", "tests/integration", f"--junitxml={out}"], env=env)
+        print(f"paper validation finished (exit {rc}); JUnit report: {out}")
+        sys.exit(rc)
     elif a.action == "backup":
         import sqlite3, time as _t
         src = pdb.db_path()
@@ -337,8 +347,8 @@ def main():
     r = sp.add_parser("firm", help="the AI investment firm: status | memos | daily")
     r.add_argument("action", nargs="?", default="status", choices=["status", "memos", "daily"])
     r.add_argument("--n", type=int, default=40)
-    r = sp.add_parser("hq", help="US equities platform: migrate | create-user | calibrate | scan | backtest | cycle | reconcile | health | build-site | backup")
-    r.add_argument("action", choices=["migrate", "create-user", "calibrate", "scan", "backtest", "cycle", "reconcile", "health", "build-site", "backup"])
+    r = sp.add_parser("hq", help="US equities platform: migrate | create-user | calibrate | scan | backtest | cycle | reconcile | health | build-site | backup | paper-validate")
+    r.add_argument("action", choices=["migrate", "create-user", "calibrate", "scan", "backtest", "cycle", "reconcile", "health", "build-site", "backup", "paper-validate"])
     r.add_argument("--user"); r.add_argument("--role", default="viewer", choices=["viewer", "trader", "admin"])
     r.add_argument("--no-orders", action="store_true", help="cycle: plan only, place nothing")
     a = p.parse_args()

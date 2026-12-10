@@ -48,7 +48,9 @@ def _prepare(start: str):
                 for i in np.flatnonzero(arr):
                     by_date.setdefault(uni[s].index[i], []).append((s, int(i), k))
         _CACHE.clear()
-        _CACHE.update(start=start, uni=uni, feats=feats, sigs=sigs, dates=spy.index, dpos=dpos, by_date=by_date, ff={})
+        vol20 = spy.close.pct_change().rolling(20).std() * np.sqrt(252)
+        _CACHE.update(start=start, uni=uni, feats=feats, sigs=sigs, dates=spy.index, dpos=dpos, by_date=by_date, ff={},
+                      spy_reg=reg, spy_vol=vol20)
         return _CACHE
 
 
@@ -96,8 +98,12 @@ def run(setups: list[str] | None = None, start="2005-01-01", end: str | None = N
                     continue
                 px = o * (1 + slippage_bps / 1e4)
                 cash -= q * px + q * commission_per_share
-                pos[s] = {"qty": q, "entry": px, "stop": stop, "target": o + p["rr"] * p["risk_ps"], "i0": i,
-                          "max_days": p["max_days"], "setup": p["setup"], "risk_ps": p["risk_ps"], "date": d}
+                ex = p.get("exit", "target")
+                pos[s] = {"qty": q, "entry": px, "stop": stop, "target": o + p["rr"] * p["risk_ps"] if ex == "target" else float("inf"),
+                          "i0": i, "max_days": p["max_days"], "setup": p["setup"], "risk_ps": p["risk_ps"], "date": d,
+                          "exit": ex, "trail_atr": p.get("trail_atr", 3.0), "hc": o, "exit_next": False,
+                          "regime": "bull" if bool(C["spy_reg"].get(d, False)) else "bear",
+                          "vol": "high" if float(C["spy_vol"].get(d, 0) or 0) > 0.20 else "low", "sector": md.sector(s)}
             pending = []
             # 2) manage exits intraday (stop first)
             for s in list(pos):
@@ -107,7 +113,9 @@ def run(setups: list[str] | None = None, start="2005-01-01", end: str | None = N
                     continue
                 bar = uni[s].iloc[i]
                 px = None
-                if bar.low <= v["stop"]:
+                if v["exit_next"]:
+                    px, why = bar.open * (1 - slippage_bps / 1e4), "signal"
+                elif bar.low <= v["stop"]:
                     px, why = min(bar.open, v["stop"]) * (1 - slippage_bps / 1e4), "stop"
                 elif bar.high >= v["target"]:
                     px, why = max(bar.open, v["target"]) * (1 - slippage_bps / 1e4), "target"
@@ -118,8 +126,20 @@ def run(setups: list[str] | None = None, start="2005-01-01", end: str | None = N
                     pnl = (px - v["entry"]) * v["qty"] - 2 * v["qty"] * commission_per_share
                     trades.append({"symbol": s, "setup": v["setup"], "entry_date": str(v["date"].date()), "exit_date": str(d.date()),
                                    "entry": round(v["entry"], 2), "exit": round(px, 2), "qty": v["qty"], "pnl": round(pnl, 2),
-                                   "r": round((px - v["entry"]) / v["risk_ps"], 3), "days": int(i - v["i0"]), "exit_reason": why})
+                                   "r": round((px - v["entry"]) / v["risk_ps"], 3), "days": int(i - v["i0"]), "exit_reason": why,
+                                   "regime": v["regime"], "vol": v["vol"], "sector": v["sector"]})
                     del pos[s]
+                    continue
+                # end of day: trailing stop / exit signal, acted on from the next session (no look-ahead)
+                fr = feats[s].iloc[i]
+                if v["exit"] in ("trail", "signal"):
+                    v["hc"] = max(v["hc"], float(bar.close))
+                    if v["exit"] == "trail" and np.isfinite(fr.atr14):
+                        v["stop"] = max(v["stop"], v["hc"] - v["trail_atr"] * float(fr.atr14))
+                if v["exit"] == "signal":
+                    if (v["setup"] == "ema_trend" and fr.ema20 < fr.ema100) or (v["setup"] == "breakout" and fr.close < fr.ll10) \
+                            or (v["setup"] == "pullback" and fr.close > fr.ema20):
+                        v["exit_next"] = True
             # 3) today's close: new signals for tomorrow's open
             seen = set()
             for s, i, k in by_date.get(d, []):
@@ -144,6 +164,11 @@ def run(setups: list[str] | None = None, start="2005-01-01", end: str | None = N
                                                    if k in ("total_return_pct", "max_drawdown_pct", "trades", "win_rate", "expectancy_r")}}
                                for y, g in eq.groupby(eq.index.year) if len(g) > 50]
         res["by_setup"] = {k: _trade_stats([t for t in trades if t["setup"] == k]) for k in setups}
+        res["by_regime"] = {k: _trade_stats([t for t in trades if t["regime"] == k]) for k in ("bull", "bear")}
+        res["by_volatility"] = {k: _trade_stats([t for t in trades if t["vol"] == k]) for k in ("low", "high")}
+        secs = sorted({t["sector"] for t in trades})
+        res["by_sector"] = {k: _trade_stats([t for t in trades if t["sector"] == k]) for k in secs}
+        res["exit_reasons"] = {k: sum(t["exit_reason"] == k for t in trades) for k in ("stop", "target", "time", "signal")}
         res["assumptions"] = {"universe": "S&P 500 point-in-time members incl. delisted", "entry": "next open", "fills": "stop-first on shared bars",
                               "commission_per_share": commission_per_share, "slippage_bps": slippage_bps, "risk": {k: risk[k] for k in
                               ("risk_per_trade_pct", "max_position_pct", "max_positions", "max_sector_pct")}, "split": split}

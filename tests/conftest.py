@@ -5,8 +5,10 @@ from pathlib import Path
 _TMP = Path(tempfile.mkdtemp(prefix="hq-tests-"))
 os.environ["DATA_DIR"] = str(_TMP)
 os.environ.setdefault("CONFIG", str(_TMP / "none.yaml"))
+PAPER_RUN = os.environ.get("RUN_ALPACA_PAPER") == "1"
 for k in list(os.environ):
-    if k.startswith(("ALPACA_", "FMP_", "ANTHROPIC_")):
+    # live credentials are never visible to tests; paper keys only for the opt-in paper validation run
+    if k.startswith("ALPACA_LIVE") or (k.startswith(("ALPACA_", "FMP_", "ANTHROPIC_")) and not PAPER_RUN):
         del os.environ[k]
 
 import pytest
