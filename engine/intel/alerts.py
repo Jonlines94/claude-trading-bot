@@ -116,7 +116,7 @@ def _on_event(ev: dict) -> None:
         elif r["kind"] == "stop_hit" and t == "ORDER_FILLED" and pl.get("side") == "sell" and str(pl.get("client_order_id", "")).endswith("-sl") \
                 and (not r["symbol"] or r["symbol"] == pl.get("symbol")):
             fire(r, "warn", pl.get("symbol"), f"Stop-loss filled on {pl.get('symbol')} at {pl.get('avg_price')}", pl)
-    if t in ("RISK_LIMIT_BREACHED", "KILL_SWITCH", "RECONCILIATION_BREAK", "ORDER_UNCERTAIN"):
+    if t in ("RISK_LIMIT_BREACHED", "KILL_SWITCH", "RECONCILIATION_BREAK", "ORDER_UNCERTAIN", "ORDER_CANCEL_FAILED"):
         fire(None, "critical" if t != "KILL_SWITCH" else "warn", pl.get("symbol"), f"{t.replace('_', ' ').title()}", pl)
 
 
@@ -127,7 +127,7 @@ def start() -> None:
     global _unsub
     if _unsub is None:
         _unsub = subscribe(_on_event, {"NEWS_ALERT_RECEIVED", "CONGRESS_DISCLOSURE", "ORDER_FILLED", "RISK_LIMIT_BREACHED",
-                                       "KILL_SWITCH", "RECONCILIATION_BREAK", "ORDER_UNCERTAIN"})
+                                       "KILL_SWITCH", "RECONCILIATION_BREAK", "ORDER_UNCERTAIN", "ORDER_CANCEL_FAILED"})
 
 
 def recent(limit=100) -> list[dict]:

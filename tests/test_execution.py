@@ -76,7 +76,7 @@ def test_broker_unavailable_suspends_execution(sim_oms, prices):
     assert sim_oms.broker_state == "unavailable"
     sim_oms.broker.offline = False
     r = sim_oms.place(intent(pid="p3"))
-    assert r["status"] == "risk_rejected" and "broker state known" in r["reasons"]   # still blocked
+    assert r["status"] == "risk_rejected" and "broker reconciled" in r["reasons"]   # still blocked
     assert sim_oms.reconcile()["broker_state"] == "ok"
     assert sim_oms.place(intent(pid="p4"))["status"] == "accepted"
 

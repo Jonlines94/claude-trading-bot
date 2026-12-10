@@ -80,3 +80,68 @@ def test_rejection_and_server_errors():
         AlpacaBroker("paper", "K", "S", session=Sess([Resp(403, {"message": "insufficient buying power"})])).submit(it())
     with pytest.raises(BrokerUnavailable):
         AlpacaBroker("paper", "K", "S", session=Sess([Resp(503, {})])).account()
+
+
+# ---------------------------------------------------------------- fill pagination
+def _fills(n, start=0):
+    return [{"id": f"f{i:05d}", "order_id": "o1", "symbol": "AAPL", "side": "buy", "qty": "1", "price": "100.0",
+             "transaction_time": f"2026-12-0{1 + i // 200}T15:{(i // 60) % 60:02d}:{i % 60:02d}Z"} for i in range(start, start + n)]
+
+
+class PagedSess:
+    """Fake activities endpoint: pages of 100 using page_token = last id; optional failures."""
+    def __init__(self, items, fail_at=None, fail_times=0):
+        self.items, self.calls, self.fail_at, self.fail_times = items, [], fail_at, fail_times
+
+    def request(self, method, url, params=None, **kw):
+        self.calls.append(dict(params or {}))
+        tok = (params or {}).get("page_token")
+        start = 0 if not tok else next(i for i, x in enumerate(self.items) if x["id"] == tok) + 1
+        if self.fail_at is not None and start == self.fail_at and self.fail_times:
+            self.fail_times -= 1
+            raise requests.Timeout()
+        return Resp(200, self.items[start:start + params["page_size"]])
+
+
+def test_fills_paginate_beyond_100(monkeypatch):
+    monkeypatch.setattr("time.sleep", lambda s: None)
+    s = PagedSess(_fills(357))
+    got = AlpacaBroker("paper", "K", "S", session=s).fills()
+    assert len(got) == 357 and len({f.id for f in got}) == 357
+    assert len(s.calls) == 4 and s.calls[1]["page_token"] == "f00099"
+
+
+def test_fills_exact_multiple_of_page_size(monkeypatch):
+    s = PagedSess(_fills(200))
+    assert len(AlpacaBroker("paper", "K", "S", session=s).fills()) == 200
+    assert len(s.calls) == 3                       # last call returns an empty page
+
+
+def test_fills_retry_transient_page_failure(monkeypatch):
+    monkeypatch.setattr("time.sleep", lambda s: None)
+    s = PagedSess(_fills(250), fail_at=200, fail_times=2)
+    assert len(AlpacaBroker("paper", "K", "S", session=s).fills()) == 250
+
+
+def test_fills_never_truncate_on_persistent_failure(monkeypatch):
+    monkeypatch.setattr("time.sleep", lambda s: None)
+    s = PagedSess(_fills(250), fail_at=100, fail_times=99)
+    with pytest.raises(BrokerUnavailable):
+        AlpacaBroker("paper", "K", "S", session=s).fills()
+
+
+def test_outage_recovery_records_every_fill_once(monkeypatch):
+    """OMS + Alpaca adapter: an outage mid-history leaves the cursor unchanged; the next sync recovers all fills, no duplicates."""
+    monkeypatch.setattr("time.sleep", lambda s: None)
+    from engine.broker.oms import OrderManager
+    from engine.core import db as pdb
+    items = _fills(430)
+    b = AlpacaBroker("paper", "K", "S", session=PagedSess(items, fail_at=300, fail_times=99))
+    m = OrderManager(b, "paper", price_source=lambda s: {"price": None, "freshness": "missing"})
+    with pytest.raises(BrokerUnavailable):
+        m._record_fills()
+    assert pdb.kv_get("fill_cursor:paper:alpaca") is None          # cursor not advanced on a partial fetch
+    b.http = PagedSess(items)
+    m._record_fills()
+    m._record_fills()                                                # repeated sync: no duplicates
+    assert pdb.one("SELECT COUNT(*) n FROM fills WHERE mode='paper'")["n"] == 430

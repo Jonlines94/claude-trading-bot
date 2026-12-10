@@ -37,7 +37,8 @@ def check(svc=None) -> dict:
     if svc and svc.oms:
         st = svc.oms.status()
         b = {"healthy": "ok", "degraded": "uncertain", "offline": "unavailable"}
-        comps["broker"] = {"status": next((k for k, v in b.items() if v == st["broker_state"]), "error"), **st}
+        comps["broker"] = {"status": next((k for k, v in b.items() if v == st["broker_state"]), "error"),
+                           "note": st.get("broker_state_reason"), **st}
         unc = db.one("SELECT COUNT(*) n FROM orders WHERE mode=? AND status='uncertain'", (svc.oms.mode,))["n"]
         age = time.time() - (st["last_sync"] or 0)
         comps["order_processing"] = {"status": "error" if unc else "healthy" if age < 180 else "degraded",

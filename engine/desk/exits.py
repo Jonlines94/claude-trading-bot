@@ -72,7 +72,11 @@ def _execute(oms: OrderManager, p: dict, a: dict, close: float) -> dict:
     if a["action"] == "raise_stop":
         for o in oms.broker.open_orders():                    # replace the protective stop: cancel, then place the higher one
             if o.symbol == p["symbol"] and o.side == "sell" and o.type == "stop":
-                oms.broker.cancel(o.broker_order_id)
+                try:
+                    oms.broker.cancel(o.broker_order_id)
+                except Exception as e:                         # keep the old stop; report; do not place a second one
+                    oms._cancel_failed({"client_order_id": o.client_order_id, "symbol": o.symbol}, e, "exits")
+                    return {"status": "cancel_failed", "reasons": [str(e)[:200]]}
         it = OrderIntent(symbol=p["symbol"], side="sell", qty=int(p["qty"]), type="stop", tif="gtc", stop_price=a["to"],
                          client_order_id=client_order_id(oms.mode, f"{p['symbol']}-{day}-{a['to']}", "stop"), purpose="stop",
                          strategy=p.get("strategy") or "manual", decision_price=close)
@@ -86,7 +90,11 @@ def _execute(oms: OrderManager, p: dict, a: dict, close: float) -> dict:
     if a["action"] == "exit":
         for o in oms.broker.open_orders():
             if o.symbol == p["symbol"] and o.side == "sell":
-                oms.broker.cancel(o.broker_order_id)
+                try:
+                    oms.broker.cancel(o.broker_order_id)
+                except Exception as e:
+                    oms._cancel_failed({"client_order_id": o.client_order_id, "symbol": o.symbol}, e, "exits")
+                    return {"status": "cancel_failed", "reasons": [str(e)[:200]]}
     it = OrderIntent(symbol=p["symbol"], side="sell", qty=qty, type="limit", tif="day",
                      limit_price=round(close * 0.995, 2), client_order_id=client_order_id(oms.mode, f"{p['symbol']}-{day}-{a['action']}", "exit"),
                      purpose="exit" if a["action"] == "exit" else "reduce", strategy=p.get("strategy") or "manual", decision_price=close)

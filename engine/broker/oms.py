@@ -48,11 +48,27 @@ class OrderManager:
         self.price_source = price_source or self._provider_price
         self.lock = threading.RLock()
         self.broker_state = "uncertain"            # until the first successful reconciliation
+        self.state_reason = "not reconciled since start"
+        self.breaks: list[dict] = []
         self.live_armed = False                    # never persisted: a restart always disarms
         self.armed_until: float | None = None
         self.last_sync = None
 
     # ---------------------------------------------------------------- state
+    def _set_state(self, state: str, reason: str, actor: str = "system") -> None:
+        """Single place that changes broker_state. Anything other than 'ok' blocks new orders
+        (risk manager check) and disarms live trading. 'ok' is only set by a clean reconciliation
+        and never re-arms live trading."""
+        assert state in ("ok", "uncertain", "unavailable", "blocked")
+        prev = self.broker_state
+        self.broker_state, self.state_reason = state, reason
+        if state != "ok":
+            self.disarm(actor, f"broker state {state}: {reason}")
+        if prev != state:
+            db.audit(actor, "broker_state", self.mode, {"from": prev, "to": state, "reason": reason})
+            publish(E.EXECUTION_MODE, "execution", {"mode": self.mode, "broker_state": state, "reason": reason,
+                                                    "armed": self.status()["live_armed"]}, mode=self.mode)
+
     @property
     def kill_switch(self) -> bool:
         return KILL_FILE.exists()
@@ -62,16 +78,21 @@ class OrderManager:
             KILL_FILE.parent.mkdir(parents=True, exist_ok=True)
             KILL_FILE.write_text(f"{actor} {datetime.now(timezone.utc).isoformat()} {reason}")
             self.disarm(actor, "kill switch")
-            cancelled = self.cancel_all(actor, entries_only=True)
+            res = self.cancel_all(actor, entries_only=True)
         else:
             KILL_FILE.unlink(missing_ok=True)
-            cancelled = 0
-        db.audit(actor, "kill_switch", "on" if on else "off", {"reason": reason, "cancelled": cancelled})
-        publish(E.KILL_SWITCH, "risk", {"on": on, "actor": actor, "reason": reason, "cancelled_orders": cancelled}, mode=self.mode)
+            res = {"cancelled": 0, "failed": []}
+        out = {"on": on, "actor": actor, "reason": reason, "cancelled_orders": res["cancelled"], "cancel_failures": res["failed"],
+               "liquidation": "not performed — the kill switch blocks new entries and cancels open entry orders; "
+                              "existing positions and their protective stops stay in place"}
+        db.audit(actor, "kill_switch", "on" if on else "off", out)
+        publish(E.KILL_SWITCH, "risk", out, mode=self.mode)
+        return out
 
     def status(self) -> dict:
         armed = self.live_armed and (self.armed_until or 0) > time.time()
         return {"mode": self.mode, "broker": self.broker.describe(), "broker_state": self.broker_state,
+                "broker_state_reason": self.state_reason, "breaks": self.breaks,
                 "live_armed": armed, "armed_until": self.armed_until if armed else None,
                 "kill_switch": self.kill_switch, "last_sync": self.last_sync}
 
@@ -93,8 +114,8 @@ class OrderManager:
         if acct.trading_blocked:
             problems.append("broker reports trading blocked")
         rec = self.reconcile(actor)
-        if rec["breaks"]:
-            problems.append(f"reconciliation has {len(rec['breaks'])} unresolved differences")
+        if rec["breaks"] or self.broker_state != "ok":
+            problems.append(f"reconciliation not clean ({self.broker_state}: {len(rec['breaks'])} differences)")
         need = f"ARM LIVE {acct.account_id[-4:]}"
         if confirmation.strip() != need:
             problems.append(f"confirmation must be exactly '{need}'")
@@ -194,7 +215,7 @@ class OrderManager:
                 ctx = self.context(it)
                 dec = RiskManager(self.cfg["risk"]).evaluate(it, ctx)
             except BrokerUnavailable as e:
-                self.broker_state = "unavailable"
+                self._set_state("unavailable", f"broker unreachable while checking {it.symbol}: {e}")
                 dec = None
                 err = f"broker unavailable: {e}"
             except Exception as e:
@@ -219,7 +240,7 @@ class OrderManager:
             publish(E.RISK_APPROVED, "risk", {"client_order_id": it.client_order_id, "symbol": it.symbol, "qty": it.qty,
                                               "checks": dec.checks}, mode=self.mode, correlation_id=correlation_id)
             set_state("risk", "IDLE")
-            if it.purpose == "entry":
+            if it.side == "buy":                    # every buy uses capital, whatever its label
                 acct = self.broker.account()
                 pend = db.q("SELECT side, qty-filled_qty AS qty, limit_price, stop_loss, strategy, decision_price FROM orders "
                             "WHERE mode=? AND status IN ('submitted','accepted','partially_filled','uncertain') AND client_order_id<>?",
@@ -245,7 +266,7 @@ class OrderManager:
         try:
             bo = self.broker.submit(it)
         except BrokerUnavailable as e:
-            self.broker_state = "uncertain"
+            self._set_state("uncertain", f"submit outcome unknown for {it.client_order_id}")
             self._update(it.client_order_id, status="uncertain", last_error=str(e))
             publish(E.ORDER_UNCERTAIN, "execution", {"client_order_id": it.client_order_id, "error": str(e),
                                                      "note": "new orders suspended until reconciliation"}, mode=self.mode, correlation_id=corr)
@@ -264,27 +285,43 @@ class OrderManager:
         r = self._row(cid)
         if not r or not r["broker_order_id"]:
             raise BrokerError("unknown order")
-        self.broker.cancel(r["broker_order_id"])
+        try:
+            self.broker.cancel(r["broker_order_id"])
+        except Exception as e:
+            self._cancel_failed(r, e, actor)
+            raise
         db.audit(actor, "order_cancel", cid)
         self.sync()
         return self._row(cid)
 
-    def cancel_all(self, actor: str, entries_only: bool = True) -> int:
-        n = 0
-        for r in db.q("SELECT * FROM orders WHERE mode=? AND status IN ('accepted','partially_filled','submitted')", (self.mode,)):
-            if entries_only and r["purpose"] != "entry":
+    def _cancel_failed(self, r: dict, e: Exception, actor: str) -> dict:
+        f = {"client_order_id": r["client_order_id"], "symbol": r["symbol"], "error": f"{type(e).__name__}: {e}"[:200]}
+        db.audit(actor, "order_cancel_failed", r["client_order_id"], f)
+        publish(E.ORDER_CANCEL_FAILED, "execution", f, mode=self.mode)
+        if isinstance(e, BrokerUnavailable):
+            self._set_state("uncertain", f"cancel outcome unknown for {r['client_order_id']}")
+        return f
+
+    def cancel_all(self, actor: str, entries_only: bool = True) -> dict:
+        """Cancel open orders (entries only by default). Every failure is reported, never swallowed."""
+        n, failed = 0, []
+        for r in db.q("SELECT * FROM orders WHERE mode=? AND status IN ('accepted','partially_filled','submitted','uncertain')", (self.mode,)):
+            if entries_only and r["side"] != "buy":
+                continue
+            if not r["broker_order_id"]:
+                failed.append(self._cancel_failed(r, BrokerError("no broker order id yet — check at the broker"), actor))
                 continue
             try:
-                if r["broker_order_id"]:
-                    self.broker.cancel(r["broker_order_id"])
-                    n += 1
-            except Exception:
-                pass
+                self.broker.cancel(r["broker_order_id"])
+                db.audit(actor, "order_cancel", r["client_order_id"])
+                n += 1
+            except Exception as e:
+                failed.append(self._cancel_failed(r, e, actor))
         try:
             self.sync()
-        except Exception:
-            pass
-        return n
+        except Exception as e:
+            failed.append({"client_order_id": None, "symbol": None, "error": f"sync after cancel failed: {e}"[:200]})
+        return {"cancelled": n, "failed": failed}
 
     # ---------------------------------------------------------------- broker → local
     def _row(self, cid):
@@ -299,6 +336,13 @@ class OrderManager:
         if not r:
             return
         prev_status, prev_filled = r["status"], r["filled_qty"] or 0
+        if prev_status != bo.status or abs((bo.filled_qty or 0) - prev_filled) > 1e-9:
+            db.audit("broker", "order_update", bo.client_order_id, {"from": prev_status, "to": bo.status,
+                                                                    "filled_qty": bo.filled_qty, "avg_price": bo.filled_avg_price})
+        if bo.legs:                          # bracket/OTO child orders are ours too
+            known = set(db.kv_get(f"child_orders:{self.mode}", []) or [])
+            known |= {l.client_order_id for l in bo.legs if l.client_order_id} | {l.broker_order_id for l in bo.legs}
+            db.kv_set(f"child_orders:{self.mode}", sorted(known))
         self._update(bo.client_order_id, broker_order_id=bo.broker_order_id, status=bo.status, filled_qty=bo.filled_qty,
                      filled_avg_price=bo.filled_avg_price, raw=json.dumps(bo.raw, default=str)[:4000])
         base = {"client_order_id": bo.client_order_id, "symbol": bo.symbol, "side": bo.side, "qty": bo.qty,
@@ -327,7 +371,7 @@ class OrderManager:
                 acct = self.broker.account()
                 bpos = self.broker.positions()
             except BrokerUnavailable as e:
-                self.broker_state = "unavailable"
+                self._set_state("unavailable", f"broker unreachable during sync: {e}")
                 set_state("reconciler", "ERROR", "Broker unreachable", error=str(e))
                 raise
             seen = set()
@@ -349,23 +393,44 @@ class OrderManager:
             db.x("INSERT OR REPLACE INTO equity(mode,ts,equity,cash,buying_power,source) VALUES(?,?,?,?,?,?)",
                  (self.mode, time.time(), acct.equity, acct.cash, acct.buying_power, self.broker.name))
             self.last_sync = time.time()
-            if self.broker_state == "unavailable":
-                self.broker_state = "uncertain"
+            pb = self._position_breaks({p.symbol: p.qty for p in bpos})
+            if pb and self.broker_state == "ok":
+                self.breaks = pb
+                self._set_state("blocked", f"{len(pb)} position differences found during sync")
+                publish(E.RECONCILIATION_BREAK, "reconciler", {"breaks": pb, "broker_state": "blocked"}, mode=self.mode)
+            elif self.broker_state == "unavailable":
+                self._set_state("uncertain", "broker reachable again; reconciliation required")
             return {"equity": acct.equity, "positions": len(bpos)}
 
+    def _position_breaks(self, bpos: dict[str, float]) -> list[dict]:
+        local_net: dict[str, float] = {}
+        for f in db.q("SELECT symbol, side, qty FROM fills WHERE mode=?", (self.mode,)):
+            local_net[f["symbol"]] = local_net.get(f["symbol"], 0) + (f["qty"] if f["side"] == "buy" else -f["qty"])
+        return [{"kind": "position_mismatch", "symbol": s, "fills_net": local_net.get(s, 0), "broker": bpos.get(s, 0)}
+                for s in sorted(set(local_net) | set(bpos)) if abs(local_net.get(s, 0) - bpos.get(s, 0)) > 1e-6]
+
     def _record_fills(self):
-        since = db.one("SELECT MAX(ts) AS t FROM fills WHERE mode=? AND source=?", (self.mode, self.broker.name))["t"]
-        since_iso = datetime.fromtimestamp(since - 1, timezone.utc).isoformat() if since else None
-        for f in self.broker.fills(since_iso):
+        """Store every broker fill since the last complete fetch. The cursor only moves after the whole
+        history was retrieved and stored, so an outage of any length is recovered on the next sync.
+        Fill ids are primary keys: overlapping fetches never create duplicates."""
+        key = f"fill_cursor:{self.mode}:{self.broker.name}"
+        cur = db.kv_get(key)
+        since_iso = datetime.fromtimestamp(cur - 60, timezone.utc).isoformat() if cur else None
+        fills = self.broker.fills(since_iso)                 # raises on any incomplete fetch
+        newest = cur or 0
+        for f in fills:
             cid = f.client_order_id
             if not cid:
                 r = db.one("SELECT client_order_id FROM orders WHERE broker_order_id=?", (f.broker_order_id,))
                 cid = r["client_order_id"] if r else f"external:{f.broker_order_id}"
             strat = (db.one("SELECT strategy FROM orders WHERE client_order_id=?", (cid,)) or {}).get("strategy")
+            ts = datetime.fromisoformat(f.ts.replace("Z", "+00:00")).timestamp()
             db.x("""INSERT OR IGNORE INTO fills(id,client_order_id,mode,symbol,side,qty,price,ts,strategy,source)
                     VALUES(?,?,?,?,?,?,?,?,?,?)""",
-                 (f.id, cid, self.mode, f.symbol, f.side, f.qty, f.price,
-                  datetime.fromisoformat(f.ts.replace("Z", "+00:00")).timestamp(), strat, self.broker.name))
+                 (f.id, cid, self.mode, f.symbol, f.side, f.qty, f.price, ts, strat, self.broker.name))
+            newest = max(newest, ts)
+        if newest:
+            db.kv_set(key, newest)
 
     def reconcile(self, actor: str = "system") -> dict:
         """Compare local orders/positions with the broker. Broker is the source of truth; differences
@@ -375,24 +440,32 @@ class OrderManager:
         try:
             self.sync()
             broker_open = {o.client_order_id: o for o in self.broker.open_orders()}
+            children = set(db.kv_get(f"child_orders:{self.mode}", []) or [])
             for cid, o in broker_open.items():
-                if not self._row(cid) and not (cid or "").endswith("-sl"):
+                if not self._row(cid) and not (cid or "").endswith("-sl") and cid not in children and o.broker_order_id not in children:
                     breaks.append({"kind": "unknown_broker_order", "client_order_id": cid, "symbol": o.symbol})
             for r in db.q("SELECT * FROM orders WHERE mode=? AND status='uncertain'", (self.mode,)):
                 breaks.append({"kind": "uncertain_order", "client_order_id": r["client_order_id"], "symbol": r["symbol"]})
-            local_net: dict[str, float] = {}
-            for f in db.q("SELECT symbol, side, qty FROM fills WHERE mode=?", (self.mode,)):
-                local_net[f["symbol"]] = local_net.get(f["symbol"], 0) + (f["qty"] if f["side"] == "buy" else -f["qty"])
-            bpos = {p.symbol: p.qty for p in self.broker.positions()}
-            for s in set(local_net) | set(bpos):
-                if abs(local_net.get(s, 0) - bpos.get(s, 0)) > 1e-6:
-                    breaks.append({"kind": "position_mismatch", "symbol": s, "fills_net": local_net.get(s, 0), "broker": bpos.get(s, 0)})
+            breaks += self._position_breaks({p.symbol: p.qty for p in self.broker.positions()})
         except BrokerUnavailable as e:
-            self.broker_state = "unavailable"
-            publish(E.RECONCILIATION_BREAK, "reconciler", {"error": str(e)}, mode=self.mode)
+            self.breaks = [{"kind": "broker_unavailable", "error": str(e)}]
+            self._set_state("unavailable", f"reconciliation failed: {e}", actor)
+            publish(E.RECONCILIATION_BREAK, "reconciler", {"error": str(e), "broker_state": "unavailable"}, mode=self.mode)
             set_state("reconciler", "ERROR", "Broker unreachable during reconciliation", error=str(e))
-            return {"ok": False, "breaks": [{"kind": "broker_unavailable", "error": str(e)}]}
-        self.broker_state = "ok" if not [b for b in breaks if b["kind"] == "uncertain_order"] else "uncertain"
+            return {"ok": False, "breaks": self.breaks, "broker_state": self.broker_state}
+        except Exception as e:            # any other failure is also a failed reconciliation
+            self.breaks = [{"kind": "reconciliation_error", "error": f"{type(e).__name__}: {e}"[:300]}]
+            self._set_state("blocked", f"reconciliation error: {e}", actor)
+            publish(E.RECONCILIATION_BREAK, "reconciler", {"error": str(e), "broker_state": "blocked"}, mode=self.mode)
+            set_state("reconciler", "ERROR", "Reconciliation failed", error=str(e))
+            return {"ok": False, "breaks": self.breaks, "broker_state": self.broker_state}
+        self.breaks = breaks
+        if not breaks:
+            self._set_state("ok", "clean reconciliation", actor)        # restores eligibility; never re-arms
+        elif any(b["kind"] == "uncertain_order" for b in breaks):
+            self._set_state("uncertain", f"{len(breaks)} differences incl. uncertain orders", actor)
+        else:
+            self._set_state("blocked", f"{len(breaks)} unresolved differences: " + ", ".join(sorted({b['kind'] for b in breaks})), actor)
         db.audit(actor, "reconcile", self.mode, {"breaks": breaks})
         publish(E.RECONCILIATION_BREAK if breaks else E.RECONCILED, "reconciler", {"breaks": breaks, "broker_state": self.broker_state}, mode=self.mode)
         set_state("reconciler", "RISK_ALERT" if breaks else "IDLE", f"{len(breaks)} reconciliation differences" if breaks else None)

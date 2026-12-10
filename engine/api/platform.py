@@ -398,8 +398,8 @@ def set_limit(body: dict = Body(...), u=Depends(admin)):
 
 @router.post("/api/risk/kill")
 def kill(body: dict = Body(...), u=Depends(admin)):
-    svc().oms.set_kill(bool(body.get("on")), u["username"], str(body.get("reason", ""))[:200])
-    return svc().oms.status()
+    res = svc().oms.set_kill(bool(body.get("on")), u["username"], str(body.get("reason", ""))[:200])
+    return {**svc().oms.status(), "result": res}
 
 
 @router.get("/api/execution")

@@ -105,15 +105,34 @@ class AlpacaBroker(Broker):
         o = self._req("GET", "/v2/orders:by_client_order_id", params={"client_order_id": cid})
         return self._order(o) if o else None
 
-    def fills(self, since_iso=None):
-        params = {"direction": "asc", "page_size": 100}
+    def fills(self, since_iso=None, page_size: int = 100, max_pages: int = 5000):
+        """Every fill since `since_iso`, oldest first, across all pages. Alpaca pages activities with
+        page_token = id of the last item of the previous page. A page that fails after retries raises
+        BrokerUnavailable — results are never silently truncated."""
+        params = {"direction": "asc", "page_size": page_size}
         if since_iso:
             params["after"] = since_iso
-        out = []
-        for a in self._req("GET", "/v2/account/activities/FILL", params=params) or []:
-            out.append(Fill(id=a["id"], client_order_id=None, broker_order_id=a["order_id"], symbol=a["symbol"],
-                            side=a["side"], qty=float(a["qty"]), price=float(a["price"]), ts=a["transaction_time"]))
-        return out
+        out, seen = [], set()
+        for _ in range(max_pages):
+            page = None
+            for attempt in range(3):
+                try:
+                    page = self._req("GET", "/v2/account/activities/FILL", params=dict(params)) or []
+                    break
+                except BrokerUnavailable:
+                    if attempt == 2:
+                        raise
+                    time.sleep(1.0 * (attempt + 1))
+            for a in page:
+                if a["id"] in seen:
+                    continue
+                seen.add(a["id"])
+                out.append(Fill(id=a["id"], client_order_id=None, broker_order_id=a["order_id"], symbol=a["symbol"],
+                                side=a["side"], qty=float(a["qty"]), price=float(a["price"]), ts=a["transaction_time"]))
+            if len(page) < page_size:
+                return out
+            params["page_token"] = page[-1]["id"]
+        raise BrokerUnavailable(f"fill history exceeded {max_pages} pages; refusing to truncate")
 
     def clock(self):
         return self._req("GET", "/v2/clock")

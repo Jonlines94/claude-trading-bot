@@ -54,8 +54,8 @@ class RiskManager:
         L, ch = self.L, []
         reduce_only = it.side == "sell" and it.purpose in ("exit", "stop", "target", "reduce")
         # ---- system state: always first
-        self._c(ch, "broker state known", ctx.broker_state == "ok", ctx.broker_state, "ok",
-                "orders are refused while the broker's state is uncertain or unreachable")
+        self._c(ch, "broker reconciled", ctx.broker_state == "ok", ctx.broker_state, "ok",
+                "orders are refused while the broker is unreachable, an order outcome is unknown, or reconciliation has differences")
         if not reduce_only:
             self._c(ch, "kill switch off", not ctx.kill_switch, ctx.kill_switch, False)
         if ctx.mode == "live":
