@@ -16,7 +16,9 @@ class LiveSim(SimBroker):
 
 
 @pytest.fixture
-def live(prices):
+def live(prices, request):
+    from engine.core import db as _db
+    _db.kv_set("live_eligibility", {"breakout": {"approved_by": "test", "approved": "now", "research": "test", "variant": "test"}})
     cfg = copy.deepcopy(settings.load())
     cfg["risk"]["live_capital_limit"] = 50_000
     b = LiveSim(cash=100_000)
@@ -150,3 +152,21 @@ def test_order_state_changes_are_audited(sim_oms, prices):
     sim_oms.sync()
     acts = [a["action"] for a in db.q("SELECT action FROM audit WHERE target=?", (r["order"]["client_order_id"],))]
     assert "order_submit" in acts and acts.count("order_update") >= 2
+
+
+def test_live_refuses_strategies_without_eligibility(live):
+    from engine.core import db as _db
+    _db.kv_set("live_eligibility", {})
+    r = live.place(buy(pid="e1"))
+    assert r["status"] == "risk_rejected" and "live-eligibility" in r["reasons"][0]
+    r = live.place(buy(pid="e2").model_copy(update={"strategy": "manual", "purpose": "manual"}))
+    assert r["status"] == "risk_rejected"                      # manual buys can't bypass it either
+
+
+def test_eligibility_cannot_be_granted_from_a_failing_run():
+    import json
+    from pathlib import Path
+    from engine.desk import strategies
+    research = json.loads((Path(__file__).resolve().parents[1] / "data" / "strategy_research.json").read_text())
+    with pytest.raises(ValueError, match="does not meet the criteria"):
+        strategies.grant_live_eligibility("breakout", research, "test")

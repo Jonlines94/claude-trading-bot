@@ -1,0 +1,5376 @@
+{
+ "generated": "2026-12-10 03:48",
+ "start": "2005-01-01",
+ "split": "2019-01-01",
+ "variants": {
+  "V0 baseline: fixed targets (PR #1)": {
+   "cagr_pct": 3.99,
+   "total_return_pct": 135.79,
+   "max_drawdown_pct": 32.03,
+   "sharpe": 0.365,
+   "trades": 2254,
+   "win_rate": 0.4361,
+   "profit_factor": 1.124,
+   "expectancy_r": 0.074,
+   "in_sample": {
+    "start": "2005-01-03",
+    "end": "2018-12-31",
+    "start_equity": 100000.0,
+    "end_equity": 150446.48,
+    "total_return_pct": 50.45,
+    "cagr_pct": 2.96,
+    "max_drawdown_pct": 26.31,
+    "sharpe": 0.299,
+    "trades": 1367,
+    "win_rate": 0.4367,
+    "avg_win": 935.3,
+    "avg_loss": -660.73,
+    "profit_factor": 1.098,
+    "expectancy_r": 0.073,
+    "avg_days": 19.6
+   },
+   "oos": {
+    "start": "2019-01-02",
+    "end": "2026-12-08",
+    "start_equity": 150338.04,
+    "end_equity": 235788.08,
+    "total_return_pct": 56.84,
+    "cagr_pct": 5.84,
+    "max_drawdown_pct": 22.26,
+    "sharpe": 0.468,
+    "trades": 887,
+    "win_rate": 0.4352,
+    "avg_win": 1641.1,
+    "avg_loss": -1100.74,
+    "profit_factor": 1.149,
+    "expectancy_r": 0.074,
+    "avg_days": 16.7
+   },
+   "walk_forward": [
+    {
+     "year": 2005,
+     "total_return_pct": 2.8,
+     "max_drawdown_pct": 2.86,
+     "trades": 12,
+     "win_rate": 0.6667,
+     "expectancy_r": 0.521
+    },
+    {
+     "year": 2006,
+     "total_return_pct": 14.48,
+     "max_drawdown_pct": 11.96,
+     "trades": 98,
+     "win_rate": 0.4082,
+     "expectancy_r": 0.11
+    },
+    {
+     "year": 2007,
+     "total_return_pct": 0.55,
+     "max_drawdown_pct": 13.39,
+     "trades": 151,
+     "win_rate": 0.3907,
+     "expectancy_r": 0.098
+    },
+    {
+     "year": 2008,
+     "total_return_pct": -9.15,
+     "max_drawdown_pct": 9.15,
+     "trades": 20,
+     "win_rate": 0.2,
+     "expectancy_r": -0.632
+    },
+    {
+     "year": 2009,
+     "total_return_pct": 18.58,
+     "max_drawdown_pct": 7.81,
+     "trades": 62,
+     "win_rate": 0.5161,
+     "expectancy_r": 0.267
+    },
+    {
+     "year": 2010,
+     "total_return_pct": -4.89,
+     "max_drawdown_pct": 16.37,
+     "trades": 98,
+     "win_rate": 0.4184,
+     "expectancy_r": 0.006
+    },
+    {
+     "year": 2011,
+     "total_return_pct": -2.22,
+     "max_drawdown_pct": 16.18,
+     "trades": 114,
+     "win_rate": 0.4211,
+     "expectancy_r": 0.086
+    },
+    {
+     "year": 2012,
+     "total_return_pct": 12.36,
+     "max_drawdown_pct": 8.88,
+     "trades": 97,
+     "win_rate": 0.4742,
+     "expectancy_r": 0.133
+    },
+    {
+     "year": 2013,
+     "total_return_pct": 22.44,
+     "max_drawdown_pct": 6.61,
+     "trades": 122,
+     "win_rate": 0.5492,
+     "expectancy_r": 0.41
+    },
+    {
+     "year": 2014,
+     "total_return_pct": 2.01,
+     "max_drawdown_pct": 11.93,
+     "trades": 122,
+     "win_rate": 0.3852,
+     "expectancy_r": -0.032
+    },
+    {
+     "year": 2015,
+     "total_return_pct": -8.49,
+     "max_drawdown_pct": 13.55,
+     "trades": 90,
+     "win_rate": 0.4111,
+     "expectancy_r": -0.085
+    },
+    {
+     "year": 2016,
+     "total_return_pct": 4.2,
+     "max_drawdown_pct": 7.84,
+     "trades": 88,
+     "win_rate": 0.4205,
+     "expectancy_r": -0.062
+    },
+    {
+     "year": 2017,
+     "total_return_pct": 11.53,
+     "max_drawdown_pct": 4.26,
+     "trades": 133,
+     "win_rate": 0.5263,
+     "expectancy_r": 0.248
+    },
+    {
+     "year": 2018,
+     "total_return_pct": -18.45,
+     "max_drawdown_pct": 24.19,
+     "trades": 160,
+     "win_rate": 0.3812,
+     "expectancy_r": -0.154
+    },
+    {
+     "year": 2019,
+     "total_return_pct": -0.53,
+     "max_drawdown_pct": 9.71,
+     "trades": 66,
+     "win_rate": 0.4242,
+     "expectancy_r": -0.052
+    },
+    {
+     "year": 2020,
+     "total_return_pct": 14.27,
+     "max_drawdown_pct": 13.43,
+     "trades": 79,
+     "win_rate": 0.5443,
+     "expectancy_r": 0.247
+    },
+    {
+     "year": 2021,
+     "total_return_pct": 21.43,
+     "max_drawdown_pct": 9.11,
+     "trades": 154,
+     "win_rate": 0.4416,
+     "expectancy_r": 0.179
+    },
+    {
+     "year": 2022,
+     "total_return_pct": -10.78,
+     "max_drawdown_pct": 13.22,
+     "trades": 51,
+     "win_rate": 0.3333,
+     "expectancy_r": -0.202
+    },
+    {
+     "year": 2023,
+     "total_return_pct": 3.78,
+     "max_drawdown_pct": 10.72,
+     "trades": 108,
+     "win_rate": 0.3796,
+     "expectancy_r": -0.066
+    },
+    {
+     "year": 2024,
+     "total_return_pct": 16.88,
+     "max_drawdown_pct": 11.33,
+     "trades": 139,
+     "win_rate": 0.4748,
+     "expectancy_r": 0.208
+    },
+    {
+     "year": 2025,
+     "total_return_pct": -1.79,
+     "max_drawdown_pct": 19.87,
+     "trades": 133,
+     "win_rate": 0.4436,
+     "expectancy_r": 0.041
+    },
+    {
+     "year": 2026,
+     "total_return_pct": 7.89,
+     "max_drawdown_pct": 16.85,
+     "trades": 157,
+     "win_rate": 0.4076,
+     "expectancy_r": 0.034
+    }
+   ],
+   "by_setup": {
+    "ema_trend": {
+     "trades": 152,
+     "win_rate": 0.4737,
+     "avg_win": 1986.82,
+     "avg_loss": -1422.21,
+     "profit_factor": 1.257,
+     "expectancy_r": 0.239,
+     "avg_days": 79.4
+    },
+    "breakout": {
+     "trades": 1066,
+     "win_rate": 0.3565,
+     "avg_win": 1622.8,
+     "avg_loss": -850.83,
+     "profit_factor": 1.057,
+     "expectancy_r": 0.058,
+     "avg_days": 19.5
+    },
+    "pullback": {
+     "trades": 1036,
+     "win_rate": 0.5125,
+     "avg_win": 813.8,
+     "avg_loss": -718.38,
+     "profit_factor": 1.191,
+     "expectancy_r": 0.066,
+     "avg_days": 8.4
+    }
+   },
+   "by_regime": {
+    "bull": {
+     "trades": 2175,
+     "win_rate": 0.4391,
+     "avg_win": 1212.21,
+     "avg_loss": -825.29,
+     "profit_factor": 1.15,
+     "expectancy_r": 0.082,
+     "avg_days": 18.1
+    },
+    "bear": {
+     "trades": 79,
+     "win_rate": 0.3544,
+     "avg_win": 1220.88,
+     "avg_loss": -1046.6,
+     "profit_factor": 0.64,
+     "expectancy_r": -0.163,
+     "avg_days": 28.4
+    }
+   },
+   "by_volatility": {
+    "low": {
+     "trades": 1996,
+     "win_rate": 0.4284,
+     "avg_win": 1204.78,
+     "avg_loss": -829.51,
+     "profit_factor": 1.088,
+     "expectancy_r": 0.061,
+     "avg_days": 17.1
+    },
+    "high": {
+     "trades": 258,
+     "win_rate": 0.4961,
+     "avg_win": 1263.73,
+     "avg_loss": -875.13,
+     "profit_factor": 1.422,
+     "expectancy_r": 0.171,
+     "avg_days": 29.0
+    }
+   },
+   "by_sector": {
+    "Communication Services": {
+     "trades": 77,
+     "win_rate": 0.3636,
+     "avg_win": 1219.41,
+     "avg_loss": -1072.56,
+     "profit_factor": 0.65,
+     "expectancy_r": -0.161,
+     "avg_days": 15.4
+    },
+    "Consumer Discretionary": {
+     "trades": 212,
+     "win_rate": 0.4481,
+     "avg_win": 1401.18,
+     "avg_loss": -924.47,
+     "profit_factor": 1.231,
+     "expectancy_r": 0.172,
+     "avg_days": 18.2
+    },
+    "Consumer Staples": {
+     "trades": 73,
+     "win_rate": 0.4932,
+     "avg_win": 1152.72,
+     "avg_loss": -598.59,
+     "profit_factor": 1.874,
+     "expectancy_r": 0.118,
+     "avg_days": 27.3
+    },
+    "Energy": {
+     "trades": 105,
+     "win_rate": 0.419,
+     "avg_win": 1522.78,
+     "avg_loss": -1108.12,
+     "profit_factor": 0.991,
+     "expectancy_r": 0.018,
+     "avg_days": 16.0
+    },
+    "Financials": {
+     "trades": 132,
+     "win_rate": 0.4773,
+     "avg_win": 917.55,
+     "avg_loss": -746.4,
+     "profit_factor": 1.122,
+     "expectancy_r": 0.06,
+     "avg_days": 22.8
+    },
+    "Health Care": {
+     "trades": 239,
+     "win_rate": 0.4184,
+     "avg_win": 1013.88,
+     "avg_loss": -795.94,
+     "profit_factor": 0.916,
+     "expectancy_r": 0.02,
+     "avg_days": 16.6
+    },
+    "Industrials": {
+     "trades": 195,
+     "win_rate": 0.4256,
+     "avg_win": 1232.58,
+     "avg_loss": -882.83,
+     "profit_factor": 1.035,
+     "expectancy_r": 0.019,
+     "avg_days": 20.3
+    },
+    "Information Technology": {
+     "trades": 367,
+     "win_rate": 0.4087,
+     "avg_win": 1779.46,
+     "avg_loss": -1093.04,
+     "profit_factor": 1.125,
+     "expectancy_r": 0.072,
+     "avg_days": 14.6
+    },
+    "Materials": {
+     "trades": 97,
+     "win_rate": 0.433,
+     "avg_win": 1766.61,
+     "avg_loss": -804.79,
+     "profit_factor": 1.676,
+     "expectancy_r": 0.249,
+     "avg_days": 16.3
+    },
+    "Real Estate": {
+     "trades": 48,
+     "win_rate": 0.5208,
+     "avg_win": 932.57,
+     "avg_loss": -886.42,
+     "profit_factor": 1.144,
+     "expectancy_r": 0.135,
+     "avg_days": 25.7
+    },
+    "Unknown": {
+     "trades": 644,
+     "win_rate": 0.4317,
+     "avg_win": 883.0,
+     "avg_loss": -635.61,
+     "profit_factor": 1.055,
+     "expectancy_r": 0.045,
+     "avg_days": 18.5
+    },
+    "Utilities": {
+     "trades": 65,
+     "win_rate": 0.6,
+     "avg_win": 1145.74,
+     "avg_loss": -549.35,
+     "profit_factor": 3.128,
+     "expectancy_r": 0.454,
+     "avg_days": 27.7
+    }
+   },
+   "exit_reasons": {
+    "stop": 970,
+    "target": 317,
+    "time": 967,
+    "signal": 0
+   }
+  },
+  "V1 baseline, costs \u00d72": {
+   "cagr_pct": 3.53,
+   "total_return_pct": 114.02,
+   "max_drawdown_pct": 34.19,
+   "sharpe": 0.331,
+   "trades": 2232,
+   "win_rate": 0.4323,
+   "profit_factor": 1.109,
+   "expectancy_r": 0.058,
+   "in_sample": {
+    "start": "2005-01-03",
+    "end": "2018-12-31",
+    "start_equity": 100000.0,
+    "end_equity": 146450.99,
+    "total_return_pct": 46.45,
+    "cagr_pct": 2.76,
+    "max_drawdown_pct": 27.07,
+    "sharpe": 0.283,
+    "trades": 1353,
+    "win_rate": 0.4309,
+    "avg_win": 930.01,
+    "avg_loss": -644.85,
+    "profit_factor": 1.092,
+    "expectancy_r": 0.055,
+    "avg_days": 19.9
+   },
+   "oos": {
+    "start": "2019-01-02",
+    "end": "2026-12-08",
+    "start_equity": 146345.49,
+    "end_equity": 214020.15,
+    "total_return_pct": 46.24,
+    "cagr_pct": 4.91,
+    "max_drawdown_pct": 22.68,
+    "sharpe": 0.406,
+    "trades": 879,
+    "win_rate": 0.4346,
+    "avg_win": 1528.21,
+    "avg_loss": -1044.58,
+    "profit_factor": 1.124,
+    "expectancy_r": 0.064,
+    "avg_days": 16.8
+   },
+   "walk_forward": [
+    {
+     "year": 2005,
+     "total_return_pct": 2.56,
+     "max_drawdown_pct": 2.93,
+     "trades": 12,
+     "win_rate": 0.6667,
+     "expectancy_r": 0.502
+    },
+    {
+     "year": 2006,
+     "total_return_pct": 12.51,
+     "max_drawdown_pct": 13.42,
+     "trades": 97,
+     "win_rate": 0.4021,
+     "expectancy_r": 0.107
+    },
+    {
+     "year": 2007,
+     "total_return_pct": -1.1,
+     "max_drawdown_pct": 13.95,
+     "trades": 151,
+     "win_rate": 0.3907,
+     "expectancy_r": 0.08
+    },
+    {
+     "year": 2008,
+     "total_return_pct": -9.28,
+     "max_drawdown_pct": 9.28,
+     "trades": 20,
+     "win_rate": 0.2,
+     "expectancy_r": -0.646
+    },
+    {
+     "year": 2009,
+     "total_return_pct": 17.68,
+     "max_drawdown_pct": 7.93,
+     "trades": 62,
+     "win_rate": 0.5,
+     "expectancy_r": 0.256
+    },
+    {
+     "year": 2010,
+     "total_return_pct": -2.84,
+     "max_drawdown_pct": 15.84,
+     "trades": 98,
+     "win_rate": 0.4388,
+     "expectancy_r": 0.05
+    },
+    {
+     "year": 2011,
+     "total_return_pct": -3.15,
+     "max_drawdown_pct": 14.49,
+     "trades": 107,
+     "win_rate": 0.4206,
+     "expectancy_r": 0.016
+    },
+    {
+     "year": 2012,
+     "total_return_pct": 14.2,
+     "max_drawdown_pct": 10.09,
+     "trades": 94,
+     "win_rate": 0.4894,
+     "expectancy_r": 0.163
+    },
+    {
+     "year": 2013,
+     "total_return_pct": 16.68,
+     "max_drawdown_pct": 8.42,
+     "trades": 125,
+     "win_rate": 0.472,
+     "expectancy_r": 0.266
+    },
+    {
+     "year": 2014,
+     "total_return_pct": -1.62,
+     "max_drawdown_pct": 13.57,
+     "trades": 125,
+     "win_rate": 0.368,
+     "expectancy_r": -0.121
+    },
+    {
+     "year": 2015,
+     "total_return_pct": -5.38,
+     "max_drawdown_pct": 11.34,
+     "trades": 90,
+     "win_rate": 0.4444,
+     "expectancy_r": -0.007
+    },
+    {
+     "year": 2016,
+     "total_return_pct": 9.57,
+     "max_drawdown_pct": 7.56,
+     "trades": 79,
+     "win_rate": 0.443,
+     "expectancy_r": 0.016
+    },
+    {
+     "year": 2017,
+     "total_return_pct": 10.76,
+     "max_drawdown_pct": 4.4,
+     "trades": 133,
+     "win_rate": 0.5188,
+     "expectancy_r": 0.221
+    },
+    {
+     "year": 2018,
+     "total_return_pct": -19.8,
+     "max_drawdown_pct": 25.39,
+     "trades": 160,
+     "win_rate": 0.3688,
+     "expectancy_r": -0.172
+    },
+    {
+     "year": 2019,
+     "total_return_pct": -1.24,
+     "max_drawdown_pct": 10.18,
+     "trades": 66,
+     "win_rate": 0.4091,
+     "expectancy_r": -0.072
+    },
+    {
+     "year": 2020,
+     "total_return_pct": 15.34,
+     "max_drawdown_pct": 14.07,
+     "trades": 78,
+     "win_rate": 0.5513,
+     "expectancy_r": 0.227
+    },
+    {
+     "year": 2021,
+     "total_return_pct": 15.2,
+     "max_drawdown_pct": 8.98,
+     "trades": 147,
+     "win_rate": 0.4558,
+     "expectancy_r": 0.185
+    },
+    {
+     "year": 2022,
+     "total_return_pct": -8.64,
+     "max_drawdown_pct": 13.39,
+     "trades": 55,
+     "win_rate": 0.3273,
+     "expectancy_r": -0.191
+    },
+    {
+     "year": 2023,
+     "total_return_pct": 2.49,
+     "max_drawdown_pct": 11.21,
+     "trades": 108,
+     "win_rate": 0.3796,
+     "expectancy_r": -0.083
+    },
+    {
+     "year": 2024,
+     "total_return_pct": 15.2,
+     "max_drawdown_pct": 11.55,
+     "trades": 139,
+     "win_rate": 0.4676,
+     "expectancy_r": 0.19
+    },
+    {
+     "year": 2025,
+     "total_return_pct": -2.89,
+     "max_drawdown_pct": 20.15,
+     "trades": 132,
+     "win_rate": 0.447,
+     "expectancy_r": 0.022
+    },
+    {
+     "year": 2026,
+     "total_return_pct": 7.57,
+     "max_drawdown_pct": 17.32,
+     "trades": 154,
+     "win_rate": 0.4026,
+     "expectancy_r": 0.038
+    }
+   ],
+   "by_setup": {
+    "ema_trend": {
+     "trades": 152,
+     "win_rate": 0.4934,
+     "avg_win": 1995.41,
+     "avg_loss": -1329.15,
+     "profit_factor": 1.462,
+     "expectancy_r": 0.297,
+     "avg_days": 81.5
+    },
+    "breakout": {
+     "trades": 1067,
+     "win_rate": 0.3496,
+     "avg_win": 1546.65,
+     "avg_loss": -826.56,
+     "profit_factor": 1.006,
+     "expectancy_r": 0.023,
+     "avg_days": 19.5
+    },
+    "pullback": {
+     "trades": 1013,
+     "win_rate": 0.5104,
+     "avg_win": 772.56,
+     "avg_loss": -684.89,
+     "profit_factor": 1.176,
+     "expectancy_r": 0.059,
+     "avg_days": 8.4
+    }
+   },
+   "by_regime": {
+    "bull": {
+     "trades": 2156,
+     "win_rate": 0.4355,
+     "avg_win": 1166.49,
+     "avg_loss": -793.27,
+     "profit_factor": 1.135,
+     "expectancy_r": 0.066,
+     "avg_days": 18.4
+    },
+    "bear": {
+     "trades": 76,
+     "win_rate": 0.3421,
+     "avg_win": 1178.18,
+     "avg_loss": -1005.63,
+     "profit_factor": 0.609,
+     "expectancy_r": -0.172,
+     "avg_days": 26.7
+    }
+   },
+   "by_volatility": {
+    "low": {
+     "trades": 1976,
+     "win_rate": 0.4231,
+     "avg_win": 1157.59,
+     "avg_loss": -796.97,
+     "profit_factor": 1.065,
+     "expectancy_r": 0.044,
+     "avg_days": 17.3
+    },
+    "high": {
+     "trades": 256,
+     "win_rate": 0.5039,
+     "avg_win": 1226.52,
+     "avg_loss": -843.62,
+     "profit_factor": 1.477,
+     "expectancy_r": 0.171,
+     "avg_days": 29.4
+    }
+   },
+   "by_sector": {
+    "Communication Services": {
+     "trades": 81,
+     "win_rate": 0.3704,
+     "avg_win": 1167.74,
+     "avg_loss": -1027.18,
+     "profit_factor": 0.669,
+     "expectancy_r": -0.154,
+     "avg_days": 15.3
+    },
+    "Consumer Discretionary": {
+     "trades": 198,
+     "win_rate": 0.4293,
+     "avg_win": 1312.5,
+     "avg_loss": -893.95,
+     "profit_factor": 1.104,
+     "expectancy_r": 0.093,
+     "avg_days": 18.9
+    },
+    "Consumer Staples": {
+     "trades": 70,
+     "win_rate": 0.4714,
+     "avg_win": 1092.43,
+     "avg_loss": -577.29,
+     "profit_factor": 1.688,
+     "expectancy_r": 0.09,
+     "avg_days": 26.3
+    },
+    "Energy": {
+     "trades": 109,
+     "win_rate": 0.4128,
+     "avg_win": 1546.45,
+     "avg_loss": -1061.23,
+     "profit_factor": 1.025,
+     "expectancy_r": 0.028,
+     "avg_days": 17.8
+    },
+    "Financials": {
+     "trades": 134,
+     "win_rate": 0.4701,
+     "avg_win": 842.71,
+     "avg_loss": -696.89,
+     "profit_factor": 1.073,
+     "expectancy_r": 0.024,
+     "avg_days": 21.3
+    },
+    "Health Care": {
+     "trades": 225,
+     "win_rate": 0.3956,
+     "avg_win": 964.76,
+     "avg_loss": -740.93,
+     "profit_factor": 0.852,
+     "expectancy_r": -0.007,
+     "avg_days": 17.0
+    },
+    "Industrials": {
+     "trades": 195,
+     "win_rate": 0.441,
+     "avg_win": 1214.33,
+     "avg_loss": -842.28,
+     "profit_factor": 1.137,
+     "expectancy_r": 0.047,
+     "avg_days": 21.2
+    },
+    "Information Technology": {
+     "trades": 369,
+     "win_rate": 0.4092,
+     "avg_win": 1702.47,
+     "avg_loss": -1031.0,
+     "profit_factor": 1.144,
+     "expectancy_r": 0.065,
+     "avg_days": 14.6
+    },
+    "Materials": {
+     "trades": 98,
+     "win_rate": 0.4286,
+     "avg_win": 1637.49,
+     "avg_loss": -822.43,
+     "profit_factor": 1.493,
+     "expectancy_r": 0.202,
+     "avg_days": 16.8
+    },
+    "Real Estate": {
+     "trades": 45,
+     "win_rate": 0.5556,
+     "avg_win": 889.4,
+     "avg_loss": -906.97,
+     "profit_factor": 1.226,
+     "expectancy_r": 0.159,
+     "avg_days": 29.1
+    },
+    "Unknown": {
+     "trades": 645,
+     "win_rate": 0.4279,
+     "avg_win": 865.93,
+     "avg_loss": -619.65,
+     "profit_factor": 1.045,
+     "expectancy_r": 0.033,
+     "avg_days": 18.7
+    },
+    "Utilities": {
+     "trades": 63,
+     "win_rate": 0.6349,
+     "avg_win": 1081.64,
+     "avg_loss": -580.38,
+     "profit_factor": 3.241,
+     "expectancy_r": 0.499,
+     "avg_days": 26.4
+    }
+   },
+   "exit_reasons": {
+    "stop": 969,
+    "target": 316,
+    "time": 947,
+    "signal": 0
+   }
+  },
+  "V2 baseline, costs \u00d73": {
+   "cagr_pct": 3.05,
+   "total_return_pct": 93.06,
+   "max_drawdown_pct": 34.34,
+   "sharpe": 0.294,
+   "trades": 2221,
+   "win_rate": 0.4349,
+   "profit_factor": 1.096,
+   "expectancy_r": 0.061,
+   "in_sample": {
+    "start": "2005-01-03",
+    "end": "2018-12-31",
+    "start_equity": 100000.0,
+    "end_equity": 138155.26,
+    "total_return_pct": 38.16,
+    "cagr_pct": 2.34,
+    "max_drawdown_pct": 25.74,
+    "sharpe": 0.248,
+    "trades": 1351,
+    "win_rate": 0.433,
+    "avg_win": 869.83,
+    "avg_loss": -614.4,
+    "profit_factor": 1.081,
+    "expectancy_r": 0.061,
+    "avg_days": 19.9
+   },
+   "oos": {
+    "start": "2019-01-02",
+    "end": "2026-12-08",
+    "start_equity": 138105.56,
+    "end_equity": 193061.74,
+    "total_return_pct": 39.79,
+    "cagr_pct": 4.31,
+    "max_drawdown_pct": 21.42,
+    "sharpe": 0.367,
+    "trades": 870,
+    "win_rate": 0.4379,
+    "avg_win": 1361.98,
+    "avg_loss": -954.74,
+    "profit_factor": 1.111,
+    "expectancy_r": 0.062,
+    "avg_days": 17.0
+   },
+   "walk_forward": [
+    {
+     "year": 2005,
+     "total_return_pct": 2.33,
+     "max_drawdown_pct": 3.0,
+     "trades": 12,
+     "win_rate": 0.6667,
+     "expectancy_r": 0.484
+    },
+    {
+     "year": 2006,
+     "total_return_pct": 11.13,
+     "max_drawdown_pct": 13.87,
+     "trades": 97,
+     "win_rate": 0.3918,
+     "expectancy_r": 0.084
+    },
+    {
+     "year": 2007,
+     "total_return_pct": 2.32,
+     "max_drawdown_pct": 12.49,
+     "trades": 147,
+     "win_rate": 0.3946,
+     "expectancy_r": 0.063
+    },
+    {
+     "year": 2008,
+     "total_return_pct": -9.25,
+     "max_drawdown_pct": 9.25,
+     "trades": 19,
+     "win_rate": 0.1053,
+     "expectancy_r": -0.734
+    },
+    {
+     "year": 2009,
+     "total_return_pct": 16.77,
+     "max_drawdown_pct": 8.04,
+     "trades": 62,
+     "win_rate": 0.5,
+     "expectancy_r": 0.245
+    },
+    {
+     "year": 2010,
+     "total_return_pct": -7.05,
+     "max_drawdown_pct": 17.53,
+     "trades": 98,
+     "win_rate": 0.4082,
+     "expectancy_r": -0.022
+    },
+    {
+     "year": 2011,
+     "total_return_pct": -6.07,
+     "max_drawdown_pct": 17.57,
+     "trades": 112,
+     "win_rate": 0.4196,
+     "expectancy_r": 0.072
+    },
+    {
+     "year": 2012,
+     "total_return_pct": 9.52,
+     "max_drawdown_pct": 9.12,
+     "trades": 97,
+     "win_rate": 0.4536,
+     "expectancy_r": 0.097
+    },
+    {
+     "year": 2013,
+     "total_return_pct": 18.35,
+     "max_drawdown_pct": 6.81,
+     "trades": 122,
+     "win_rate": 0.5492,
+     "expectancy_r": 0.37
+    },
+    {
+     "year": 2014,
+     "total_return_pct": 0.24,
+     "max_drawdown_pct": 14.17,
+     "trades": 125,
+     "win_rate": 0.384,
+     "expectancy_r": -0.024
+    },
+    {
+     "year": 2015,
+     "total_return_pct": -2.84,
+     "max_drawdown_pct": 9.96,
+     "trades": 94,
+     "win_rate": 0.4468,
+     "expectancy_r": -0.037
+    },
+    {
+     "year": 2016,
+     "total_return_pct": 8.75,
+     "max_drawdown_pct": 7.79,
+     "trades": 79,
+     "win_rate": 0.4304,
+     "expectancy_r": -0.003
+    },
+    {
+     "year": 2017,
+     "total_return_pct": 9.11,
+     "max_drawdown_pct": 4.56,
+     "trades": 133,
+     "win_rate": 0.5038,
+     "expectancy_r": 0.197
+    },
+    {
+     "year": 2018,
+     "total_return_pct": -18.23,
+     "max_drawdown_pct": 24.04,
+     "trades": 154,
+     "win_rate": 0.3831,
+     "expectancy_r": -0.145
+    },
+    {
+     "year": 2019,
+     "total_return_pct": -2.92,
+     "max_drawdown_pct": 12.38,
+     "trades": 67,
+     "win_rate": 0.3881,
+     "expectancy_r": -0.098
+    },
+    {
+     "year": 2020,
+     "total_return_pct": 14.27,
+     "max_drawdown_pct": 14.39,
+     "trades": 78,
+     "win_rate": 0.5385,
+     "expectancy_r": 0.212
+    },
+    {
+     "year": 2021,
+     "total_return_pct": 13.36,
+     "max_drawdown_pct": 9.16,
+     "trades": 147,
+     "win_rate": 0.4558,
+     "expectancy_r": 0.17
+    },
+    {
+     "year": 2022,
+     "total_return_pct": -8.8,
+     "max_drawdown_pct": 13.62,
+     "trades": 54,
+     "win_rate": 0.3333,
+     "expectancy_r": -0.185
+    },
+    {
+     "year": 2023,
+     "total_return_pct": 1.77,
+     "max_drawdown_pct": 11.94,
+     "trades": 107,
+     "win_rate": 0.3925,
+     "expectancy_r": -0.074
+    },
+    {
+     "year": 2024,
+     "total_return_pct": 11.42,
+     "max_drawdown_pct": 12.63,
+     "trades": 128,
+     "win_rate": 0.4609,
+     "expectancy_r": 0.133
+    },
+    {
+     "year": 2025,
+     "total_return_pct": 0.99,
+     "max_drawdown_pct": 17.82,
+     "trades": 136,
+     "win_rate": 0.4706,
+     "expectancy_r": 0.09
+    },
+    {
+     "year": 2026,
+     "total_return_pct": 7.59,
+     "max_drawdown_pct": 16.73,
+     "trades": 153,
+     "win_rate": 0.4118,
+     "expectancy_r": 0.051
+    }
+   ],
+   "by_setup": {
+    "ema_trend": {
+     "trades": 149,
+     "win_rate": 0.5034,
+     "avg_win": 1817.65,
+     "avg_loss": -1230.47,
+     "profit_factor": 1.497,
+     "expectancy_r": 0.321,
+     "avg_days": 83.0
+    },
+    "breakout": {
+     "trades": 1056,
+     "win_rate": 0.3551,
+     "avg_win": 1405.63,
+     "avg_loss": -779.67,
+     "profit_factor": 0.993,
+     "expectancy_r": 0.028,
+     "avg_days": 19.6
+    },
+    "pullback": {
+     "trades": 1016,
+     "win_rate": 0.5079,
+     "avg_win": 706.07,
+     "avg_loss": -630.97,
+     "profit_factor": 1.155,
+     "expectancy_r": 0.058,
+     "avg_days": 8.4
+    }
+   },
+   "by_regime": {
+    "bull": {
+     "trades": 2138,
+     "win_rate": 0.4383,
+     "avg_win": 1063.33,
+     "avg_loss": -738.34,
+     "profit_factor": 1.124,
+     "expectancy_r": 0.071,
+     "avg_days": 18.4
+    },
+    "bear": {
+     "trades": 83,
+     "win_rate": 0.3494,
+     "avg_win": 1083.69,
+     "avg_loss": -939.91,
+     "profit_factor": 0.619,
+     "expectancy_r": -0.19,
+     "avg_days": 27.4
+    }
+   },
+   "by_volatility": {
+    "low": {
+     "trades": 1962,
+     "win_rate": 0.4271,
+     "avg_win": 1047.86,
+     "avg_loss": -740.97,
+     "profit_factor": 1.054,
+     "expectancy_r": 0.047,
+     "avg_days": 17.3
+    },
+    "high": {
+     "trades": 259,
+     "win_rate": 0.4942,
+     "avg_win": 1169.21,
+     "avg_loss": -798.81,
+     "profit_factor": 1.43,
+     "expectancy_r": 0.17,
+     "avg_days": 29.9
+    }
+   },
+   "by_sector": {
+    "Communication Services": {
+     "trades": 78,
+     "win_rate": 0.359,
+     "avg_win": 1133.38,
+     "avg_loss": -916.92,
+     "profit_factor": 0.692,
+     "expectancy_r": -0.149,
+     "avg_days": 15.4
+    },
+    "Consumer Discretionary": {
+     "trades": 209,
+     "win_rate": 0.4354,
+     "avg_win": 1257.4,
+     "avg_loss": -782.19,
+     "profit_factor": 1.24,
+     "expectancy_r": 0.142,
+     "avg_days": 19.0
+    },
+    "Consumer Staples": {
+     "trades": 67,
+     "win_rate": 0.4925,
+     "avg_win": 1040.09,
+     "avg_loss": -590.03,
+     "profit_factor": 1.711,
+     "expectancy_r": 0.132,
+     "avg_days": 27.2
+    },
+    "Energy": {
+     "trades": 106,
+     "win_rate": 0.4245,
+     "avg_win": 1391.08,
+     "avg_loss": -959.34,
+     "profit_factor": 1.07,
+     "expectancy_r": 0.06,
+     "avg_days": 17.3
+    },
+    "Financials": {
+     "trades": 139,
+     "win_rate": 0.4388,
+     "avg_win": 787.18,
+     "avg_loss": -670.51,
+     "profit_factor": 0.918,
+     "expectancy_r": -0.019,
+     "avg_days": 21.5
+    },
+    "Health Care": {
+     "trades": 226,
+     "win_rate": 0.4071,
+     "avg_win": 837.55,
+     "avg_loss": -705.65,
+     "profit_factor": 0.815,
+     "expectancy_r": -0.019,
+     "avg_days": 16.9
+    },
+    "Industrials": {
+     "trades": 191,
+     "win_rate": 0.4346,
+     "avg_win": 1130.88,
+     "avg_loss": -800.94,
+     "profit_factor": 1.085,
+     "expectancy_r": 0.039,
+     "avg_days": 20.6
+    },
+    "Information Technology": {
+     "trades": 369,
+     "win_rate": 0.4201,
+     "avg_win": 1511.88,
+     "avg_loss": -949.69,
+     "profit_factor": 1.153,
+     "expectancy_r": 0.086,
+     "avg_days": 15.1
+    },
+    "Materials": {
+     "trades": 99,
+     "win_rate": 0.4242,
+     "avg_win": 1466.27,
+     "avg_loss": -753.29,
+     "profit_factor": 1.434,
+     "expectancy_r": 0.188,
+     "avg_days": 15.0
+    },
+    "Real Estate": {
+     "trades": 46,
+     "win_rate": 0.5,
+     "avg_win": 880.68,
+     "avg_loss": -742.69,
+     "profit_factor": 1.186,
+     "expectancy_r": 0.138,
+     "avg_days": 27.5
+    },
+    "Unknown": {
+     "trades": 626,
+     "win_rate": 0.4377,
+     "avg_win": 774.89,
+     "avg_loss": -598.61,
+     "profit_factor": 1.008,
+     "expectancy_r": 0.03,
+     "avg_days": 18.9
+    },
+    "Utilities": {
+     "trades": 65,
+     "win_rate": 0.6,
+     "avg_win": 955.16,
+     "avg_loss": -517.35,
+     "profit_factor": 2.769,
+     "expectancy_r": 0.41,
+     "avg_days": 29.4
+    }
+   },
+   "exit_reasons": {
+    "stop": 940,
+    "target": 323,
+    "time": 958,
+    "signal": 0
+   }
+  },
+  "V3 trend exits (signal / 3\u00d7ATR trail)": {
+   "cagr_pct": 3.34,
+   "total_return_pct": 105.39,
+   "max_drawdown_pct": 30.39,
+   "sharpe": 0.324,
+   "trades": 2189,
+   "win_rate": 0.4929,
+   "profit_factor": 1.163,
+   "expectancy_r": 0.057,
+   "in_sample": {
+    "start": "2005-01-03",
+    "end": "2018-12-31",
+    "start_equity": 100000.0,
+    "end_equity": 124828.86,
+    "total_return_pct": 24.83,
+    "cagr_pct": 1.6,
+    "max_drawdown_pct": 30.39,
+    "sharpe": 0.193,
+    "trades": 1353,
+    "win_rate": 0.4863,
+    "avg_win": 464.34,
+    "avg_loss": -410.28,
+    "profit_factor": 1.072,
+    "expectancy_r": 0.025,
+    "avg_days": 18.7
+   },
+   "oos": {
+    "start": "2019-01-02",
+    "end": "2026-12-08",
+    "start_equity": 124401.77,
+    "end_equity": 205389.31,
+    "total_return_pct": 65.1,
+    "cagr_pct": 6.53,
+    "max_drawdown_pct": 23.83,
+    "sharpe": 0.527,
+    "trades": 836,
+    "win_rate": 0.5036,
+    "avg_win": 1037.06,
+    "avg_loss": -850.78,
+    "profit_factor": 1.237,
+    "expectancy_r": 0.109,
+    "avg_days": 18.0
+   },
+   "walk_forward": [
+    {
+     "year": 2005,
+     "total_return_pct": 3.98,
+     "max_drawdown_pct": 2.48,
+     "trades": 14,
+     "win_rate": 0.7143,
+     "expectancy_r": 0.341
+    },
+    {
+     "year": 2006,
+     "total_return_pct": -6.88,
+     "max_drawdown_pct": 16.15,
+     "trades": 153,
+     "win_rate": 0.4837,
+     "expectancy_r": -0.114
+    },
+    {
+     "year": 2007,
+     "total_return_pct": -1.99,
+     "max_drawdown_pct": 17.6,
+     "trades": 131,
+     "win_rate": 0.4122,
+     "expectancy_r": 0.006
+    },
+    {
+     "year": 2008,
+     "total_return_pct": -10.43,
+     "max_drawdown_pct": 10.68,
+     "trades": 20,
+     "win_rate": 0.05,
+     "expectancy_r": -0.579
+    },
+    {
+     "year": 2009,
+     "total_return_pct": 19.17,
+     "max_drawdown_pct": 9.12,
+     "trades": 85,
+     "win_rate": 0.6118,
+     "expectancy_r": 0.114
+    },
+    {
+     "year": 2010,
+     "total_return_pct": -6.31,
+     "max_drawdown_pct": 18.87,
+     "trades": 98,
+     "win_rate": 0.449,
+     "expectancy_r": 0.022
+    },
+    {
+     "year": 2011,
+     "total_return_pct": -8.64,
+     "max_drawdown_pct": 18.29,
+     "trades": 99,
+     "win_rate": 0.3939,
+     "expectancy_r": -0.141
+    },
+    {
+     "year": 2012,
+     "total_return_pct": 18.3,
+     "max_drawdown_pct": 7.54,
+     "trades": 87,
+     "win_rate": 0.4943,
+     "expectancy_r": 0.207
+    },
+    {
+     "year": 2013,
+     "total_return_pct": 8.94,
+     "max_drawdown_pct": 9.51,
+     "trades": 104,
+     "win_rate": 0.5385,
+     "expectancy_r": 0.15
+    },
+    {
+     "year": 2014,
+     "total_return_pct": 10.67,
+     "max_drawdown_pct": 7.43,
+     "trades": 120,
+     "win_rate": 0.525,
+     "expectancy_r": 0.101
+    },
+    {
+     "year": 2015,
+     "total_return_pct": -6.26,
+     "max_drawdown_pct": 10.77,
+     "trades": 84,
+     "win_rate": 0.4762,
+     "expectancy_r": 0.009
+    },
+    {
+     "year": 2016,
+     "total_return_pct": 1.64,
+     "max_drawdown_pct": 8.67,
+     "trades": 91,
+     "win_rate": 0.4615,
+     "expectancy_r": -0.163
+    },
+    {
+     "year": 2017,
+     "total_return_pct": 15.66,
+     "max_drawdown_pct": 6.32,
+     "trades": 140,
+     "win_rate": 0.5714,
+     "expectancy_r": 0.282
+    },
+    {
+     "year": 2018,
+     "total_return_pct": -10.17,
+     "max_drawdown_pct": 13.51,
+     "trades": 127,
+     "win_rate": 0.4724,
+     "expectancy_r": -0.096
+    },
+    {
+     "year": 2019,
+     "total_return_pct": 10.04,
+     "max_drawdown_pct": 5.9,
+     "trades": 57,
+     "win_rate": 0.5439,
+     "expectancy_r": 0.142
+    },
+    {
+     "year": 2020,
+     "total_return_pct": 5.73,
+     "max_drawdown_pct": 13.37,
+     "trades": 71,
+     "win_rate": 0.4225,
+     "expectancy_r": -0.072
+    },
+    {
+     "year": 2021,
+     "total_return_pct": 35.18,
+     "max_drawdown_pct": 8.32,
+     "trades": 113,
+     "win_rate": 0.6283,
+     "expectancy_r": 0.505
+    },
+    {
+     "year": 2022,
+     "total_return_pct": -15.6,
+     "max_drawdown_pct": 16.61,
+     "trades": 77,
+     "win_rate": 0.2727,
+     "expectancy_r": -0.201
+    },
+    {
+     "year": 2023,
+     "total_return_pct": 9.13,
+     "max_drawdown_pct": 11.45,
+     "trades": 116,
+     "win_rate": 0.4741,
+     "expectancy_r": -0.007
+    },
+    {
+     "year": 2024,
+     "total_return_pct": 7.89,
+     "max_drawdown_pct": 10.97,
+     "trades": 85,
+     "win_rate": 0.5176,
+     "expectancy_r": 0.169
+    },
+    {
+     "year": 2025,
+     "total_return_pct": 6.68,
+     "max_drawdown_pct": 13.92,
+     "trades": 143,
+     "win_rate": 0.5664,
+     "expectancy_r": 0.182
+    },
+    {
+     "year": 2026,
+     "total_return_pct": -0.17,
+     "max_drawdown_pct": 20.02,
+     "trades": 174,
+     "win_rate": 0.5057,
+     "expectancy_r": 0.042
+    }
+   ],
+   "by_setup": {
+    "ema_trend": {
+     "trades": 177,
+     "win_rate": 0.3164,
+     "avg_win": 2116.07,
+     "avg_loss": -735.86,
+     "profit_factor": 1.331,
+     "expectancy_r": 0.174,
+     "avg_days": 90.8
+    },
+    "breakout": {
+     "trades": 922,
+     "win_rate": 0.3633,
+     "avg_win": 1178.2,
+     "avg_loss": -566.7,
+     "profit_factor": 1.187,
+     "expectancy_r": 0.07,
+     "avg_days": 21.9
+    },
+    "pullback": {
+     "trades": 1090,
+     "win_rate": 0.6312,
+     "avg_win": 332.77,
+     "avg_loss": -538.64,
+     "profit_factor": 1.057,
+     "expectancy_r": 0.027,
+     "avg_days": 3.8
+    }
+   },
+   "by_regime": {
+    "bull": {
+     "trades": 2114,
+     "win_rate": 0.4967,
+     "avg_win": 684.16,
+     "avg_loss": -571.31,
+     "profit_factor": 1.182,
+     "expectancy_r": 0.059,
+     "avg_days": 18.4
+    },
+    "bear": {
+     "trades": 75,
+     "win_rate": 0.3867,
+     "avg_win": 819.75,
+     "avg_loss": -659.63,
+     "profit_factor": 0.783,
+     "expectancy_r": 0.014,
+     "avg_days": 20.7
+    }
+   },
+   "by_volatility": {
+    "low": {
+     "trades": 1884,
+     "win_rate": 0.5005,
+     "avg_win": 661.28,
+     "avg_loss": -575.95,
+     "profit_factor": 1.151,
+     "expectancy_r": 0.054,
+     "avg_days": 16.7
+    },
+    "high": {
+     "trades": 305,
+     "win_rate": 0.4459,
+     "avg_win": 871.72,
+     "avg_loss": -569.52,
+     "profit_factor": 1.232,
+     "expectancy_r": 0.077,
+     "avg_days": 29.0
+    }
+   },
+   "by_sector": {
+    "Communication Services": {
+     "trades": 72,
+     "win_rate": 0.4444,
+     "avg_win": 1175.36,
+     "avg_loss": -903.96,
+     "profit_factor": 1.04,
+     "expectancy_r": 0.067,
+     "avg_days": 24.1
+    },
+    "Consumer Discretionary": {
+     "trades": 186,
+     "win_rate": 0.5054,
+     "avg_win": 789.78,
+     "avg_loss": -704.54,
+     "profit_factor": 1.145,
+     "expectancy_r": 0.168,
+     "avg_days": 18.0
+    },
+    "Consumer Staples": {
+     "trades": 89,
+     "win_rate": 0.4494,
+     "avg_win": 558.85,
+     "avg_loss": -490.11,
+     "profit_factor": 0.931,
+     "expectancy_r": 0.008,
+     "avg_days": 20.2
+    },
+    "Energy": {
+     "trades": 93,
+     "win_rate": 0.5591,
+     "avg_win": 653.69,
+     "avg_loss": -629.59,
+     "profit_factor": 1.317,
+     "expectancy_r": 0.103,
+     "avg_days": 21.7
+    },
+    "Financials": {
+     "trades": 115,
+     "win_rate": 0.4087,
+     "avg_win": 892.49,
+     "avg_loss": -521.04,
+     "profit_factor": 1.184,
+     "expectancy_r": 0.133,
+     "avg_days": 25.9
+    },
+    "Health Care": {
+     "trades": 244,
+     "win_rate": 0.4672,
+     "avg_win": 466.45,
+     "avg_loss": -572.9,
+     "profit_factor": 0.714,
+     "expectancy_r": -0.111,
+     "avg_days": 15.5
+    },
+    "Industrials": {
+     "trades": 174,
+     "win_rate": 0.5345,
+     "avg_win": 795.07,
+     "avg_loss": -601.92,
+     "profit_factor": 1.517,
+     "expectancy_r": 0.137,
+     "avg_days": 28.0
+    },
+    "Information Technology": {
+     "trades": 371,
+     "win_rate": 0.5337,
+     "avg_win": 920.83,
+     "avg_loss": -683.99,
+     "profit_factor": 1.541,
+     "expectancy_r": 0.121,
+     "avg_days": 13.7
+    },
+    "Materials": {
+     "trades": 81,
+     "win_rate": 0.4938,
+     "avg_win": 881.35,
+     "avg_loss": -920.93,
+     "profit_factor": 0.934,
+     "expectancy_r": 0.004,
+     "avg_days": 11.9
+    },
+    "Real Estate": {
+     "trades": 40,
+     "win_rate": 0.4,
+     "avg_win": 798.26,
+     "avg_loss": -533.96,
+     "profit_factor": 0.997,
+     "expectancy_r": -0.007,
+     "avg_days": 34.0
+    },
+    "Unknown": {
+     "trades": 668,
+     "win_rate": 0.4865,
+     "avg_win": 490.26,
+     "avg_loss": -433.91,
+     "profit_factor": 1.071,
+     "expectancy_r": 0.032,
+     "avg_days": 16.9
+    },
+    "Utilities": {
+     "trades": 56,
+     "win_rate": 0.5,
+     "avg_win": 542.7,
+     "avg_loss": -393.47,
+     "profit_factor": 1.379,
+     "expectancy_r": 0.006,
+     "avg_days": 20.7
+    }
+   },
+   "exit_reasons": {
+    "stop": 1095,
+    "target": 0,
+    "time": 119,
+    "signal": 975
+   }
+  },
+  "V4 trend exits, trail 2\u00d7ATR": {
+   "cagr_pct": 4.22,
+   "total_return_pct": 147.46,
+   "max_drawdown_pct": 29.45,
+   "sharpe": 0.422,
+   "trades": 2624,
+   "win_rate": 0.5107,
+   "profit_factor": 1.205,
+   "expectancy_r": 0.059,
+   "in_sample": {
+    "start": "2005-01-03",
+    "end": "2018-12-31",
+    "start_equity": 100000.0,
+    "end_equity": 180022.68,
+    "total_return_pct": 80.02,
+    "cagr_pct": 4.29,
+    "max_drawdown_pct": 29.45,
+    "sharpe": 0.425,
+    "trades": 1705,
+    "win_rate": 0.5097,
+    "avg_win": 466.04,
+    "avg_loss": -397.91,
+    "profit_factor": 1.217,
+    "expectancy_r": 0.061,
+    "avg_days": 14.6
+   },
+   "oos": {
+    "start": "2019-01-02",
+    "end": "2026-12-08",
+    "start_equity": 179360.05,
+    "end_equity": 247457.75,
+    "total_return_pct": 37.97,
+    "cagr_pct": 4.14,
+    "max_drawdown_pct": 21.58,
+    "sharpe": 0.422,
+    "trades": 919,
+    "win_rate": 0.5125,
+    "avg_win": 958.86,
+    "avg_loss": -843.72,
+    "profit_factor": 1.195,
+    "expectancy_r": 0.054,
+    "avg_days": 12.6
+   },
+   "walk_forward": [
+    {
+     "year": 2005,
+     "total_return_pct": 3.22,
+     "max_drawdown_pct": 4.07,
+     "trades": 21,
+     "win_rate": 0.619,
+     "expectancy_r": 0.26
+    },
+    {
+     "year": 2006,
+     "total_return_pct": 5.14,
+     "max_drawdown_pct": 13.75,
+     "trades": 180,
+     "win_rate": 0.5167,
+     "expectancy_r": 0.013
+    },
+    {
+     "year": 2007,
+     "total_return_pct": 0.7,
+     "max_drawdown_pct": 15.29,
+     "trades": 176,
+     "win_rate": 0.4716,
+     "expectancy_r": 0.068
+    },
+    {
+     "year": 2008,
+     "total_return_pct": -10.13,
+     "max_drawdown_pct": 10.39,
+     "trades": 19,
+     "win_rate": 0.1579,
+     "expectancy_r": -0.481
+    },
+    {
+     "year": 2009,
+     "total_return_pct": 15.86,
+     "max_drawdown_pct": 8.39,
+     "trades": 133,
+     "win_rate": 0.6165,
+     "expectancy_r": 0.049
+    },
+    {
+     "year": 2010,
+     "total_return_pct": -5.48,
+     "max_drawdown_pct": 15.72,
+     "trades": 133,
+     "win_rate": 0.4511,
+     "expectancy_r": -0.02
+    },
+    {
+     "year": 2011,
+     "total_return_pct": -15.06,
+     "max_drawdown_pct": 20.22,
+     "trades": 163,
+     "win_rate": 0.4172,
+     "expectancy_r": -0.107
+    },
+    {
+     "year": 2012,
+     "total_return_pct": 17.97,
+     "max_drawdown_pct": 7.02,
+     "trades": 70,
+     "win_rate": 0.5143,
+     "expectancy_r": 0.154
+    },
+    {
+     "year": 2013,
+     "total_return_pct": 23.88,
+     "max_drawdown_pct": 9.62,
+     "trades": 124,
+     "win_rate": 0.5968,
+     "expectancy_r": 0.272
+    },
+    {
+     "year": 2014,
+     "total_return_pct": 3.32,
+     "max_drawdown_pct": 6.35,
+     "trades": 148,
+     "win_rate": 0.5,
+     "expectancy_r": 0.108
+    },
+    {
+     "year": 2015,
+     "total_return_pct": -0.97,
+     "max_drawdown_pct": 8.46,
+     "trades": 124,
+     "win_rate": 0.5,
+     "expectancy_r": 0.056
+    },
+    {
+     "year": 2016,
+     "total_return_pct": 5.4,
+     "max_drawdown_pct": 6.96,
+     "trades": 121,
+     "win_rate": 0.4876,
+     "expectancy_r": -0.028
+    },
+    {
+     "year": 2017,
+     "total_return_pct": 18.44,
+     "max_drawdown_pct": 4.91,
+     "trades": 190,
+     "win_rate": 0.6053,
+     "expectancy_r": 0.191
+    },
+    {
+     "year": 2018,
+     "total_return_pct": 1.75,
+     "max_drawdown_pct": 13.53,
+     "trades": 103,
+     "win_rate": 0.4563,
+     "expectancy_r": 0.071
+    },
+    {
+     "year": 2019,
+     "total_return_pct": 7.47,
+     "max_drawdown_pct": 7.03,
+     "trades": 85,
+     "win_rate": 0.5647,
+     "expectancy_r": 0.061
+    },
+    {
+     "year": 2020,
+     "total_return_pct": 2.05,
+     "max_drawdown_pct": 11.14,
+     "trades": 81,
+     "win_rate": 0.5062,
+     "expectancy_r": -0.047
+    },
+    {
+     "year": 2021,
+     "total_return_pct": 25.94,
+     "max_drawdown_pct": 8.67,
+     "trades": 139,
+     "win_rate": 0.6115,
+     "expectancy_r": 0.297
+    },
+    {
+     "year": 2022,
+     "total_return_pct": -15.92,
+     "max_drawdown_pct": 15.97,
+     "trades": 64,
+     "win_rate": 0.2812,
+     "expectancy_r": -0.291
+    },
+    {
+     "year": 2023,
+     "total_return_pct": 1.14,
+     "max_drawdown_pct": 7.65,
+     "trades": 138,
+     "win_rate": 0.4638,
+     "expectancy_r": -0.079
+    },
+    {
+     "year": 2024,
+     "total_return_pct": 11.32,
+     "max_drawdown_pct": 6.38,
+     "trades": 91,
+     "win_rate": 0.4615,
+     "expectancy_r": 0.134
+    },
+    {
+     "year": 2025,
+     "total_return_pct": -12.83,
+     "max_drawdown_pct": 15.04,
+     "trades": 167,
+     "win_rate": 0.5269,
+     "expectancy_r": 0.013
+    },
+    {
+     "year": 2026,
+     "total_return_pct": 22.6,
+     "max_drawdown_pct": 7.4,
+     "trades": 154,
+     "win_rate": 0.5519,
+     "expectancy_r": 0.146
+    }
+   ],
+   "by_setup": {
+    "ema_trend": {
+     "trades": 181,
+     "win_rate": 0.3702,
+     "avg_win": 2620.54,
+     "avg_loss": -792.89,
+     "profit_factor": 1.942,
+     "expectancy_r": 0.331,
+     "avg_days": 97.2
+    },
+    "breakout": {
+     "trades": 1114,
+     "win_rate": 0.3824,
+     "avg_win": 899.98,
+     "avg_loss": -543.22,
+     "profit_factor": 1.026,
+     "expectancy_r": 0.028,
+     "avg_days": 12.9
+    },
+    "pullback": {
+     "trades": 1329,
+     "win_rate": 0.6373,
+     "avg_win": 351.42,
+     "avg_loss": -511.44,
+     "profit_factor": 1.207,
+     "expectancy_r": 0.048,
+     "avg_days": 3.4
+    }
+   },
+   "by_regime": {
+    "bull": {
+     "trades": 2538,
+     "win_rate": 0.515,
+     "avg_win": 643.73,
+     "avg_loss": -547.48,
+     "profit_factor": 1.248,
+     "expectancy_r": 0.067,
+     "avg_days": 13.8
+    },
+    "bear": {
+     "trades": 86,
+     "win_rate": 0.3837,
+     "avg_win": 462.36,
+     "avg_loss": -692.24,
+     "profit_factor": 0.416,
+     "expectancy_r": -0.187,
+     "avg_days": 17.9
+    }
+   },
+   "by_volatility": {
+    "low": {
+     "trades": 2320,
+     "win_rate": 0.5177,
+     "avg_win": 609.91,
+     "avg_loss": -546.47,
+     "profit_factor": 1.198,
+     "expectancy_r": 0.057,
+     "avg_days": 12.2
+    },
+    "high": {
+     "trades": 304,
+     "win_rate": 0.4572,
+     "avg_win": 892.89,
+     "avg_loss": -600.83,
+     "profit_factor": 1.252,
+     "expectancy_r": 0.074,
+     "avg_days": 27.2
+    }
+   },
+   "by_sector": {
+    "Communication Services": {
+     "trades": 88,
+     "win_rate": 0.5341,
+     "avg_win": 746.86,
+     "avg_loss": -684.67,
+     "profit_factor": 1.25,
+     "expectancy_r": 0.084,
+     "avg_days": 17.5
+    },
+    "Consumer Discretionary": {
+     "trades": 247,
+     "win_rate": 0.5263,
+     "avg_win": 743.37,
+     "avg_loss": -667.08,
+     "profit_factor": 1.238,
+     "expectancy_r": 0.128,
+     "avg_days": 12.6
+    },
+    "Consumer Staples": {
+     "trades": 93,
+     "win_rate": 0.5161,
+     "avg_win": 831.43,
+     "avg_loss": -457.23,
+     "profit_factor": 1.94,
+     "expectancy_r": 0.277,
+     "avg_days": 30.7
+    },
+    "Energy": {
+     "trades": 104,
+     "win_rate": 0.5962,
+     "avg_win": 781.94,
+     "avg_loss": -704.83,
+     "profit_factor": 1.638,
+     "expectancy_r": 0.179,
+     "avg_days": 18.7
+    },
+    "Financials": {
+     "trades": 143,
+     "win_rate": 0.4476,
+     "avg_win": 689.26,
+     "avg_loss": -493.43,
+     "profit_factor": 1.132,
+     "expectancy_r": 0.058,
+     "avg_days": 18.3
+    },
+    "Health Care": {
+     "trades": 258,
+     "win_rate": 0.4845,
+     "avg_win": 505.73,
+     "avg_loss": -568.24,
+     "profit_factor": 0.836,
+     "expectancy_r": -0.05,
+     "avg_days": 9.1
+    },
+    "Industrials": {
+     "trades": 211,
+     "win_rate": 0.5024,
+     "avg_win": 878.93,
+     "avg_loss": -555.53,
+     "profit_factor": 1.597,
+     "expectancy_r": 0.15,
+     "avg_days": 23.0
+    },
+    "Information Technology": {
+     "trades": 455,
+     "win_rate": 0.5253,
+     "avg_win": 874.87,
+     "avg_loss": -695.46,
+     "profit_factor": 1.392,
+     "expectancy_r": 0.084,
+     "avg_days": 9.3
+    },
+    "Materials": {
+     "trades": 91,
+     "win_rate": 0.5275,
+     "avg_win": 603.09,
+     "avg_loss": -890.01,
+     "profit_factor": 0.756,
+     "expectancy_r": 0.004,
+     "avg_days": 11.3
+    },
+    "Real Estate": {
+     "trades": 49,
+     "win_rate": 0.5102,
+     "avg_win": 740.96,
+     "avg_loss": -577.65,
+     "profit_factor": 1.336,
+     "expectancy_r": 0.123,
+     "avg_days": 24.6
+    },
+    "Unknown": {
+     "trades": 817,
+     "win_rate": 0.5055,
+     "avg_win": 403.02,
+     "avg_loss": -400.65,
+     "profit_factor": 1.028,
+     "expectancy_r": 0.005,
+     "avg_days": 12.4
+    },
+    "Utilities": {
+     "trades": 68,
+     "win_rate": 0.4853,
+     "avg_win": 393.29,
+     "avg_loss": -492.44,
+     "profit_factor": 0.753,
+     "expectancy_r": -0.064,
+     "avg_days": 10.2
+    }
+   },
+   "exit_reasons": {
+    "stop": 1292,
+    "target": 0,
+    "time": 117,
+    "signal": 1215
+   }
+  },
+  "V5 trend exits, trail 4\u00d7ATR": {
+   "cagr_pct": 3.81,
+   "total_return_pct": 127.21,
+   "max_drawdown_pct": 23.45,
+   "sharpe": 0.379,
+   "trades": 1504,
+   "win_rate": 0.4707,
+   "profit_factor": 1.253,
+   "expectancy_r": 0.114,
+   "in_sample": {
+    "start": "2005-01-03",
+    "end": "2018-12-31",
+    "start_equity": 100000.0,
+    "end_equity": 131943.82,
+    "total_return_pct": 31.94,
+    "cagr_pct": 2.0,
+    "max_drawdown_pct": 23.45,
+    "sharpe": 0.233,
+    "trades": 992,
+    "win_rate": 0.4667,
+    "avg_win": 594.2,
+    "avg_loss": -467.19,
+    "profit_factor": 1.113,
+    "expectancy_r": 0.069,
+    "avg_days": 24.7
+   },
+   "oos": {
+    "start": "2019-01-02",
+    "end": "2026-12-08",
+    "start_equity": 131677.94,
+    "end_equity": 227208.98,
+    "total_return_pct": 72.55,
+    "cagr_pct": 7.12,
+    "max_drawdown_pct": 16.87,
+    "sharpe": 0.616,
+    "trades": 512,
+    "win_rate": 0.4785,
+    "avg_win": 1316.13,
+    "avg_loss": -859.91,
+    "profit_factor": 1.404,
+    "expectancy_r": 0.201,
+    "avg_days": 22.9
+   },
+   "walk_forward": [
+    {
+     "year": 2005,
+     "total_return_pct": 6.09,
+     "max_drawdown_pct": 1.41,
+     "trades": 3,
+     "win_rate": 0.6667,
+     "expectancy_r": 0.09
+    },
+    {
+     "year": 2006,
+     "total_return_pct": -0.9,
+     "max_drawdown_pct": 14.83,
+     "trades": 98,
+     "win_rate": 0.4184,
+     "expectancy_r": -0.03
+    },
+    {
+     "year": 2007,
+     "total_return_pct": 9.21,
+     "max_drawdown_pct": 9.4,
+     "trades": 96,
+     "win_rate": 0.4896,
+     "expectancy_r": 0.367
+    },
+    {
+     "year": 2008,
+     "total_return_pct": -10.41,
+     "max_drawdown_pct": 10.75,
+     "trades": 20,
+     "win_rate": 0.15,
+     "expectancy_r": -0.389
+    },
+    {
+     "year": 2009,
+     "total_return_pct": 13.95,
+     "max_drawdown_pct": 7.8,
+     "trades": 71,
+     "win_rate": 0.5634,
+     "expectancy_r": -0.007
+    },
+    {
+     "year": 2010,
+     "total_return_pct": -3.72,
+     "max_drawdown_pct": 13.79,
+     "trades": 84,
+     "win_rate": 0.4643,
+     "expectancy_r": 0.131
+    },
+    {
+     "year": 2011,
+     "total_return_pct": -14.33,
+     "max_drawdown_pct": 21.31,
+     "trades": 91,
+     "win_rate": 0.3187,
+     "expectancy_r": -0.186
+    },
+    {
+     "year": 2012,
+     "total_return_pct": 18.24,
+     "max_drawdown_pct": 7.66,
+     "trades": 77,
+     "win_rate": 0.5325,
+     "expectancy_r": 0.221
+    },
+    {
+     "year": 2013,
+     "total_return_pct": 14.62,
+     "max_drawdown_pct": 9.8,
+     "trades": 76,
+     "win_rate": 0.4737,
+     "expectancy_r": 0.302
+    },
+    {
+     "year": 2014,
+     "total_return_pct": 1.93,
+     "max_drawdown_pct": 9.45,
+     "trades": 102,
+     "win_rate": 0.5392,
+     "expectancy_r": 0.1
+    },
+    {
+     "year": 2015,
+     "total_return_pct": -3.75,
+     "max_drawdown_pct": 11.08,
+     "trades": 44,
+     "win_rate": 0.4545,
+     "expectancy_r": 0.134
+    },
+    {
+     "year": 2016,
+     "total_return_pct": -1.15,
+     "max_drawdown_pct": 8.79,
+     "trades": 68,
+     "win_rate": 0.3971,
+     "expectancy_r": -0.319
+    },
+    {
+     "year": 2017,
+     "total_return_pct": 13.01,
+     "max_drawdown_pct": 3.76,
+     "trades": 70,
+     "win_rate": 0.6143,
+     "expectancy_r": 0.443
+    },
+    {
+     "year": 2018,
+     "total_return_pct": -10.45,
+     "max_drawdown_pct": 11.98,
+     "trades": 92,
+     "win_rate": 0.4348,
+     "expectancy_r": -0.164
+    },
+    {
+     "year": 2019,
+     "total_return_pct": 5.97,
+     "max_drawdown_pct": 5.13,
+     "trades": 46,
+     "win_rate": 0.5,
+     "expectancy_r": -0.027
+    },
+    {
+     "year": 2020,
+     "total_return_pct": 1.95,
+     "max_drawdown_pct": 12.68,
+     "trades": 53,
+     "win_rate": 0.4906,
+     "expectancy_r": -0.046
+    },
+    {
+     "year": 2021,
+     "total_return_pct": 19.11,
+     "max_drawdown_pct": 9.39,
+     "trades": 69,
+     "win_rate": 0.5797,
+     "expectancy_r": 0.556
+    },
+    {
+     "year": 2022,
+     "total_return_pct": -7.45,
+     "max_drawdown_pct": 13.15,
+     "trades": 42,
+     "win_rate": 0.2857,
+     "expectancy_r": 0.037
+    },
+    {
+     "year": 2023,
+     "total_return_pct": 20.15,
+     "max_drawdown_pct": 8.09,
+     "trades": 67,
+     "win_rate": 0.403,
+     "expectancy_r": 0.125
+    },
+    {
+     "year": 2024,
+     "total_return_pct": 20.72,
+     "max_drawdown_pct": 7.91,
+     "trades": 38,
+     "win_rate": 0.5526,
+     "expectancy_r": 0.92
+    },
+    {
+     "year": 2025,
+     "total_return_pct": -1.77,
+     "max_drawdown_pct": 12.17,
+     "trades": 92,
+     "win_rate": 0.4457,
+     "expectancy_r": 0.132
+    },
+    {
+     "year": 2026,
+     "total_return_pct": 2.1,
+     "max_drawdown_pct": 11.75,
+     "trades": 105,
+     "win_rate": 0.5238,
+     "expectancy_r": 0.104
+    }
+   ],
+   "by_setup": {
+    "ema_trend": {
+     "trades": 145,
+     "win_rate": 0.3241,
+     "avg_win": 1927.94,
+     "avg_loss": -704.32,
+     "profit_factor": 1.313,
+     "expectancy_r": 0.136,
+     "avg_days": 91.6
+    },
+    "breakout": {
+     "trades": 654,
+     "win_rate": 0.3165,
+     "avg_win": 1637.21,
+     "avg_loss": -625.83,
+     "profit_factor": 1.211,
+     "expectancy_r": 0.164,
+     "avg_days": 30.9
+    },
+    "pullback": {
+     "trades": 705,
+     "win_rate": 0.644,
+     "avg_win": 370.16,
+     "avg_loss": -509.85,
+     "profit_factor": 1.313,
+     "expectancy_r": 0.063,
+     "avg_days": 3.9
+    }
+   },
+   "by_regime": {
+    "bull": {
+     "trades": 1441,
+     "win_rate": 0.4768,
+     "avg_win": 846.2,
+     "avg_loss": -599.53,
+     "profit_factor": 1.286,
+     "expectancy_r": 0.12,
+     "avg_days": 23.9
+    },
+    "bear": {
+     "trades": 63,
+     "win_rate": 0.3333,
+     "avg_win": 772.77,
+     "avg_loss": -588.01,
+     "profit_factor": 0.657,
+     "expectancy_r": -0.022,
+     "avg_days": 28.8
+    }
+   },
+   "by_volatility": {
+    "low": {
+     "trades": 1253,
+     "win_rate": 0.4733,
+     "avg_win": 817.78,
+     "avg_loss": -597.17,
+     "profit_factor": 1.23,
+     "expectancy_r": 0.116,
+     "avg_days": 23.1
+    },
+    "high": {
+     "trades": 251,
+     "win_rate": 0.4582,
+     "avg_win": 979.37,
+     "avg_loss": -607.41,
+     "profit_factor": 1.363,
+     "expectancy_r": 0.103,
+     "avg_days": 29.1
+    }
+   },
+   "by_sector": {
+    "Communication Services": {
+     "trades": 51,
+     "win_rate": 0.3137,
+     "avg_win": 1329.62,
+     "avg_loss": -745.78,
+     "profit_factor": 0.815,
+     "expectancy_r": -0.11,
+     "avg_days": 31.0
+    },
+    "Consumer Discretionary": {
+     "trades": 140,
+     "win_rate": 0.5071,
+     "avg_win": 992.23,
+     "avg_loss": -773.26,
+     "profit_factor": 1.32,
+     "expectancy_r": 0.289,
+     "avg_days": 26.4
+    },
+    "Consumer Staples": {
+     "trades": 68,
+     "win_rate": 0.4706,
+     "avg_win": 648.9,
+     "avg_loss": -581.53,
+     "profit_factor": 0.992,
+     "expectancy_r": 0.084,
+     "avg_days": 24.6
+    },
+    "Energy": {
+     "trades": 64,
+     "win_rate": 0.4531,
+     "avg_win": 752.98,
+     "avg_loss": -583.46,
+     "profit_factor": 1.069,
+     "expectancy_r": 0.012,
+     "avg_days": 19.6
+    },
+    "Financials": {
+     "trades": 77,
+     "win_rate": 0.4416,
+     "avg_win": 1061.44,
+     "avg_loss": -537.41,
+     "profit_factor": 1.562,
+     "expectancy_r": 0.137,
+     "avg_days": 33.0
+    },
+    "Health Care": {
+     "trades": 154,
+     "win_rate": 0.4481,
+     "avg_win": 662.71,
+     "avg_loss": -609.01,
+     "profit_factor": 0.883,
+     "expectancy_r": -0.018,
+     "avg_days": 18.2
+    },
+    "Industrials": {
+     "trades": 126,
+     "win_rate": 0.4762,
+     "avg_win": 1429.14,
+     "avg_loss": -721.89,
+     "profit_factor": 1.8,
+     "expectancy_r": 0.153,
+     "avg_days": 36.1
+    },
+    "Information Technology": {
+     "trades": 249,
+     "win_rate": 0.502,
+     "avg_win": 979.18,
+     "avg_loss": -748.69,
+     "profit_factor": 1.318,
+     "expectancy_r": 0.155,
+     "avg_days": 18.6
+    },
+    "Materials": {
+     "trades": 54,
+     "win_rate": 0.5,
+     "avg_win": 888.79,
+     "avg_loss": -818.67,
+     "profit_factor": 1.086,
+     "expectancy_r": 0.087,
+     "avg_days": 18.3
+    },
+    "Real Estate": {
+     "trades": 32,
+     "win_rate": 0.3125,
+     "avg_win": 1244.69,
+     "avg_loss": -451.04,
+     "profit_factor": 1.254,
+     "expectancy_r": 0.091,
+     "avg_days": 45.7
+    },
+    "Unknown": {
+     "trades": 454,
+     "win_rate": 0.4736,
+     "avg_win": 527.51,
+     "avg_loss": -424.85,
+     "profit_factor": 1.117,
+     "expectancy_r": 0.082,
+     "avg_days": 21.8
+    },
+    "Utilities": {
+     "trades": 35,
+     "win_rate": 0.5714,
+     "avg_win": 1171.24,
+     "avg_loss": -466.88,
+     "profit_factor": 3.345,
+     "expectancy_r": 0.56,
+     "avg_days": 31.6
+    }
+   },
+   "exit_reasons": {
+    "stop": 754,
+    "target": 0,
+    "time": 81,
+    "signal": 669
+   }
+  },
+  "V6 trend exits, costs \u00d72": {
+   "cagr_pct": 1.9,
+   "total_return_pct": 51.04,
+   "max_drawdown_pct": 33.03,
+   "sharpe": 0.212,
+   "trades": 2185,
+   "win_rate": 0.4728,
+   "profit_factor": 1.092,
+   "expectancy_r": 0.039,
+   "in_sample": {
+    "start": "2005-01-03",
+    "end": "2018-12-31",
+    "start_equity": 100000.0,
+    "end_equity": 103953.74,
+    "total_return_pct": 3.95,
+    "cagr_pct": 0.28,
+    "max_drawdown_pct": 33.03,
+    "sharpe": 0.083,
+    "trades": 1354,
+    "win_rate": 0.4623,
+    "avg_win": 418.73,
+    "avg_loss": -359.66,
+    "profit_factor": 1.001,
+    "expectancy_r": 0.007,
+    "avg_days": 18.7
+   },
+   "oos": {
+    "start": "2019-01-02",
+    "end": "2026-12-08",
+    "start_equity": 103598.97,
+    "end_equity": 151037.21,
+    "total_return_pct": 45.79,
+    "cagr_pct": 4.87,
+    "max_drawdown_pct": 25.41,
+    "sharpe": 0.413,
+    "trades": 831,
+    "win_rate": 0.4898,
+    "avg_win": 816.59,
+    "avg_loss": -666.67,
+    "profit_factor": 1.176,
+    "expectancy_r": 0.092,
+    "avg_days": 18.1
+   },
+   "walk_forward": [
+    {
+     "year": 2005,
+     "total_return_pct": 3.75,
+     "max_drawdown_pct": 2.6,
+     "trades": 14,
+     "win_rate": 0.7143,
+     "expectancy_r": 0.325
+    },
+    {
+     "year": 2006,
+     "total_return_pct": -11.96,
+     "max_drawdown_pct": 18.97,
+     "trades": 154,
+     "win_rate": 0.4416,
+     "expectancy_r": -0.15
+    },
+    {
+     "year": 2007,
+     "total_return_pct": -3.98,
+     "max_drawdown_pct": 18.62,
+     "trades": 134,
+     "win_rate": 0.3881,
+     "expectancy_r": -0.037
+    },
+    {
+     "year": 2008,
+     "total_return_pct": -10.69,
+     "max_drawdown_pct": 10.96,
+     "trades": 20,
+     "win_rate": 0.05,
+     "expectancy_r": -0.593
+    },
+    {
+     "year": 2009,
+     "total_return_pct": 15.49,
+     "max_drawdown_pct": 9.36,
+     "trades": 84,
+     "win_rate": 0.5833,
+     "expectancy_r": 0.113
+    },
+    {
+     "year": 2010,
+     "total_return_pct": -6.84,
+     "max_drawdown_pct": 19.37,
+     "trades": 99,
+     "win_rate": 0.4444,
+     "expectancy_r": 0.001
+    },
+    {
+     "year": 2011,
+     "total_return_pct": -9.74,
+     "max_drawdown_pct": 18.96,
+     "trades": 99,
+     "win_rate": 0.3636,
+     "expectancy_r": -0.153
+    },
+    {
+     "year": 2012,
+     "total_return_pct": 17.05,
+     "max_drawdown_pct": 7.8,
+     "trades": 87,
+     "win_rate": 0.4483,
+     "expectancy_r": 0.188
+    },
+    {
+     "year": 2013,
+     "total_return_pct": 7.56,
+     "max_drawdown_pct": 9.69,
+     "trades": 104,
+     "win_rate": 0.5288,
+     "expectancy_r": 0.132
+    },
+    {
+     "year": 2014,
+     "total_return_pct": 11.92,
+     "max_drawdown_pct": 7.18,
+     "trades": 119,
+     "win_rate": 0.5294,
+     "expectancy_r": 0.145
+    },
+    {
+     "year": 2015,
+     "total_return_pct": -7.07,
+     "max_drawdown_pct": 11.28,
+     "trades": 84,
+     "win_rate": 0.4167,
+     "expectancy_r": -0.012
+    },
+    {
+     "year": 2016,
+     "total_return_pct": 0.6,
+     "max_drawdown_pct": 9.48,
+     "trades": 91,
+     "win_rate": 0.4286,
+     "expectancy_r": -0.182
+    },
+    {
+     "year": 2017,
+     "total_return_pct": 14.38,
+     "max_drawdown_pct": 6.81,
+     "trades": 138,
+     "win_rate": 0.5435,
+     "expectancy_r": 0.262
+    },
+    {
+     "year": 2018,
+     "total_return_pct": -11.01,
+     "max_drawdown_pct": 14.29,
+     "trades": 127,
+     "win_rate": 0.4724,
+     "expectancy_r": -0.123
+    },
+    {
+     "year": 2019,
+     "total_return_pct": 9.63,
+     "max_drawdown_pct": 6.04,
+     "trades": 57,
+     "win_rate": 0.5088,
+     "expectancy_r": 0.128
+    },
+    {
+     "year": 2020,
+     "total_return_pct": 5.2,
+     "max_drawdown_pct": 13.59,
+     "trades": 71,
+     "win_rate": 0.4225,
+     "expectancy_r": -0.087
+    },
+    {
+     "year": 2021,
+     "total_return_pct": 28.53,
+     "max_drawdown_pct": 9.34,
+     "trades": 106,
+     "win_rate": 0.566,
+     "expectancy_r": 0.505
+    },
+    {
+     "year": 2022,
+     "total_return_pct": -16.25,
+     "max_drawdown_pct": 17.27,
+     "trades": 77,
+     "win_rate": 0.2727,
+     "expectancy_r": -0.217
+    },
+    {
+     "year": 2023,
+     "total_return_pct": 7.71,
+     "max_drawdown_pct": 11.59,
+     "trades": 116,
+     "win_rate": 0.4741,
+     "expectancy_r": -0.025
+    },
+    {
+     "year": 2024,
+     "total_return_pct": 7.09,
+     "max_drawdown_pct": 11.36,
+     "trades": 85,
+     "win_rate": 0.5176,
+     "expectancy_r": 0.153
+    },
+    {
+     "year": 2025,
+     "total_return_pct": 5.36,
+     "max_drawdown_pct": 14.44,
+     "trades": 143,
+     "win_rate": 0.5664,
+     "expectancy_r": 0.168
+    },
+    {
+     "year": 2026,
+     "total_return_pct": -2.56,
+     "max_drawdown_pct": 21.43,
+     "trades": 176,
+     "win_rate": 0.4943,
+     "expectancy_r": 0.024
+    }
+   ],
+   "by_setup": {
+    "ema_trend": {
+     "trades": 180,
+     "win_rate": 0.3056,
+     "avg_win": 1791.41,
+     "avg_loss": -595.18,
+     "profit_factor": 1.324,
+     "expectancy_r": 0.192,
+     "avg_days": 89.4
+    },
+    "breakout": {
+     "trades": 920,
+     "win_rate": 0.3554,
+     "avg_win": 967.16,
+     "avg_loss": -478.37,
+     "profit_factor": 1.115,
+     "expectancy_r": 0.045,
+     "avg_days": 22.0
+    },
+    "pullback": {
+     "trades": 1085,
+     "win_rate": 0.6,
+     "avg_win": 276.02,
+     "avg_loss": -429.57,
+     "profit_factor": 0.964,
+     "expectancy_r": 0.009,
+     "avg_days": 3.7
+    }
+   },
+   "by_regime": {
+    "bull": {
+     "trades": 2108,
+     "win_rate": 0.4763,
+     "avg_win": 572.25,
+     "avg_loss": -470.35,
+     "profit_factor": 1.106,
+     "expectancy_r": 0.041,
+     "avg_days": 18.4
+    },
+    "bear": {
+     "trades": 77,
+     "win_rate": 0.3766,
+     "avg_win": 687.56,
+     "avg_loss": -525.77,
+     "profit_factor": 0.79,
+     "expectancy_r": 0.003,
+     "avg_days": 21.2
+    }
+   },
+   "by_volatility": {
+    "low": {
+     "trades": 1882,
+     "win_rate": 0.4777,
+     "avg_win": 552.34,
+     "avg_loss": -471.17,
+     "profit_factor": 1.072,
+     "expectancy_r": 0.032,
+     "avg_days": 16.7
+    },
+    "high": {
+     "trades": 303,
+     "win_rate": 0.4422,
+     "avg_win": 730.73,
+     "avg_loss": -481.3,
+     "profit_factor": 1.204,
+     "expectancy_r": 0.082,
+     "avg_days": 29.6
+    }
+   },
+   "by_sector": {
+    "Communication Services": {
+     "trades": 70,
+     "win_rate": 0.4429,
+     "avg_win": 905.1,
+     "avg_loss": -736.73,
+     "profit_factor": 0.977,
+     "expectancy_r": 0.034,
+     "avg_days": 24.2
+    },
+    "Consumer Discretionary": {
+     "trades": 186,
+     "win_rate": 0.4946,
+     "avg_win": 677.58,
+     "avg_loss": -568.81,
+     "profit_factor": 1.166,
+     "expectancy_r": 0.164,
+     "avg_days": 18.2
+    },
+    "Consumer Staples": {
+     "trades": 90,
+     "win_rate": 0.4333,
+     "avg_win": 468.38,
+     "avg_loss": -419.15,
+     "profit_factor": 0.855,
+     "expectancy_r": -0.022,
+     "avg_days": 20.0
+    },
+    "Energy": {
+     "trades": 94,
+     "win_rate": 0.5319,
+     "avg_win": 534.28,
+     "avg_loss": -527.41,
+     "profit_factor": 1.151,
+     "expectancy_r": 0.069,
+     "avg_days": 21.3
+    },
+    "Financials": {
+     "trades": 115,
+     "win_rate": 0.3913,
+     "avg_win": 764.08,
+     "avg_loss": -437.86,
+     "profit_factor": 1.122,
+     "expectancy_r": 0.096,
+     "avg_days": 26.2
+    },
+    "Health Care": {
+     "trades": 244,
+     "win_rate": 0.4467,
+     "avg_win": 389.09,
+     "avg_loss": -461.76,
+     "profit_factor": 0.68,
+     "expectancy_r": -0.127,
+     "avg_days": 16.4
+    },
+    "Industrials": {
+     "trades": 176,
+     "win_rate": 0.5398,
+     "avg_win": 642.19,
+     "avg_loss": -499.84,
+     "profit_factor": 1.507,
+     "expectancy_r": 0.138,
+     "avg_days": 28.1
+    },
+    "Information Technology": {
+     "trades": 369,
+     "win_rate": 0.5176,
+     "avg_win": 729.92,
+     "avg_loss": -555.12,
+     "profit_factor": 1.411,
+     "expectancy_r": 0.107,
+     "avg_days": 13.7
+    },
+    "Materials": {
+     "trades": 80,
+     "win_rate": 0.4875,
+     "avg_win": 708.31,
+     "avg_loss": -747.64,
+     "profit_factor": 0.901,
+     "expectancy_r": 0.004,
+     "avg_days": 12.2
+    },
+    "Real Estate": {
+     "trades": 41,
+     "win_rate": 0.3902,
+     "avg_win": 633.49,
+     "avg_loss": -447.67,
+     "profit_factor": 0.906,
+     "expectancy_r": -0.029,
+     "avg_days": 32.7
+    },
+    "Unknown": {
+     "trades": 664,
+     "win_rate": 0.4488,
+     "avg_win": 443.22,
+     "avg_loss": -366.63,
+     "profit_factor": 0.984,
+     "expectancy_r": 0.005,
+     "avg_days": 16.9
+    },
+    "Utilities": {
+     "trades": 56,
+     "win_rate": 0.5,
+     "avg_win": 430.15,
+     "avg_loss": -335.82,
+     "profit_factor": 1.281,
+     "expectancy_r": 0.033,
+     "avg_days": 17.4
+    }
+   },
+   "exit_reasons": {
+    "stop": 1095,
+    "target": 0,
+    "time": 119,
+    "signal": 971
+   }
+  },
+  "V7 trend exits, EMA trend only": {
+   "cagr_pct": 3.55,
+   "total_return_pct": 114.82,
+   "max_drawdown_pct": 28.18,
+   "sharpe": 0.39,
+   "trades": 495,
+   "win_rate": 0.3131,
+   "profit_factor": 1.413,
+   "expectancy_r": 0.161,
+   "in_sample": {
+    "start": "2005-01-03",
+    "end": "2018-12-31",
+    "start_equity": 100000.0,
+    "end_equity": 135044.76,
+    "total_return_pct": 35.04,
+    "cagr_pct": 2.17,
+    "max_drawdown_pct": 28.18,
+    "sharpe": 0.272,
+    "trades": 315,
+    "win_rate": 0.3111,
+    "avg_win": 1362.14,
+    "avg_loss": -498.59,
+    "profit_factor": 1.234,
+    "expectancy_r": 0.096,
+    "avg_days": 86.0
+   },
+   "oos": {
+    "start": "2019-01-02",
+    "end": "2026-12-08",
+    "start_equity": 133762.25,
+    "end_equity": 214815.28,
+    "total_return_pct": 60.59,
+    "cagr_pct": 6.15,
+    "max_drawdown_pct": 17.71,
+    "sharpe": 0.579,
+    "trades": 180,
+    "win_rate": 0.3167,
+    "avg_win": 3149.32,
+    "avg_loss": -921.9,
+    "profit_factor": 1.583,
+    "expectancy_r": 0.274,
+    "avg_days": 89.3
+   },
+   "walk_forward": [
+    {
+     "year": 2005,
+     "total_return_pct": 2.42,
+     "max_drawdown_pct": 2.35,
+     "trades": 3,
+     "win_rate": 0.0,
+     "expectancy_r": -0.293
+    },
+    {
+     "year": 2006,
+     "total_return_pct": 1.42,
+     "max_drawdown_pct": 6.98,
+     "trades": 23,
+     "win_rate": 0.3043,
+     "expectancy_r": -0.086
+    },
+    {
+     "year": 2007,
+     "total_return_pct": 6.05,
+     "max_drawdown_pct": 8.91,
+     "trades": 26,
+     "win_rate": 0.4231,
+     "expectancy_r": 0.105
+    },
+    {
+     "year": 2008,
+     "total_return_pct": -14.08,
+     "max_drawdown_pct": 14.08,
+     "trades": 20,
+     "win_rate": 0.2,
+     "expectancy_r": -0.229
+    },
+    {
+     "year": 2009,
+     "total_return_pct": 8.88,
+     "max_drawdown_pct": 9.39,
+     "trades": 11,
+     "win_rate": 0.0,
+     "expectancy_r": -0.669
+    },
+    {
+     "year": 2010,
+     "total_return_pct": -3.05,
+     "max_drawdown_pct": 13.24,
+     "trades": 31,
+     "win_rate": 0.2903,
+     "expectancy_r": 0.193
+    },
+    {
+     "year": 2011,
+     "total_return_pct": -13.17,
+     "max_drawdown_pct": 19.87,
+     "trades": 35,
+     "win_rate": 0.2571,
+     "expectancy_r": -0.114
+    },
+    {
+     "year": 2012,
+     "total_return_pct": 13.43,
+     "max_drawdown_pct": 4.98,
+     "trades": 19,
+     "win_rate": 0.3158,
+     "expectancy_r": -0.033
+    },
+    {
+     "year": 2013,
+     "total_return_pct": 18.05,
+     "max_drawdown_pct": 7.21,
+     "trades": 9,
+     "win_rate": 0.6667,
+     "expectancy_r": 0.88
+    },
+    {
+     "year": 2014,
+     "total_return_pct": 14.49,
+     "max_drawdown_pct": 4.9,
+     "trades": 17,
+     "win_rate": 0.6471,
+     "expectancy_r": 1.622
+    },
+    {
+     "year": 2015,
+     "total_return_pct": -10.34,
+     "max_drawdown_pct": 13.53,
+     "trades": 35,
+     "win_rate": 0.3429,
+     "expectancy_r": 0.109
+    },
+    {
+     "year": 2016,
+     "total_return_pct": 5.12,
+     "max_drawdown_pct": 7.43,
+     "trades": 29,
+     "win_rate": 0.2069,
+     "expectancy_r": -0.138
+    },
+    {
+     "year": 2017,
+     "total_return_pct": 8.16,
+     "max_drawdown_pct": 5.73,
+     "trades": 30,
+     "win_rate": 0.2667,
+     "expectancy_r": 0.118
+    },
+    {
+     "year": 2018,
+     "total_return_pct": -5.59,
+     "max_drawdown_pct": 13.03,
+     "trades": 27,
+     "win_rate": 0.3333,
+     "expectancy_r": 0.081
+    },
+    {
+     "year": 2019,
+     "total_return_pct": 12.55,
+     "max_drawdown_pct": 6.35,
+     "trades": 18,
+     "win_rate": 0.3889,
+     "expectancy_r": 0.244
+    },
+    {
+     "year": 2020,
+     "total_return_pct": 8.23,
+     "max_drawdown_pct": 15.94,
+     "trades": 15,
+     "win_rate": 0.2667,
+     "expectancy_r": -0.036
+    },
+    {
+     "year": 2021,
+     "total_return_pct": 15.36,
+     "max_drawdown_pct": 5.63,
+     "trades": 18,
+     "win_rate": 0.4444,
+     "expectancy_r": 0.893
+    },
+    {
+     "year": 2022,
+     "total_return_pct": -5.93,
+     "max_drawdown_pct": 15.04,
+     "trades": 22,
+     "win_rate": 0.3182,
+     "expectancy_r": 0.653
+    },
+    {
+     "year": 2023,
+     "total_return_pct": 4.67,
+     "max_drawdown_pct": 9.08,
+     "trades": 27,
+     "win_rate": 0.2222,
+     "expectancy_r": -0.106
+    },
+    {
+     "year": 2024,
+     "total_return_pct": 11.42,
+     "max_drawdown_pct": 11.72,
+     "trades": 22,
+     "win_rate": 0.3636,
+     "expectancy_r": 0.468
+    },
+    {
+     "year": 2025,
+     "total_return_pct": -4.13,
+     "max_drawdown_pct": 11.8,
+     "trades": 33,
+     "win_rate": 0.2121,
+     "expectancy_r": -0.115
+    },
+    {
+     "year": 2026,
+     "total_return_pct": 9.95,
+     "max_drawdown_pct": 12.29,
+     "trades": 25,
+     "win_rate": 0.4,
+     "expectancy_r": 0.453
+    }
+   ],
+   "by_setup": {
+    "ema_trend": {
+     "trades": 495,
+     "win_rate": 0.3131,
+     "avg_win": 2019.36,
+     "avg_loss": -651.73,
+     "profit_factor": 1.413,
+     "expectancy_r": 0.161,
+     "avg_days": 87.2
+    }
+   },
+   "by_regime": {
+    "bull": {
+     "trades": 470,
+     "win_rate": 0.3191,
+     "avg_win": 2043.71,
+     "avg_loss": -657.4,
+     "profit_factor": 1.457,
+     "expectancy_r": 0.175,
+     "avg_days": 89.1
+    },
+    "bear": {
+     "trades": 25,
+     "win_rate": 0.2,
+     "avg_win": 1288.96,
+     "avg_loss": -561.0,
+     "profit_factor": 0.574,
+     "expectancy_r": -0.099,
+     "avg_days": 51.2
+    }
+   },
+   "by_volatility": {
+    "low": {
+     "trades": 380,
+     "win_rate": 0.2921,
+     "avg_win": 1730.49,
+     "avg_loss": -646.83,
+     "profit_factor": 1.104,
+     "expectancy_r": 0.057,
+     "avg_days": 77.2
+    },
+    "high": {
+     "trades": 115,
+     "win_rate": 0.3826,
+     "avg_win": 2748.11,
+     "avg_loss": -670.29,
+     "profit_factor": 2.541,
+     "expectancy_r": 0.504,
+     "avg_days": 119.9
+    }
+   },
+   "by_sector": {
+    "Communication Services": {
+     "trades": 17,
+     "win_rate": 0.2941,
+     "avg_win": 1009.8,
+     "avg_loss": -538.39,
+     "profit_factor": 0.781,
+     "expectancy_r": -0.015,
+     "avg_days": 80.9
+    },
+    "Consumer Discretionary": {
+     "trades": 38,
+     "win_rate": 0.1579,
+     "avg_win": 1535.18,
+     "avg_loss": -917.22,
+     "profit_factor": 0.314,
+     "expectancy_r": -0.334,
+     "avg_days": 47.8
+    },
+    "Consumer Staples": {
+     "trades": 22,
+     "win_rate": 0.3182,
+     "avg_win": 1026.71,
+     "avg_loss": -522.24,
+     "profit_factor": 0.917,
+     "expectancy_r": 0.042,
+     "avg_days": 86.2
+    },
+    "Energy": {
+     "trades": 19,
+     "win_rate": 0.3158,
+     "avg_win": 2392.66,
+     "avg_loss": -710.99,
+     "profit_factor": 1.553,
+     "expectancy_r": 0.124,
+     "avg_days": 74.2
+    },
+    "Financials": {
+     "trades": 45,
+     "win_rate": 0.2889,
+     "avg_win": 1554.7,
+     "avg_loss": -673.33,
+     "profit_factor": 0.938,
+     "expectancy_r": 0.072,
+     "avg_days": 78.3
+    },
+    "Health Care": {
+     "trades": 50,
+     "win_rate": 0.38,
+     "avg_win": 2726.57,
+     "avg_loss": -587.6,
+     "profit_factor": 2.844,
+     "expectancy_r": 0.525,
+     "avg_days": 124.3
+    },
+    "Industrials": {
+     "trades": 54,
+     "win_rate": 0.5,
+     "avg_win": 1787.3,
+     "avg_loss": -693.51,
+     "profit_factor": 2.577,
+     "expectancy_r": 0.457,
+     "avg_days": 118.8
+    },
+    "Information Technology": {
+     "trades": 41,
+     "win_rate": 0.3171,
+     "avg_win": 3996.81,
+     "avg_loss": -803.19,
+     "profit_factor": 2.31,
+     "expectancy_r": 0.419,
+     "avg_days": 81.9
+    },
+    "Materials": {
+     "trades": 14,
+     "win_rate": 0.4286,
+     "avg_win": 3942.01,
+     "avg_loss": -789.06,
+     "profit_factor": 3.747,
+     "expectancy_r": 0.931,
+     "avg_days": 135.9
+    },
+    "Real Estate": {
+     "trades": 21,
+     "win_rate": 0.2857,
+     "avg_win": 1433.3,
+     "avg_loss": -659.38,
+     "profit_factor": 0.869,
+     "expectancy_r": 0.015,
+     "avg_days": 85.3
+    },
+    "Unknown": {
+     "trades": 147,
+     "win_rate": 0.2449,
+     "avg_win": 1523.66,
+     "avg_loss": -577.23,
+     "profit_factor": 0.856,
+     "expectancy_r": -0.03,
+     "avg_days": 71.5
+    },
+    "Utilities": {
+     "trades": 27,
+     "win_rate": 0.4074,
+     "avg_win": 1623.91,
+     "avg_loss": -465.49,
+     "profit_factor": 2.398,
+     "expectancy_r": 0.337,
+     "avg_days": 108.8
+    }
+   },
+   "exit_reasons": {
+    "stop": 39,
+    "target": 0,
+    "time": 0,
+    "signal": 456
+   }
+  },
+  "V8 trend exits, breakout only": {
+   "cagr_pct": 3.7,
+   "total_return_pct": 121.65,
+   "max_drawdown_pct": 26.95,
+   "sharpe": 0.421,
+   "trades": 1275,
+   "win_rate": 0.3788,
+   "profit_factor": 1.311,
+   "expectancy_r": 0.167,
+   "in_sample": {
+    "start": "2005-01-03",
+    "end": "2018-12-31",
+    "start_equity": 100000.0,
+    "end_equity": 125020.55,
+    "total_return_pct": 25.02,
+    "cagr_pct": 1.61,
+    "max_drawdown_pct": 26.95,
+    "sharpe": 0.209,
+    "trades": 960,
+    "win_rate": 0.3688,
+    "avg_win": 728.08,
+    "avg_loss": -384.52,
+    "profit_factor": 1.106,
+    "expectancy_r": 0.116,
+    "avg_days": 23.6
+   },
+   "oos": {
+    "start": "2019-01-02",
+    "end": "2026-12-08",
+    "start_equity": 125020.55,
+    "end_equity": 221648.19,
+    "total_return_pct": 77.29,
+    "cagr_pct": 7.49,
+    "max_drawdown_pct": 10.96,
+    "sharpe": 0.839,
+    "trades": 315,
+    "win_rate": 0.4095,
+    "avg_win": 1691.8,
+    "avg_loss": -698.8,
+    "profit_factor": 1.679,
+    "expectancy_r": 0.323,
+    "avg_days": 22.9
+   },
+   "walk_forward": [
+    {
+     "year": 2005,
+     "total_return_pct": 3.75,
+     "max_drawdown_pct": 2.66,
+     "trades": 12,
+     "win_rate": 0.5833,
+     "expectancy_r": 0.352
+    },
+    {
+     "year": 2006,
+     "total_return_pct": -3.07,
+     "max_drawdown_pct": 10.53,
+     "trades": 94,
+     "win_rate": 0.3298,
+     "expectancy_r": -0.152
+    },
+    {
+     "year": 2007,
+     "total_return_pct": 3.7,
+     "max_drawdown_pct": 14.11,
+     "trades": 98,
+     "win_rate": 0.3776,
+     "expectancy_r": 0.34
+    },
+    {
+     "year": 2008,
+     "total_return_pct": -6.92,
+     "max_drawdown_pct": 7.4,
+     "trades": 19,
+     "win_rate": 0.1053,
+     "expectancy_r": -0.543
+    },
+    {
+     "year": 2009,
+     "total_return_pct": 5.8,
+     "max_drawdown_pct": 11.27,
+     "trades": 45,
+     "win_rate": 0.3111,
+     "expectancy_r": -0.043
+    },
+    {
+     "year": 2010,
+     "total_return_pct": -2.95,
+     "max_drawdown_pct": 21.85,
+     "trades": 75,
+     "win_rate": 0.32,
+     "expectancy_r": -0.047
+    },
+    {
+     "year": 2011,
+     "total_return_pct": -6.3,
+     "max_drawdown_pct": 13.88,
+     "trades": 86,
+     "win_rate": 0.3488,
+     "expectancy_r": 0.127
+    },
+    {
+     "year": 2012,
+     "total_return_pct": 15.08,
+     "max_drawdown_pct": 7.95,
+     "trades": 80,
+     "win_rate": 0.4125,
+     "expectancy_r": 0.347
+    },
+    {
+     "year": 2013,
+     "total_return_pct": 10.84,
+     "max_drawdown_pct": 7.35,
+     "trades": 89,
+     "win_rate": 0.5281,
+     "expectancy_r": 0.422
+    },
+    {
+     "year": 2014,
+     "total_return_pct": -2.04,
+     "max_drawdown_pct": 14.22,
+     "trades": 108,
+     "win_rate": 0.3333,
+     "expectancy_r": -0.109
+    },
+    {
+     "year": 2015,
+     "total_return_pct": -4.71,
+     "max_drawdown_pct": 8.6,
+     "trades": 72,
+     "win_rate": 0.3611,
+     "expectancy_r": 0.152
+    },
+    {
+     "year": 2016,
+     "total_return_pct": -3.06,
+     "max_drawdown_pct": 8.37,
+     "trades": 61,
+     "win_rate": 0.2951,
+     "expectancy_r": -0.194
+    },
+    {
+     "year": 2017,
+     "total_return_pct": 10.94,
+     "max_drawdown_pct": 4.84,
+     "trades": 57,
+     "win_rate": 0.4737,
+     "expectancy_r": 0.668
+    },
+    {
+     "year": 2018,
+     "total_return_pct": 1.58,
+     "max_drawdown_pct": 7.59,
+     "trades": 64,
+     "win_rate": 0.3438,
+     "expectancy_r": 0.039
+    },
+    {
+     "year": 2019,
+     "total_return_pct": 3.98,
+     "max_drawdown_pct": 5.15,
+     "trades": 41,
+     "win_rate": 0.4878,
+     "expectancy_r": 0.208
+    },
+    {
+     "year": 2020,
+     "total_return_pct": 2.94,
+     "max_drawdown_pct": 7.71,
+     "trades": 46,
+     "win_rate": 0.2391,
+     "expectancy_r": -0.017
+    },
+    {
+     "year": 2021,
+     "total_return_pct": 17.32,
+     "max_drawdown_pct": 4.88,
+     "trades": 46,
+     "win_rate": 0.4565,
+     "expectancy_r": 0.885
+    },
+    {
+     "year": 2022,
+     "total_return_pct": -3.69,
+     "max_drawdown_pct": 7.64,
+     "trades": 24,
+     "win_rate": 0.375,
+     "expectancy_r": -0.035
+    },
+    {
+     "year": 2023,
+     "total_return_pct": 21.9,
+     "max_drawdown_pct": 6.18,
+     "trades": 40,
+     "win_rate": 0.425,
+     "expectancy_r": 0.478
+    },
+    {
+     "year": 2024,
+     "total_return_pct": 6.5,
+     "max_drawdown_pct": 5.49,
+     "trades": 40,
+     "win_rate": 0.525,
+     "expectancy_r": 0.544
+    },
+    {
+     "year": 2025,
+     "total_return_pct": 7.31,
+     "max_drawdown_pct": 3.68,
+     "trades": 35,
+     "win_rate": 0.3429,
+     "expectancy_r": 0.227
+    },
+    {
+     "year": 2026,
+     "total_return_pct": 6.26,
+     "max_drawdown_pct": 10.96,
+     "trades": 43,
+     "win_rate": 0.4186,
+     "expectancy_r": 0.124
+    }
+   ],
+   "by_setup": {
+    "breakout": {
+     "trades": 1275,
+     "win_rate": 0.3788,
+     "avg_win": 985.47,
+     "avg_loss": -458.33,
+     "profit_factor": 1.311,
+     "expectancy_r": 0.167,
+     "avg_days": 23.4
+    }
+   },
+   "by_regime": {
+    "bull": {
+     "trades": 1223,
+     "win_rate": 0.3786,
+     "avg_win": 964.82,
+     "avg_loss": -457.51,
+     "profit_factor": 1.285,
+     "expectancy_r": 0.149,
+     "avg_days": 23.2
+    },
+    "bear": {
+     "trades": 52,
+     "win_rate": 0.3846,
+     "avg_win": 1463.58,
+     "avg_loss": -477.65,
+     "profit_factor": 1.915,
+     "expectancy_r": 0.588,
+     "avg_days": 28.9
+    }
+   },
+   "by_volatility": {
+    "low": {
+     "trades": 1117,
+     "win_rate": 0.3868,
+     "avg_win": 936.06,
+     "avg_loss": -447.5,
+     "profit_factor": 1.319,
+     "expectancy_r": 0.171,
+     "avg_days": 23.2
+    },
+    "high": {
+     "trades": 158,
+     "win_rate": 0.3228,
+     "avg_win": 1404.05,
+     "avg_loss": -527.6,
+     "profit_factor": 1.268,
+     "expectancy_r": 0.142,
+     "avg_days": 25.3
+    }
+   },
+   "by_sector": {
+    "Communication Services": {
+     "trades": 41,
+     "win_rate": 0.3902,
+     "avg_win": 1507.66,
+     "avg_loss": -530.44,
+     "profit_factor": 1.819,
+     "expectancy_r": 0.441,
+     "avg_days": 25.7
+    },
+    "Consumer Discretionary": {
+     "trades": 137,
+     "win_rate": 0.438,
+     "avg_win": 1116.11,
+     "avg_loss": -513.79,
+     "profit_factor": 1.693,
+     "expectancy_r": 0.297,
+     "avg_days": 26.3
+    },
+    "Consumer Staples": {
+     "trades": 69,
+     "win_rate": 0.3768,
+     "avg_win": 824.87,
+     "avg_loss": -435.64,
+     "profit_factor": 1.145,
+     "expectancy_r": 0.223,
+     "avg_days": 26.2
+    },
+    "Energy": {
+     "trades": 45,
+     "win_rate": 0.4889,
+     "avg_win": 762.81,
+     "avg_loss": -536.04,
+     "profit_factor": 1.361,
+     "expectancy_r": 0.193,
+     "avg_days": 20.1
+    },
+    "Financials": {
+     "trades": 93,
+     "win_rate": 0.4194,
+     "avg_win": 800.38,
+     "avg_loss": -436.59,
+     "profit_factor": 1.324,
+     "expectancy_r": 0.254,
+     "avg_days": 25.1
+    },
+    "Health Care": {
+     "trades": 140,
+     "win_rate": 0.3286,
+     "avg_win": 881.22,
+     "avg_loss": -465.18,
+     "profit_factor": 0.927,
+     "expectancy_r": 0.082,
+     "avg_days": 21.1
+    },
+    "Industrials": {
+     "trades": 117,
+     "win_rate": 0.3419,
+     "avg_win": 699.24,
+     "avg_loss": -500.53,
+     "profit_factor": 0.726,
+     "expectancy_r": -0.09,
+     "avg_days": 21.8
+    },
+    "Information Technology": {
+     "trades": 153,
+     "win_rate": 0.3922,
+     "avg_win": 1702.2,
+     "avg_loss": -554.45,
+     "profit_factor": 1.981,
+     "expectancy_r": 0.331,
+     "avg_days": 23.3
+    },
+    "Materials": {
+     "trades": 42,
+     "win_rate": 0.4048,
+     "avg_win": 1926.24,
+     "avg_loss": -669.94,
+     "profit_factor": 1.955,
+     "expectancy_r": 0.51,
+     "avg_days": 25.0
+    },
+    "Real Estate": {
+     "trades": 33,
+     "win_rate": 0.3636,
+     "avg_win": 776.84,
+     "avg_loss": -449.4,
+     "profit_factor": 0.988,
+     "expectancy_r": 0.124,
+     "avg_days": 19.6
+    },
+    "Unknown": {
+     "trades": 360,
+     "win_rate": 0.3472,
+     "avg_win": 687.3,
+     "avg_loss": -370.24,
+     "profit_factor": 0.987,
+     "expectancy_r": 0.01,
+     "avg_days": 22.4
+    },
+    "Utilities": {
+     "trades": 45,
+     "win_rate": 0.4444,
+     "avg_win": 841.59,
+     "avg_loss": -340.4,
+     "profit_factor": 1.978,
+     "expectancy_r": 0.584,
+     "avg_days": 30.7
+    }
+   },
+   "exit_reasons": {
+    "stop": 1275,
+    "target": 0,
+    "time": 0,
+    "signal": 0
+   }
+  },
+  "V9 trend exits, pullback only": {
+   "cagr_pct": 2.09,
+   "total_return_pct": 57.53,
+   "max_drawdown_pct": 24.76,
+   "sharpe": 0.248,
+   "trades": 8019,
+   "win_rate": 0.613,
+   "profit_factor": 1.044,
+   "expectancy_r": 0.016,
+   "in_sample": {
+    "start": "2005-01-03",
+    "end": "2018-12-31",
+    "start_equity": 100000.0,
+    "end_equity": 146937.57,
+    "total_return_pct": 46.94,
+    "cagr_pct": 2.79,
+    "max_drawdown_pct": 18.58,
+    "sharpe": 0.319,
+    "trades": 5180,
+    "win_rate": 0.6156,
+    "avg_win": 236.96,
+    "avg_loss": -355.96,
+    "profit_factor": 1.066,
+    "expectancy_r": 0.022,
+    "avg_days": 3.8
+   },
+   "oos": {
+    "start": "2019-01-02",
+    "end": "2026-12-08",
+    "start_equity": 146937.57,
+    "end_equity": 157532.44,
+    "total_return_pct": 7.21,
+    "cagr_pct": 0.88,
+    "max_drawdown_pct": 24.76,
+    "sharpe": 0.134,
+    "trades": 2839,
+    "win_rate": 0.6083,
+    "avg_win": 365.52,
+    "avg_loss": -557.17,
+    "profit_factor": 1.019,
+    "expectancy_r": 0.005,
+    "avg_days": 3.8
+   },
+   "walk_forward": [
+    {
+     "year": 2005,
+     "total_return_pct": 8.71,
+     "max_drawdown_pct": 2.37,
+     "trades": 95,
+     "win_rate": 0.7263,
+     "expectancy_r": 0.172
+    },
+    {
+     "year": 2006,
+     "total_return_pct": -1.38,
+     "max_drawdown_pct": 14.12,
+     "trades": 449,
+     "win_rate": 0.6325,
+     "expectancy_r": 0.031
+    },
+    {
+     "year": 2007,
+     "total_return_pct": 3.42,
+     "max_drawdown_pct": 8.82,
+     "trades": 434,
+     "win_rate": 0.6244,
+     "expectancy_r": 0.026
+    },
+    {
+     "year": 2008,
+     "total_return_pct": 0.52,
+     "max_drawdown_pct": 1.96,
+     "trades": 15,
+     "win_rate": 0.7333,
+     "expectancy_r": 0.056
+    },
+    {
+     "year": 2009,
+     "total_return_pct": 15.13,
+     "max_drawdown_pct": 6.5,
+     "trades": 254,
+     "win_rate": 0.6654,
+     "expectancy_r": 0.114
+    },
+    {
+     "year": 2010,
+     "total_return_pct": -9.45,
+     "max_drawdown_pct": 13.24,
+     "trades": 364,
+     "win_rate": 0.6071,
+     "expectancy_r": -0.01
+    },
+    {
+     "year": 2011,
+     "total_return_pct": -1.27,
+     "max_drawdown_pct": 12.37,
+     "trades": 309,
+     "win_rate": 0.5955,
+     "expectancy_r": 0.003
+    },
+    {
+     "year": 2012,
+     "total_return_pct": 1.14,
+     "max_drawdown_pct": 14.08,
+     "trades": 457,
+     "win_rate": 0.5864,
+     "expectancy_r": 0.004
+    },
+    {
+     "year": 2013,
+     "total_return_pct": 17.9,
+     "max_drawdown_pct": 6.98,
+     "trades": 518,
+     "win_rate": 0.6525,
+     "expectancy_r": 0.074
+    },
+    {
+     "year": 2014,
+     "total_return_pct": 9.64,
+     "max_drawdown_pct": 8.14,
+     "trades": 523,
+     "win_rate": 0.6195,
+     "expectancy_r": 0.038
+    },
+    {
+     "year": 2015,
+     "total_return_pct": -6.49,
+     "max_drawdown_pct": 12.07,
+     "trades": 369,
+     "win_rate": 0.5474,
+     "expectancy_r": -0.059
+    },
+    {
+     "year": 2016,
+     "total_return_pct": 0.18,
+     "max_drawdown_pct": 8.84,
+     "trades": 412,
+     "win_rate": 0.6117,
+     "expectancy_r": -0.001
+    },
+    {
+     "year": 2017,
+     "total_return_pct": 8.56,
+     "max_drawdown_pct": 4.99,
+     "trades": 544,
+     "win_rate": 0.6158,
+     "expectancy_r": 0.034
+    },
+    {
+     "year": 2018,
+     "total_return_pct": -7.16,
+     "max_drawdown_pct": 12.8,
+     "trades": 437,
+     "win_rate": 0.5973,
+     "expectancy_r": -0.023
+    },
+    {
+     "year": 2019,
+     "total_return_pct": 5.4,
+     "max_drawdown_pct": 10.1,
+     "trades": 460,
+     "win_rate": 0.6391,
+     "expectancy_r": 0.034
+    },
+    {
+     "year": 2020,
+     "total_return_pct": 17.72,
+     "max_drawdown_pct": 8.39,
+     "trades": 358,
+     "win_rate": 0.648,
+     "expectancy_r": 0.064
+    },
+    {
+     "year": 2021,
+     "total_return_pct": 10.57,
+     "max_drawdown_pct": 9.73,
+     "trades": 432,
+     "win_rate": 0.6227,
+     "expectancy_r": 0.023
+    },
+    {
+     "year": 2022,
+     "total_return_pct": -14.04,
+     "max_drawdown_pct": 14.35,
+     "trades": 101,
+     "win_rate": 0.4851,
+     "expectancy_r": -0.213
+    },
+    {
+     "year": 2023,
+     "total_return_pct": 4.85,
+     "max_drawdown_pct": 8.89,
+     "trades": 361,
+     "win_rate": 0.6177,
+     "expectancy_r": 0.017
+    },
+    {
+     "year": 2024,
+     "total_return_pct": -3.99,
+     "max_drawdown_pct": 13.92,
+     "trades": 438,
+     "win_rate": 0.6142,
+     "expectancy_r": -0.008
+    },
+    {
+     "year": 2025,
+     "total_return_pct": -5.16,
+     "max_drawdown_pct": 16.62,
+     "trades": 328,
+     "win_rate": 0.5762,
+     "expectancy_r": -0.021
+    },
+    {
+     "year": 2026,
+     "total_return_pct": -4.34,
+     "max_drawdown_pct": 13.31,
+     "trades": 361,
+     "win_rate": 0.5596,
+     "expectancy_r": -0.02
+    }
+   ],
+   "by_setup": {
+    "pullback": {
+     "trades": 8019,
+     "win_rate": 0.613,
+     "avg_win": 282.12,
+     "avg_loss": -428.06,
+     "profit_factor": 1.044,
+     "expectancy_r": 0.016,
+     "avg_days": 3.8
+    }
+   },
+   "by_regime": {
+    "bull": {
+     "trades": 7889,
+     "win_rate": 0.615,
+     "avg_win": 281.44,
+     "avg_loss": -422.82,
+     "profit_factor": 1.063,
+     "expectancy_r": 0.019,
+     "avg_days": 3.8
+    },
+    "bear": {
+     "trades": 130,
+     "win_rate": 0.4923,
+     "avg_win": 333.47,
+     "avg_loss": -669.58,
+     "profit_factor": 0.483,
+     "expectancy_r": -0.148,
+     "avg_days": 5.5
+    }
+   },
+   "by_volatility": {
+    "low": {
+     "trades": 7506,
+     "win_rate": 0.6104,
+     "avg_win": 277.08,
+     "avg_loss": -418.01,
+     "profit_factor": 1.039,
+     "expectancy_r": 0.015,
+     "avg_days": 3.8
+    },
+    "high": {
+     "trades": 513,
+     "win_rate": 0.6511,
+     "avg_win": 351.2,
+     "avg_loss": -592.31,
+     "profit_factor": 1.106,
+     "expectancy_r": 0.037,
+     "avg_days": 4.3
+    }
+   },
+   "by_sector": {
+    "Communication Services": {
+     "trades": 239,
+     "win_rate": 0.6276,
+     "avg_win": 372.11,
+     "avg_loss": -470.86,
+     "profit_factor": 1.332,
+     "expectancy_r": 0.077,
+     "avg_days": 3.9
+    },
+    "Consumer Discretionary": {
+     "trades": 749,
+     "win_rate": 0.6008,
+     "avg_win": 326.13,
+     "avg_loss": -473.66,
+     "profit_factor": 1.036,
+     "expectancy_r": 0.013,
+     "avg_days": 3.8
+    },
+    "Consumer Staples": {
+     "trades": 476,
+     "win_rate": 0.6008,
+     "avg_win": 239.69,
+     "avg_loss": -360.23,
+     "profit_factor": 1.002,
+     "expectancy_r": 0.015,
+     "avg_days": 4.2
+    },
+    "Energy": {
+     "trades": 334,
+     "win_rate": 0.5988,
+     "avg_win": 318.78,
+     "avg_loss": -602.59,
+     "profit_factor": 0.79,
+     "expectancy_r": -0.039,
+     "avg_days": 4.4
+    },
+    "Financials": {
+     "trades": 632,
+     "win_rate": 0.6139,
+     "avg_win": 249.09,
+     "avg_loss": -378.97,
+     "profit_factor": 1.045,
+     "expectancy_r": 0.023,
+     "avg_days": 3.5
+    },
+    "Health Care": {
+     "trades": 868,
+     "win_rate": 0.6152,
+     "avg_win": 280.12,
+     "avg_loss": -430.37,
+     "profit_factor": 1.041,
+     "expectancy_r": 0.009,
+     "avg_days": 4.0
+    },
+    "Industrials": {
+     "trades": 760,
+     "win_rate": 0.6263,
+     "avg_win": 283.57,
+     "avg_loss": -409.98,
+     "profit_factor": 1.159,
+     "expectancy_r": 0.036,
+     "avg_days": 3.6
+    },
+    "Information Technology": {
+     "trades": 951,
+     "win_rate": 0.613,
+     "avg_win": 359.7,
+     "avg_loss": -569.08,
+     "profit_factor": 1.001,
+     "expectancy_r": 0.009,
+     "avg_days": 3.8
+    },
+    "Materials": {
+     "trades": 277,
+     "win_rate": 0.6282,
+     "avg_win": 355.16,
+     "avg_loss": -522.22,
+     "profit_factor": 1.149,
+     "expectancy_r": 0.028,
+     "avg_days": 3.6
+    },
+    "Real Estate": {
+     "trades": 270,
+     "win_rate": 0.6296,
+     "avg_win": 260.74,
+     "avg_loss": -382.99,
+     "profit_factor": 1.157,
+     "expectancy_r": 0.019,
+     "avg_days": 3.6
+    },
+    "Unknown": {
+     "trades": 2144,
+     "win_rate": 0.6096,
+     "avg_win": 240.31,
+     "avg_loss": -358.7,
+     "profit_factor": 1.046,
+     "expectancy_r": 0.016,
+     "avg_days": 3.9
+    },
+    "Utilities": {
+     "trades": 319,
+     "win_rate": 0.6207,
+     "avg_win": 206.54,
+     "avg_loss": -340.31,
+     "profit_factor": 0.993,
+     "expectancy_r": 0.007,
+     "avg_days": 3.6
+    }
+   },
+   "exit_reasons": {
+    "stop": 1105,
+    "target": 0,
+    "time": 846,
+    "signal": 6068
+   }
+  },
+  "V10 trend exits, 20 positions \u00d7 0.5% risk": {
+   "cagr_pct": 3.11,
+   "total_return_pct": 95.7,
+   "max_drawdown_pct": 25.17,
+   "sharpe": 0.311,
+   "trades": 3834,
+   "win_rate": 0.5008,
+   "profit_factor": 1.123,
+   "expectancy_r": 0.06,
+   "in_sample": {
+    "start": "2005-01-03",
+    "end": "2018-12-31",
+    "start_equity": 100000.0,
+    "end_equity": 145578.96,
+    "total_return_pct": 45.58,
+    "cagr_pct": 2.72,
+    "max_drawdown_pct": 24.24,
+    "sharpe": 0.286,
+    "trades": 2418,
+    "win_rate": 0.5021,
+    "avg_win": 324.11,
+    "avg_loss": -293.05,
+    "profit_factor": 1.115,
+    "expectancy_r": 0.067,
+    "avg_days": 20.7
+   },
+   "oos": {
+    "start": "2019-01-02",
+    "end": "2026-12-08",
+    "start_equity": 145105.03,
+    "end_equity": 195700.93,
+    "total_return_pct": 34.87,
+    "cagr_pct": 3.84,
+    "max_drawdown_pct": 25.17,
+    "sharpe": 0.357,
+    "trades": 1416,
+    "win_rate": 0.4986,
+    "avg_win": 596.3,
+    "avg_loss": -524.4,
+    "profit_factor": 1.131,
+    "expectancy_r": 0.049,
+    "avg_days": 18.6
+   },
+   "walk_forward": [
+    {
+     "year": 2005,
+     "total_return_pct": 2.99,
+     "max_drawdown_pct": 3.08,
+     "trades": 26,
+     "win_rate": 0.5385,
+     "expectancy_r": 0.102
+    },
+    {
+     "year": 2006,
+     "total_return_pct": -1.37,
+     "max_drawdown_pct": 12.36,
+     "trades": 236,
+     "win_rate": 0.5169,
+     "expectancy_r": 0.03
+    },
+    {
+     "year": 2007,
+     "total_return_pct": 9.65,
+     "max_drawdown_pct": 10.23,
+     "trades": 216,
+     "win_rate": 0.4722,
+     "expectancy_r": 0.07
+    },
+    {
+     "year": 2008,
+     "total_return_pct": -10.73,
+     "max_drawdown_pct": 11.13,
+     "trades": 39,
+     "win_rate": 0.2564,
+     "expectancy_r": -0.19
+    },
+    {
+     "year": 2009,
+     "total_return_pct": 14.7,
+     "max_drawdown_pct": 8.32,
+     "trades": 132,
+     "win_rate": 0.5909,
+     "expectancy_r": 0.071
+    },
+    {
+     "year": 2010,
+     "total_return_pct": 3.93,
+     "max_drawdown_pct": 18.27,
+     "trades": 162,
+     "win_rate": 0.4877,
+     "expectancy_r": 0.048
+    },
+    {
+     "year": 2011,
+     "total_return_pct": -7.81,
+     "max_drawdown_pct": 19.89,
+     "trades": 223,
+     "win_rate": 0.4798,
+     "expectancy_r": 0.116
+    },
+    {
+     "year": 2012,
+     "total_return_pct": 13.39,
+     "max_drawdown_pct": 8.39,
+     "trades": 145,
+     "win_rate": 0.5172,
+     "expectancy_r": 0.14
+    },
+    {
+     "year": 2013,
+     "total_return_pct": 15.97,
+     "max_drawdown_pct": 7.92,
+     "trades": 203,
+     "win_rate": 0.601,
+     "expectancy_r": 0.258
+    },
+    {
+     "year": 2014,
+     "total_return_pct": 7.02,
+     "max_drawdown_pct": 9.47,
+     "trades": 263,
+     "win_rate": 0.4905,
+     "expectancy_r": 0.07
+    },
+    {
+     "year": 2015,
+     "total_return_pct": -8.75,
+     "max_drawdown_pct": 13.53,
+     "trades": 182,
+     "win_rate": 0.4396,
+     "expectancy_r": -0.076
+    },
+    {
+     "year": 2016,
+     "total_return_pct": 2.95,
+     "max_drawdown_pct": 6.39,
+     "trades": 140,
+     "win_rate": 0.4643,
+     "expectancy_r": -0.111
+    },
+    {
+     "year": 2017,
+     "total_return_pct": 11.02,
+     "max_drawdown_pct": 6.3,
+     "trades": 222,
+     "win_rate": 0.5495,
+     "expectancy_r": 0.197
+    },
+    {
+     "year": 2018,
+     "total_return_pct": -11.81,
+     "max_drawdown_pct": 16.49,
+     "trades": 229,
+     "win_rate": 0.476,
+     "expectancy_r": -0.016
+    },
+    {
+     "year": 2019,
+     "total_return_pct": 10.62,
+     "max_drawdown_pct": 5.09,
+     "trades": 121,
+     "win_rate": 0.5372,
+     "expectancy_r": 0.033
+    },
+    {
+     "year": 2020,
+     "total_return_pct": 5.12,
+     "max_drawdown_pct": 15.03,
+     "trades": 98,
+     "win_rate": 0.4184,
+     "expectancy_r": -0.129
+    },
+    {
+     "year": 2021,
+     "total_return_pct": 27.89,
+     "max_drawdown_pct": 8.44,
+     "trades": 166,
+     "win_rate": 0.6145,
+     "expectancy_r": 0.445
+    },
+    {
+     "year": 2022,
+     "total_return_pct": -15.01,
+     "max_drawdown_pct": 15.01,
+     "trades": 114,
+     "win_rate": 0.3158,
+     "expectancy_r": -0.139
+    },
+    {
+     "year": 2023,
+     "total_return_pct": 6.74,
+     "max_drawdown_pct": 12.33,
+     "trades": 199,
+     "win_rate": 0.4774,
+     "expectancy_r": -0.068
+    },
+    {
+     "year": 2024,
+     "total_return_pct": 10.96,
+     "max_drawdown_pct": 9.69,
+     "trades": 197,
+     "win_rate": 0.5228,
+     "expectancy_r": 0.102
+    },
+    {
+     "year": 2025,
+     "total_return_pct": -8.86,
+     "max_drawdown_pct": 18.04,
+     "trades": 240,
+     "win_rate": 0.5167,
+     "expectancy_r": 0.029
+    },
+    {
+     "year": 2026,
+     "total_return_pct": 0.74,
+     "max_drawdown_pct": 16.65,
+     "trades": 281,
+     "win_rate": 0.4982,
+     "expectancy_r": 0.022
+    }
+   ],
+   "by_setup": {
+    "ema_trend": {
+     "trades": 380,
+     "win_rate": 0.35,
+     "avg_win": 1053.93,
+     "avg_loss": -341.48,
+     "profit_factor": 1.662,
+     "expectancy_r": 0.284,
+     "avg_days": 95.2
+    },
+    "breakout": {
+     "trades": 1532,
+     "win_rate": 0.3597,
+     "avg_win": 759.32,
+     "avg_loss": -412.88,
+     "profit_factor": 1.033,
+     "expectancy_r": 0.042,
+     "avg_days": 21.4
+    },
+    "pullback": {
+     "trades": 1922,
+     "win_rate": 0.6431,
+     "avg_win": 207.04,
+     "avg_loss": -343.7,
+     "profit_factor": 1.085,
+     "expectancy_r": 0.031,
+     "avg_days": 3.9
+    }
+   },
+   "by_regime": {
+    "bull": {
+     "trades": 3709,
+     "win_rate": 0.5061,
+     "avg_win": 424.15,
+     "avg_loss": -378.02,
+     "profit_factor": 1.15,
+     "expectancy_r": 0.067,
+     "avg_days": 19.9
+    },
+    "bear": {
+     "trades": 125,
+     "win_rate": 0.344,
+     "avg_win": 426.51,
+     "avg_loss": -397.76,
+     "profit_factor": 0.562,
+     "expectancy_r": -0.136,
+     "avg_days": 21.6
+    }
+   },
+   "by_volatility": {
+    "low": {
+     "trades": 3323,
+     "win_rate": 0.5047,
+     "avg_win": 400.52,
+     "avg_loss": -381.0,
+     "profit_factor": 1.071,
+     "expectancy_r": 0.047,
+     "avg_days": 17.1
+    },
+    "high": {
+     "trades": 511,
+     "win_rate": 0.4755,
+     "avg_win": 587.57,
+     "avg_loss": -365.8,
+     "profit_factor": 1.456,
+     "expectancy_r": 0.146,
+     "avg_days": 38.4
+    }
+   },
+   "by_sector": {
+    "Communication Services": {
+     "trades": 122,
+     "win_rate": 0.4754,
+     "avg_win": 553.43,
+     "avg_loss": -542.78,
+     "profit_factor": 0.924,
+     "expectancy_r": -0.034,
+     "avg_days": 22.5
+    },
+    "Consumer Discretionary": {
+     "trades": 354,
+     "win_rate": 0.4689,
+     "avg_win": 560.69,
+     "avg_loss": -438.41,
+     "profit_factor": 1.129,
+     "expectancy_r": 0.107,
+     "avg_days": 19.1
+    },
+    "Consumer Staples": {
+     "trades": 164,
+     "win_rate": 0.5122,
+     "avg_win": 452.9,
+     "avg_loss": -385.33,
+     "profit_factor": 1.234,
+     "expectancy_r": 0.169,
+     "avg_days": 32.8
+    },
+    "Energy": {
+     "trades": 168,
+     "win_rate": 0.5357,
+     "avg_win": 470.11,
+     "avg_loss": -413.91,
+     "profit_factor": 1.311,
+     "expectancy_r": 0.13,
+     "avg_days": 21.7
+    },
+    "Financials": {
+     "trades": 261,
+     "win_rate": 0.4521,
+     "avg_win": 389.06,
+     "avg_loss": -352.42,
+     "profit_factor": 0.911,
+     "expectancy_r": 0.019,
+     "avg_days": 23.3
+    },
+    "Health Care": {
+     "trades": 423,
+     "win_rate": 0.4775,
+     "avg_win": 344.58,
+     "avg_loss": -407.7,
+     "profit_factor": 0.773,
+     "expectancy_r": -0.069,
+     "avg_days": 16.4
+    },
+    "Industrials": {
+     "trades": 356,
+     "win_rate": 0.5281,
+     "avg_win": 481.86,
+     "avg_loss": -398.15,
+     "profit_factor": 1.354,
+     "expectancy_r": 0.11,
+     "avg_days": 25.4
+    },
+    "Information Technology": {
+     "trades": 615,
+     "win_rate": 0.5366,
+     "avg_win": 552.94,
+     "avg_loss": -446.68,
+     "profit_factor": 1.433,
+     "expectancy_r": 0.109,
+     "avg_days": 15.5
+    },
+    "Materials": {
+     "trades": 137,
+     "win_rate": 0.5328,
+     "avg_win": 494.71,
+     "avg_loss": -437.67,
+     "profit_factor": 1.289,
+     "expectancy_r": 0.176,
+     "avg_days": 23.8
+    },
+    "Real Estate": {
+     "trades": 84,
+     "win_rate": 0.4167,
+     "avg_win": 512.35,
+     "avg_loss": -355.18,
+     "profit_factor": 1.03,
+     "expectancy_r": 0.023,
+     "avg_days": 26.7
+    },
+    "Unknown": {
+     "trades": 1044,
+     "win_rate": 0.5029,
+     "avg_win": 273.12,
+     "avg_loss": -286.44,
+     "profit_factor": 0.965,
+     "expectancy_r": 0.031,
+     "avg_days": 17.1
+    },
+    "Utilities": {
+     "trades": 106,
+     "win_rate": 0.4811,
+     "avg_win": 449.51,
+     "avg_loss": -293.02,
+     "profit_factor": 1.422,
+     "expectancy_r": 0.077,
+     "avg_days": 27.7
+    }
+   },
+   "exit_reasons": {
+    "stop": 1856,
+    "target": 0,
+    "time": 199,
+    "signal": 1779
+   }
+  },
+  "V11 trend exits, 5 positions \u00d7 2% risk": {
+   "cagr_pct": 2.08,
+   "total_return_pct": 56.95,
+   "max_drawdown_pct": 29.85,
+   "sharpe": 0.228,
+   "trades": 1043,
+   "win_rate": 0.4995,
+   "profit_factor": 1.11,
+   "expectancy_r": 0.073,
+   "in_sample": {
+    "start": "2005-01-03",
+    "end": "2018-12-31",
+    "start_equity": 100000.0,
+    "end_equity": 126003.32,
+    "total_return_pct": 26.0,
+    "cagr_pct": 1.67,
+    "max_drawdown_pct": 29.85,
+    "sharpe": 0.198,
+    "trades": 661,
+    "win_rate": 0.5068,
+    "avg_win": 835.04,
+    "avg_loss": -789.75,
+    "profit_factor": 1.087,
+    "expectancy_r": 0.047,
+    "avg_days": 18.7
+   },
+   "oos": {
+    "start": "2019-01-02",
+    "end": "2026-12-08",
+    "start_equity": 125534.26,
+    "end_equity": 156945.64,
+    "total_return_pct": 25.02,
+    "cagr_pct": 2.86,
+    "max_drawdown_pct": 22.14,
+    "sharpe": 0.282,
+    "trades": 382,
+    "win_rate": 0.4869,
+    "avg_win": 1449.37,
+    "avg_loss": -1211.28,
+    "profit_factor": 1.136,
+    "expectancy_r": 0.117,
+    "avg_days": 17.6
+   },
+   "walk_forward": [
+    {
+     "year": 2005,
+     "total_return_pct": 0.76,
+     "max_drawdown_pct": 6.23,
+     "trades": 7,
+     "win_rate": 0.5714,
+     "expectancy_r": 0.11
+    },
+    {
+     "year": 2006,
+     "total_return_pct": -6.68,
+     "max_drawdown_pct": 19.39,
+     "trades": 81,
+     "win_rate": 0.4815,
+     "expectancy_r": -0.097
+    },
+    {
+     "year": 2007,
+     "total_return_pct": 8.74,
+     "max_drawdown_pct": 13.33,
+     "trades": 62,
+     "win_rate": 0.5161,
+     "expectancy_r": 0.27
+    },
+    {
+     "year": 2008,
+     "total_return_pct": -8.68,
+     "max_drawdown_pct": 8.68,
+     "trades": 10,
+     "win_rate": 0.1,
+     "expectancy_r": -0.734
+    },
+    {
+     "year": 2009,
+     "total_return_pct": 8.6,
+     "max_drawdown_pct": 7.9,
+     "trades": 55,
+     "win_rate": 0.6,
+     "expectancy_r": -0.008
+    },
+    {
+     "year": 2010,
+     "total_return_pct": -8.03,
+     "max_drawdown_pct": 22.19,
+     "trades": 57,
+     "win_rate": 0.4035,
+     "expectancy_r": 0.021
+    },
+    {
+     "year": 2011,
+     "total_return_pct": -7.08,
+     "max_drawdown_pct": 16.75,
+     "trades": 52,
+     "win_rate": 0.5,
+     "expectancy_r": -0.072
+    },
+    {
+     "year": 2012,
+     "total_return_pct": 23.14,
+     "max_drawdown_pct": 9.1,
+     "trades": 40,
+     "win_rate": 0.55,
+     "expectancy_r": 0.243
+    },
+    {
+     "year": 2013,
+     "total_return_pct": 11.4,
+     "max_drawdown_pct": 12.63,
+     "trades": 55,
+     "win_rate": 0.5636,
+     "expectancy_r": 0.227
+    },
+    {
+     "year": 2014,
+     "total_return_pct": 6.15,
+     "max_drawdown_pct": 9.84,
+     "trades": 59,
+     "win_rate": 0.5593,
+     "expectancy_r": 0.14
+    },
+    {
+     "year": 2015,
+     "total_return_pct": -7.54,
+     "max_drawdown_pct": 11.21,
+     "trades": 45,
+     "win_rate": 0.4889,
+     "expectancy_r": -0.117
+    },
+    {
+     "year": 2016,
+     "total_return_pct": 5.48,
+     "max_drawdown_pct": 7.53,
+     "trades": 37,
+     "win_rate": 0.4054,
+     "expectancy_r": -0.169
+    },
+    {
+     "year": 2017,
+     "total_return_pct": 2.34,
+     "max_drawdown_pct": 13.6,
+     "trades": 61,
+     "win_rate": 0.541,
+     "expectancy_r": 0.14
+    },
+    {
+     "year": 2018,
+     "total_return_pct": -3.19,
+     "max_drawdown_pct": 10.32,
+     "trades": 40,
+     "win_rate": 0.525,
+     "expectancy_r": 0.104
+    },
+    {
+     "year": 2019,
+     "total_return_pct": -2.98,
+     "max_drawdown_pct": 10.03,
+     "trades": 30,
+     "win_rate": 0.4667,
+     "expectancy_r": -0.106
+    },
+    {
+     "year": 2020,
+     "total_return_pct": -1.11,
+     "max_drawdown_pct": 14.97,
+     "trades": 45,
+     "win_rate": 0.3778,
+     "expectancy_r": -0.132
+    },
+    {
+     "year": 2021,
+     "total_return_pct": 18.23,
+     "max_drawdown_pct": 9.98,
+     "trades": 54,
+     "win_rate": 0.6481,
+     "expectancy_r": 0.64
+    },
+    {
+     "year": 2022,
+     "total_return_pct": -11.38,
+     "max_drawdown_pct": 13.36,
+     "trades": 26,
+     "win_rate": 0.2308,
+     "expectancy_r": -0.3
+    },
+    {
+     "year": 2023,
+     "total_return_pct": 15.29,
+     "max_drawdown_pct": 9.4,
+     "trades": 54,
+     "win_rate": 0.5,
+     "expectancy_r": 0.117
+    },
+    {
+     "year": 2024,
+     "total_return_pct": 17.03,
+     "max_drawdown_pct": 9.05,
+     "trades": 33,
+     "win_rate": 0.5758,
+     "expectancy_r": 0.413
+    },
+    {
+     "year": 2025,
+     "total_return_pct": 1.56,
+     "max_drawdown_pct": 15.95,
+     "trades": 69,
+     "win_rate": 0.5072,
+     "expectancy_r": 0.129
+    },
+    {
+     "year": 2026,
+     "total_return_pct": -7.98,
+     "max_drawdown_pct": 20.6,
+     "trades": 71,
+     "win_rate": 0.4648,
+     "expectancy_r": -0.023
+    }
+   ],
+   "by_setup": {
+    "ema_trend": {
+     "trades": 70,
+     "win_rate": 0.3429,
+     "avg_win": 4025.75,
+     "avg_loss": -1234.21,
+     "profit_factor": 1.702,
+     "expectancy_r": 0.354,
+     "avg_days": 99.8
+    },
+    "breakout": {
+     "trades": 451,
+     "win_rate": 0.3525,
+     "avg_win": 1702.64,
+     "avg_loss": -940.47,
+     "profit_factor": 0.986,
+     "expectancy_r": 0.063,
+     "avg_days": 22.4
+    },
+    "pullback": {
+     "trades": 522,
+     "win_rate": 0.6475,
+     "avg_win": 538.41,
+     "avg_loss": -888.47,
+     "profit_factor": 1.113,
+     "expectancy_r": 0.043,
+     "avg_days": 3.8
+    }
+   },
+   "by_regime": {
+    "bull": {
+     "trades": 1001,
+     "win_rate": 0.5055,
+     "avg_win": 1041.65,
+     "avg_loss": -938.18,
+     "profit_factor": 1.135,
+     "expectancy_r": 0.08,
+     "avg_days": 18.2
+    },
+    "bear": {
+     "trades": 42,
+     "win_rate": 0.3571,
+     "avg_win": 1483.14,
+     "avg_loss": -1128.55,
+     "profit_factor": 0.73,
+     "expectancy_r": -0.102,
+     "avg_days": 20.6
+    }
+   },
+   "by_volatility": {
+    "low": {
+     "trades": 896,
+     "win_rate": 0.5089,
+     "avg_win": 988.21,
+     "avg_loss": -948.62,
+     "profit_factor": 1.08,
+     "expectancy_r": 0.061,
+     "avg_days": 16.7
+    },
+    "high": {
+     "trades": 147,
+     "win_rate": 0.4422,
+     "avg_win": 1518.41,
+     "avg_loss": -944.84,
+     "profit_factor": 1.274,
+     "expectancy_r": 0.143,
+     "avg_days": 27.9
+    }
+   },
+   "by_sector": {
+    "Communication Services": {
+     "trades": 37,
+     "win_rate": 0.4865,
+     "avg_win": 981.94,
+     "avg_loss": -1000.52,
+     "profit_factor": 0.93,
+     "expectancy_r": -0.036,
+     "avg_days": 23.6
+    },
+    "Consumer Discretionary": {
+     "trades": 105,
+     "win_rate": 0.4667,
+     "avg_win": 999.74,
+     "avg_loss": -1187.68,
+     "profit_factor": 0.737,
+     "expectancy_r": -0.005,
+     "avg_days": 17.9
+    },
+    "Consumer Staples": {
+     "trades": 41,
+     "win_rate": 0.4146,
+     "avg_win": 1310.56,
+     "avg_loss": -877.92,
+     "profit_factor": 1.057,
+     "expectancy_r": 0.006,
+     "avg_days": 21.3
+    },
+    "Energy": {
+     "trades": 39,
+     "win_rate": 0.5385,
+     "avg_win": 554.97,
+     "avg_loss": -921.5,
+     "profit_factor": 0.703,
+     "expectancy_r": -0.037,
+     "avg_days": 12.3
+    },
+    "Financials": {
+     "trades": 56,
+     "win_rate": 0.4464,
+     "avg_win": 1659.09,
+     "avg_loss": -899.18,
+     "profit_factor": 1.488,
+     "expectancy_r": 0.163,
+     "avg_days": 30.8
+    },
+    "Health Care": {
+     "trades": 115,
+     "win_rate": 0.4783,
+     "avg_win": 795.71,
+     "avg_loss": -897.64,
+     "profit_factor": 0.813,
+     "expectancy_r": -0.126,
+     "avg_days": 19.3
+    },
+    "Industrials": {
+     "trades": 77,
+     "win_rate": 0.5455,
+     "avg_win": 1184.15,
+     "avg_loss": -1085.57,
+     "profit_factor": 1.309,
+     "expectancy_r": 0.031,
+     "avg_days": 24.0
+    },
+    "Information Technology": {
+     "trades": 188,
+     "win_rate": 0.5053,
+     "avg_win": 1315.97,
+     "avg_loss": -1120.11,
+     "profit_factor": 1.2,
+     "expectancy_r": 0.13,
+     "avg_days": 12.7
+    },
+    "Materials": {
+     "trades": 30,
+     "win_rate": 0.6,
+     "avg_win": 1650.51,
+     "avg_loss": -1390.26,
+     "profit_factor": 1.781,
+     "expectancy_r": 0.217,
+     "avg_days": 18.9
+    },
+    "Real Estate": {
+     "trades": 12,
+     "win_rate": 0.5,
+     "avg_win": 2652.65,
+     "avg_loss": -551.81,
+     "profit_factor": 4.807,
+     "expectancy_r": 0.571,
+     "avg_days": 45.3
+    },
+    "Unknown": {
+     "trades": 327,
+     "win_rate": 0.5138,
+     "avg_win": 792.25,
+     "avg_loss": -770.31,
+     "profit_factor": 1.087,
+     "expectancy_r": 0.114,
+     "avg_days": 16.3
+    },
+    "Utilities": {
+     "trades": 16,
+     "win_rate": 0.4375,
+     "avg_win": 1429.87,
+     "avg_loss": -591.18,
+     "profit_factor": 1.881,
+     "expectancy_r": 0.428,
+     "avg_days": 23.3
+    }
+   },
+   "exit_reasons": {
+    "stop": 528,
+    "target": 0,
+    "time": 60,
+    "signal": 455
+   }
+  },
+  "V4b trail 2\u00d7ATR, costs \u00d72": {
+   "cagr_pct": 2.46,
+   "max_drawdown_pct": 36.87,
+   "sharpe": 0.27,
+   "trades": 2623,
+   "expectancy_r": 0.039,
+   "in_sample": {
+    "start": "2005-01-03",
+    "end": "2018-12-31",
+    "start_equity": 100000.0,
+    "end_equity": 140370.34,
+    "total_return_pct": 40.37,
+    "cagr_pct": 2.45,
+    "max_drawdown_pct": 36.87,
+    "sharpe": 0.268,
+    "trades": 1704,
+    "win_rate": 0.4812,
+    "avg_win": 415.47,
+    "avg_loss": -346.5,
+    "profit_factor": 1.112,
+    "expectancy_r": 0.04,
+    "avg_days": 14.6
+   },
+   "oos": {
+    "start": "2019-01-02",
+    "end": "2026-12-08",
+    "start_equity": 139851.33,
+    "end_equity": 170329.7,
+    "total_return_pct": 21.79,
+    "cagr_pct": 2.52,
+    "max_drawdown_pct": 23.91,
+    "sharpe": 0.278,
+    "trades": 919,
+    "win_rate": 0.5005,
+    "avg_win": 699.53,
+    "avg_loss": -624.88,
+    "profit_factor": 1.122,
+    "expectancy_r": 0.036,
+    "avg_days": 12.6
+   },
+   "walk_forward": [
+    {
+     "year": 2005,
+     "total_return_pct": 2.88,
+     "max_drawdown_pct": 4.19,
+     "trades": 21,
+     "win_rate": 0.619,
+     "expectancy_r": 0.244
+    },
+    {
+     "year": 2006,
+     "total_return_pct": 2.54,
+     "max_drawdown_pct": 14.51,
+     "trades": 175,
+     "win_rate": 0.4629,
+     "expectancy_r": -0.015
+    },
+    {
+     "year": 2007,
+     "total_return_pct": -4.59,
+     "max_drawdown_pct": 18.39,
+     "trades": 186,
+     "win_rate": 0.4677,
+     "expectancy_r": 0.059
+    },
+    {
+     "year": 2008,
+     "total_return_pct": -8.94,
+     "max_drawdown_pct": 9.03,
+     "trades": 19,
+     "win_rate": 0.0,
+     "expectancy_r": -0.682
+    },
+    {
+     "year": 2009,
+     "total_return_pct": 14.13,
+     "max_drawdown_pct": 8.52,
+     "trades": 133,
+     "win_rate": 0.594,
+     "expectancy_r": 0.024
+    },
+    {
+     "year": 2010,
+     "total_return_pct": -7.15,
+     "max_drawdown_pct": 16.91,
+     "trades": 133,
+     "win_rate": 0.4436,
+     "expectancy_r": -0.025
+    },
+    {
+     "year": 2011,
+     "total_return_pct": -18.02,
+     "max_drawdown_pct": 22.29,
+     "trades": 160,
+     "win_rate": 0.4,
+     "expectancy_r": -0.133
+    },
+    {
+     "year": 2012,
+     "total_return_pct": 16.93,
+     "max_drawdown_pct": 7.44,
+     "trades": 70,
+     "win_rate": 0.4429,
+     "expectancy_r": 0.135
+    },
+    {
+     "year": 2013,
+     "total_return_pct": 21.84,
+     "max_drawdown_pct": 9.84,
+     "trades": 124,
+     "win_rate": 0.5484,
+     "expectancy_r": 0.254
+    },
+    {
+     "year": 2014,
+     "total_return_pct": 2.06,
+     "max_drawdown_pct": 6.63,
+     "trades": 150,
+     "win_rate": 0.4667,
+     "expectancy_r": 0.091
+    },
+    {
+     "year": 2015,
+     "total_return_pct": -3.54,
+     "max_drawdown_pct": 11.36,
+     "trades": 119,
+     "win_rate": 0.4706,
+     "expectancy_r": 0.03
+    },
+    {
+     "year": 2016,
+     "total_return_pct": 3.88,
+     "max_drawdown_pct": 7.36,
+     "trades": 121,
+     "win_rate": 0.4628,
+     "expectancy_r": -0.048
+    },
+    {
+     "year": 2017,
+     "total_return_pct": 15.89,
+     "max_drawdown_pct": 5.03,
+     "trades": 190,
+     "win_rate": 0.5737,
+     "expectancy_r": 0.166
+    },
+    {
+     "year": 2018,
+     "total_return_pct": 0.62,
+     "max_drawdown_pct": 13.9,
+     "trades": 103,
+     "win_rate": 0.4563,
+     "expectancy_r": 0.054
+    },
+    {
+     "year": 2019,
+     "total_return_pct": 6.57,
+     "max_drawdown_pct": 7.11,
+     "trades": 85,
+     "win_rate": 0.5412,
+     "expectancy_r": 0.042
+    },
+    {
+     "year": 2020,
+     "total_return_pct": -0.7,
+     "max_drawdown_pct": 12.39,
+     "trades": 80,
+     "win_rate": 0.4875,
+     "expectancy_r": -0.092
+    },
+    {
+     "year": 2021,
+     "total_return_pct": 24.52,
+     "max_drawdown_pct": 8.94,
+     "trades": 138,
+     "win_rate": 0.5942,
+     "expectancy_r": 0.29
+    },
+    {
+     "year": 2022,
+     "total_return_pct": -16.37,
+     "max_drawdown_pct": 16.38,
+     "trades": 64,
+     "win_rate": 0.2812,
+     "expectancy_r": -0.308
+    },
+    {
+     "year": 2023,
+     "total_return_pct": -0.15,
+     "max_drawdown_pct": 8.25,
+     "trades": 138,
+     "win_rate": 0.4493,
+     "expectancy_r": -0.096
+    },
+    {
+     "year": 2024,
+     "total_return_pct": 10.31,
+     "max_drawdown_pct": 6.55,
+     "trades": 91,
+     "win_rate": 0.4615,
+     "expectancy_r": 0.116
+    },
+    {
+     "year": 2025,
+     "total_return_pct": -14.85,
+     "max_drawdown_pct": 16.09,
+     "trades": 168,
+     "win_rate": 0.5179,
+     "expectancy_r": -0.002
+    },
+    {
+     "year": 2026,
+     "total_return_pct": 19.99,
+     "max_drawdown_pct": 10.51,
+     "trades": 155,
+     "win_rate": 0.5419,
+     "expectancy_r": 0.127
+    }
+   ],
+   "exit_reasons": {
+    "stop": 1293,
+    "target": 0,
+    "time": 118,
+    "signal": 1212
+   }
+  },
+  "V4c trail 1.5\u00d7ATR (neighbour)": {
+   "cagr_pct": 2.23,
+   "max_drawdown_pct": 25.89,
+   "sharpe": 0.258,
+   "trades": 3193,
+   "expectancy_r": 0.019,
+   "in_sample": {
+    "start": "2005-01-03",
+    "end": "2018-12-31",
+    "start_equity": 100000.0,
+    "end_equity": 139306.78,
+    "total_return_pct": 39.31,
+    "cagr_pct": 2.4,
+    "max_drawdown_pct": 25.73,
+    "sharpe": 0.273,
+    "trades": 2040,
+    "win_rate": 0.4877,
+    "avg_win": 350.88,
+    "avg_loss": -304.42,
+    "profit_factor": 1.097,
+    "expectancy_r": 0.022,
+    "avg_days": 11.6
+   },
+   "oos": {
+    "start": "2019-01-02",
+    "end": "2026-12-08",
+    "start_equity": 138496.61,
+    "end_equity": 162029.81,
+    "total_return_pct": 16.99,
+    "cagr_pct": 2.0,
+    "max_drawdown_pct": 25.89,
+    "sharpe": 0.239,
+    "trades": 1153,
+    "win_rate": 0.4892,
+    "avg_win": 592.07,
+    "avg_loss": -515.78,
+    "profit_factor": 1.099,
+    "expectancy_r": 0.012,
+    "avg_days": 10.0
+   },
+   "walk_forward": [
+    {
+     "year": 2005,
+     "total_return_pct": 0.08,
+     "max_drawdown_pct": 3.94,
+     "trades": 48,
+     "win_rate": 0.5208,
+     "expectancy_r": 0.009
+    },
+    {
+     "year": 2006,
+     "total_return_pct": -5.67,
+     "max_drawdown_pct": 13.97,
+     "trades": 235,
+     "win_rate": 0.4936,
+     "expectancy_r": -0.041
+    },
+    {
+     "year": 2007,
+     "total_return_pct": 1.27,
+     "max_drawdown_pct": 12.44,
+     "trades": 220,
+     "win_rate": 0.4682,
+     "expectancy_r": -0.022
+    },
+    {
+     "year": 2008,
+     "total_return_pct": -9.88,
+     "max_drawdown_pct": 10.18,
+     "trades": 22,
+     "win_rate": 0.2727,
+     "expectancy_r": -0.238
+    },
+    {
+     "year": 2009,
+     "total_return_pct": 12.42,
+     "max_drawdown_pct": 10.43,
+     "trades": 149,
+     "win_rate": 0.5168,
+     "expectancy_r": -0.002
+    },
+    {
+     "year": 2010,
+     "total_return_pct": -7.43,
+     "max_drawdown_pct": 17.3,
+     "trades": 146,
+     "win_rate": 0.4589,
+     "expectancy_r": 0.078
+    },
+    {
+     "year": 2011,
+     "total_return_pct": -8.69,
+     "max_drawdown_pct": 19.11,
+     "trades": 182,
+     "win_rate": 0.4396,
+     "expectancy_r": -0.021
+    },
+    {
+     "year": 2012,
+     "total_return_pct": 12.34,
+     "max_drawdown_pct": 6.29,
+     "trades": 85,
+     "win_rate": 0.4824,
+     "expectancy_r": 0.089
+    },
+    {
+     "year": 2013,
+     "total_return_pct": 25.68,
+     "max_drawdown_pct": 10.24,
+     "trades": 145,
+     "win_rate": 0.5793,
+     "expectancy_r": 0.214
+    },
+    {
+     "year": 2014,
+     "total_return_pct": 11.25,
+     "max_drawdown_pct": 5.9,
+     "trades": 177,
+     "win_rate": 0.5254,
+     "expectancy_r": 0.159
+    },
+    {
+     "year": 2015,
+     "total_return_pct": -0.62,
+     "max_drawdown_pct": 7.07,
+     "trades": 140,
+     "win_rate": 0.4214,
+     "expectancy_r": 0.012
+    },
+    {
+     "year": 2016,
+     "total_return_pct": 4.0,
+     "max_drawdown_pct": 6.43,
+     "trades": 137,
+     "win_rate": 0.5328,
+     "expectancy_r": -0.022
+    },
+    {
+     "year": 2017,
+     "total_return_pct": 8.52,
+     "max_drawdown_pct": 5.22,
+     "trades": 224,
+     "win_rate": 0.5268,
+     "expectancy_r": 0.042
+    },
+    {
+     "year": 2018,
+     "total_return_pct": -7.56,
+     "max_drawdown_pct": 12.69,
+     "trades": 130,
+     "win_rate": 0.4077,
+     "expectancy_r": -0.131
+    },
+    {
+     "year": 2019,
+     "total_return_pct": 8.12,
+     "max_drawdown_pct": 9.72,
+     "trades": 112,
+     "win_rate": 0.5089,
+     "expectancy_r": 0.012
+    },
+    {
+     "year": 2020,
+     "total_return_pct": 1.94,
+     "max_drawdown_pct": 11.21,
+     "trades": 100,
+     "win_rate": 0.46,
+     "expectancy_r": -0.043
+    },
+    {
+     "year": 2021,
+     "total_return_pct": 15.84,
+     "max_drawdown_pct": 10.19,
+     "trades": 190,
+     "win_rate": 0.5421,
+     "expectancy_r": 0.152
+    },
+    {
+     "year": 2022,
+     "total_return_pct": -15.52,
+     "max_drawdown_pct": 15.74,
+     "trades": 77,
+     "win_rate": 0.2597,
+     "expectancy_r": -0.302
+    },
+    {
+     "year": 2023,
+     "total_return_pct": 1.09,
+     "max_drawdown_pct": 8.43,
+     "trades": 152,
+     "win_rate": 0.4737,
+     "expectancy_r": -0.032
+    },
+    {
+     "year": 2024,
+     "total_return_pct": 3.14,
+     "max_drawdown_pct": 8.81,
+     "trades": 144,
+     "win_rate": 0.4583,
+     "expectancy_r": 0.002
+    },
+    {
+     "year": 2025,
+     "total_return_pct": -8.05,
+     "max_drawdown_pct": 14.65,
+     "trades": 195,
+     "win_rate": 0.5231,
+     "expectancy_r": -0.003
+    },
+    {
+     "year": 2026,
+     "total_return_pct": 14.45,
+     "max_drawdown_pct": 12.56,
+     "trades": 183,
+     "win_rate": 0.5355,
+     "expectancy_r": 0.087
+    }
+   ],
+   "exit_reasons": {
+    "stop": 1632,
+    "target": 0,
+    "time": 130,
+    "signal": 1431
+   }
+  }
+ },
+ "spy": {
+  "full": {
+   "cagr_pct": 10.51,
+   "max_drawdown_pct": 55.2,
+   "sharpe": 0.624
+  },
+  "is": {
+   "cagr_pct": 7.51,
+   "max_drawdown_pct": 55.2,
+   "sharpe": 0.481
+  },
+  "oos": {
+   "cagr_pct": 16.01,
+   "max_drawdown_pct": 33.7,
+   "sharpe": 0.867
+  }
+ },
+ "ema_stocks": {
+  "full": {
+   "cagr_pct": 8.51,
+   "max_drawdown_pct": 32.08,
+   "trades": 99
+  },
+  "is": {
+   "cagr_pct": 9.07,
+   "max_drawdown_pct": 32.08,
+   "trades": 74
+  },
+  "oos": {
+   "cagr_pct": 11.88,
+   "max_drawdown_pct": 27.45,
+   "trades": 41
+  }
+ },
+ "chosen": "V4 trend exits, trail 2\u00d7ATR",
+ "criteria": [
+  {
+   "criterion": "OOS Sharpe \u2265 0.70",
+   "pass": false,
+   "value": 0.422
+  },
+  {
+   "criterion": "OOS max drawdown \u2264 25%",
+   "pass": true,
+   "value": 21.58
+  },
+  {
+   "criterion": "OOS CAGR \u2265 6%",
+   "pass": false,
+   "value": 4.14
+  },
+  {
+   "criterion": "OOS CAGR/maxDD \u2265 SPY's",
+   "pass": false,
+   "value": 0.192
+  },
+  {
+   "criterion": "\u2265150 OOS trades",
+   "pass": true,
+   "value": 919
+  },
+  {
+   "criterion": "\u226560% positive years",
+   "pass": true,
+   "value": "16/22"
+  },
+  {
+   "criterion": "expectancy > 0 IS and OOS",
+   "pass": true,
+   "value": [
+    0.061,
+    0.054
+   ]
+  },
+  {
+   "criterion": "costs \u00d72: OOS CAGR > 0 and Sharpe \u2265 0.5",
+   "pass": false,
+   "value": [
+    2.52,
+    0.278
+   ]
+  },
+  {
+   "criterion": "neighbour parameters within \u00b150%",
+   "pass": false,
+   "value": 0.577
+  }
+ ],
+ "live_eligible": false
+}

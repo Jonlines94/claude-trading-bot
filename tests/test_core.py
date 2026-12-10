@@ -64,3 +64,25 @@ def test_freshness_rules():
     old = md.Frame("X", series(30).iloc[:-3], "t", "t", "1Day")
     assert md.freshness(old) == "stale" and md.tradeable(old)[0] is False
     assert md.freshness(None) == "missing"
+
+
+def test_timemachine_exit_modes_change_outcomes(monkeypatch):
+    """Exit settings must reach the simulated positions (regression: they were silently ignored)."""
+    import numpy as np
+    from engine.desk import timemachine as tm
+    from tests.fakes import series
+    uni = {"SPY": series(900, drift=0.001, seed=6)}
+    for k in range(8):
+        uni[f"S{k}"] = series(900, drift=0.0015, seed=20 + k)
+    masks = {k: np.ones(len(v), bool) for k, v in uni.items()}
+    monkeypatch.setattr("engine.stocks.load", lambda start=None: (uni, masks))
+    monkeypatch.setattr("engine.stocks.ETFS", {"SPY"})
+    trail = {"setups": {s: {"exit": "trail", "trail_atr": 3.0, "max_days": 500} for s in ("ema_trend", "breakout", "pullback")}}
+    tm._CACHE.clear()
+    a = tm.run(start="2000-01-01", record=False)
+    tm._CACHE.clear()
+    b = tm.run(start="2000-01-01", record=False, params=trail)
+    tm._CACHE.clear()
+    assert a["trades"] and b["trades"]
+    assert a["exit_reasons"]["target"] > 0          # fixed targets are hit in the default mode
+    assert b["exit_reasons"]["target"] == 0         # trailing mode has no fixed target

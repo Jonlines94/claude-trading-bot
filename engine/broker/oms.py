@@ -210,6 +210,14 @@ class OrderManager:
                 publish(E.ORDER_REJECTED, "execution", {"client_order_id": it.client_order_id, "reason": "duplicate order request prevented",
                                                         "existing_status": existing["status"]}, mode=self.mode, correlation_id=correlation_id)
                 return {"status": "duplicate", "order": existing}
+            if self.mode == "live" and it.side == "buy":
+                from ..desk.strategies import live_eligible
+                ok, why = live_eligible(it.strategy)
+                if not ok:
+                    self._update(it.client_order_id, status="risk_rejected", last_error=why)
+                    publish(E.RISK_REJECTED, "risk", {"client_order_id": it.client_order_id, "symbol": it.symbol, "reasons": [why]},
+                            mode=self.mode, correlation_id=correlation_id)
+                    return {"status": "risk_rejected", "reasons": [why]}
             set_state("risk", "ANALYSING", f"Checking {it.side} {it.qty} {it.symbol}", correlation_id)
             try:
                 ctx = self.context(it)

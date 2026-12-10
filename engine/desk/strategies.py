@@ -72,3 +72,25 @@ def approve(name: str, version: int, actor: str) -> dict:
     db.x("UPDATE strategies SET status='approved', approved_by=?, approved=? WHERE name=? AND version=?", (actor, time.time(), name, version))
     db.audit(actor, "strategy_approve", f"{name} v{version}", m)
     return active(name)
+
+
+# ---------------------------------------------------------------- live eligibility (docs/STRATEGY_CRITERIA.md)
+def live_eligible(name: str) -> tuple[bool, str]:
+    """A strategy may trade live only with an admin-recorded eligibility whose research run passed every
+    pre-registered criterion. Nothing grants this automatically."""
+    rec = (db.kv_get("live_eligibility", {}) or {}).get(name)
+    if not rec:
+        return False, f"strategy '{name}' has no passing live-eligibility record (docs/STRATEGY_CRITERIA.md)"
+    return True, f"eligible since {rec['approved']} by {rec['approved_by']}"
+
+
+def grant_live_eligibility(name: str, research: dict, actor: str) -> dict:
+    if not research.get("live_eligible"):
+        failed = [c["criterion"] for c in research.get("criteria", []) if c["pass"] is False]
+        raise ValueError("research run does not meet the criteria: " + "; ".join(failed))
+    rec = db.kv_get("live_eligibility", {}) or {}
+    rec[name] = {"approved_by": actor, "approved": time.strftime("%Y-%m-%d %H:%M"), "research": research.get("generated"),
+                 "variant": research.get("chosen")}
+    db.kv_set("live_eligibility", rec)
+    db.audit(actor, "live_eligibility_grant", name, rec[name])
+    return rec[name]

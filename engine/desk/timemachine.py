@@ -151,6 +151,7 @@ def run(setups: list[str] | None = None, start="2005-01-01", end: str | None = N
                 rps = p["stop_atr"] * float(row.atr14) if p.get("stop_atr") else float(row.close) * p["stop_pct"]
                 if rps > 0 and np.isfinite(rps):
                     pending.append({"symbol": s, "setup": k, "risk_ps": rps, "rr": p["target_r"], "max_days": p["max_days"],
+                                    "exit": p.get("exit", "target"), "trail_atr": p.get("trail_atr", 3.0),
                                     "score": float(row.rs63) if np.isfinite(row.rs63) else 0})
             pending.sort(key=lambda p: -p["score"])
             mv = sum(v["qty"] * close_at(k, d) for k, v in pos.items())
