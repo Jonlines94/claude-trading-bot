@@ -139,3 +139,80 @@ do it in paper mode first (section 14, step 1).
 See `docs/PLATFORM.md` → "Enabling live trading safely": paper first; live keys in the environment; set the live
 capital limit and loss limits; switch to live (starts disarmed); reconcile clean; type `ARM LIVE ####`; arming expires
 at the close, on restart, on disarm or kill switch.
+
+---
+
+# Second pass (review of PR #1)
+
+## Issues found and fixed
+
+| # | Issue | Severity | Fix | Test |
+|---|---|---|---|---|
+| 1 | `reconcile()` set broker state "ok" despite position mismatches or unknown broker orders | Critical | One state setter (`_set_state`); any difference → `blocked`, uncertain order → `uncertain`, connectivity/reconcile failure → `unavailable`/`blocked`; every non-ok state disarms live; only a clean reconciliation sets `ok` and it never re-arms | `test_reconciliation_safety.py` (scenarios 1–5 + arming refusal) |
+| 2 | Position drift between reconciliations went unnoticed | High | Every sync compares broker positions with recorded fills; a difference blocks immediately | `test_position_mismatch_detected_by_routine_sync` |
+| 3 | Alpaca fill retrieval read only the first 100 fills | Critical | Full pagination (`page_token` = last id), per-page retries, de-duplication, error instead of truncation; fill cursor advances only after a complete fetch | 5 tests incl. 357 fills, exact page multiple, transient and persistent failures, 430-fill outage recovery |
+| 4 | Capital allocation was only checked for orders labelled "entry" | High | Capital check on every buy | `test_capital_check_cannot_be_bypassed_by_purpose` |
+| 5 | Failed cancellations were silently ignored (kill switch, cancel-all, exit replacements) | High | `ORDER_CANCEL_FAILED` event, audit entry, alert; uncertain cancels block trading; exit planner keeps the old stop and stops | `test_failed_cancellation_is_reported` |
+| 6 | Kill switch semantics implicit | Medium | Response and audit state it explicitly: blocks entries and cancels open entry orders; **does not liquidate**; positions and protective stops stay | `test_kill_switch_does_not_sell_positions` |
+| 7 | Order status changes were not individually audited | Medium | Every broker-reported status/fill change written to the audit log | `test_order_state_changes_are_audited` |
+| 8 | Bracket child orders could be mistaken for unknown broker orders | Medium | Child order ids recorded from broker responses and excluded from "unknown order" checks | covered by reconciliation tests |
+| 9 | No strategy gate for live trading | High | Live buys require an admin-granted eligibility record from a research run that passes every pre-registered criterion; manual buys included | `test_live_refuses_strategies_without_eligibility`, `test_eligibility_cannot_be_granted_from_a_failing_run` |
+| 10 | Time machine ignored new exit settings (found during this pass) | Medium | Exit mode and trail width passed to positions | `test_timemachine_exit_modes_change_outcomes` |
+| 11 | Plant model forced a second full render pass (transmission) | Low (performance) | Transmission disabled on loaded models; lower-cost material tier on small/weak devices | visual check |
+
+## Real Alpaca paper validation
+
+**Not run.** No paper credentials are configured in this environment, and this environment cannot reach
+Alpaca. The opt-in suite is ready: `tests/integration/test_alpaca_paper.py` (authentication, account, buying
+power, positions, market data, limit order + cancel, duplicate client id recovery, bracket order, market fill +
+flatten during market hours, reconciliation, restart recovery; partial fills are not reproducible on paper and
+are skipped with a reason). Run with `python cli.py hq paper-validate` or the manual GitHub workflow
+"Alpaca paper validation" (repository secrets `ALPACA_PAPER_KEY_ID` / `ALPACA_PAPER_SECRET_KEY`). Live keys are
+stripped from the test environment and the suite asserts the paper endpoint.
+
+All Alpaca, SEC, FMP and House Clerk adapters remain **mock-tested only**.
+
+## Strategy performance (updated)
+
+Full write-up: `docs/STRATEGY_RESEARCH.md`; criteria fixed in advance: `docs/STRATEGY_CRITERIA.md`.
+
+* Benchmarks (2019 → latest, out of sample): SPY buy-and-hold 16.0%/yr, max drawdown 33.7%, Sharpe 0.87.
+  Existing EMA stock strategy (Trading 212 engine): 11.9%/yr, max drawdown 27.5%.
+* 12 variants + 2 stress/neighbour runs (exits, costs ×2/×3, single setups, sizing/concentration).
+  Selected on 2005–2018 data: trailing-exit variant (2×ATR) → OOS 4.1%/yr, max DD 21.6%, Sharpe 0.42.
+* **Verdict: no strategy is eligible for live trading** (fails 5 of 9 criteria). Breakout-only looked better out
+  of sample (7.5%/yr, Sharpe 0.84) but was among the worst in sample; adopting it now would be selecting on the
+  test period, so it is listed as a candidate for a new pre-registered test only.
+* The reporting method is unchanged from the first pass.
+
+## 3D headquarters (updated)
+
+* Licensed GLB furniture from the Khronos glTF sample library (CC-BY-4.0 / CC0 by Eric Chadwick, Fran Calvente,
+  Rico Cilliers): velvet and leather sofas, lounge chairs, damask boardroom chairs, plants, lamps. Compressed with
+  gltf-transform (meshopt + WebP ≤1024 px): 31.8 MB → 4.3 MB. Manifest with source and licence; credits on screen.
+* PBR: polished stone lobby with clear-coat, carpet normal maps, wood veneer desks, reflective glass, glass towers.
+* Video walls show real figures from the engine: account (floor 1), opportunities (2), positions/orders (3),
+  research (4), risk (5), system health (6).
+* Not achieved: **realistic human models.** No suitably licensed realistic people were available from the
+  sources reachable here; the people remain the built-in figures driven by real agent states. The manifest has
+  slots (`person`, `officeChair`, `desk`) for licensed GLBs you supply.
+* The scene still has no network code; agents animate only from reported states.
+
+## Regression
+
+* CI (GitHub Actions, commit `2fe55b1`): **71 passed, 8 skipped** (the paper suite, opt-in).
+* Original crypto engine: registry status and an end-to-end backtest on synthetic bars (automated test).
+* Trading 212 EMA strategy: `cli.py stocks-backtest` → 1998→now 9.98%/yr, worst drop 31.8% (unchanged).
+* Firm HQ: `cli.py firm status`, `/api/firm`, `/api/firm/full`, `/api/firm/runtime`, `/office`, `/floor`,
+  `/dashboard` (automated tests).
+* Meridian dashboard, 3D HQ and public preview: automated API tests + headless-browser checks (no JS errors).
+
+## Outstanding production risks
+
+1. External integrations unvalidated against real services (Alpaca, SEC, FMP, House Clerk) until the paper suite runs.
+2. No eligible strategy: the platform can paper-trade, but nothing should go live.
+3. Positions opened outside the platform block trading by design; there is no "adopt external position" flow yet.
+4. Polling (30 s) rather than Alpaca's trade-update stream: fill latency up to one sync interval.
+5. Single process + SQLite: fine for one operator; no high availability.
+6. Exit stop replacement is cancel-then-place: a brief window without a broker-side stop (failures are now reported and abort the replacement).
+7. Realistic human models require licensed assets from you.
