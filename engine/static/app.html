@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Meridian HQ · Control centre</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,500&display=swap" rel="stylesheet">
+<script src="/assets/auth.js"></script>
+<style>
+/* VOICE  an institutional trading desk: dense, exact, quiet; every number has its source
+   IDEA   a trading-floor operations console — status first, then what the firm is doing and why
+   PICTURE the overview's account figures and department status board; charts drawn from recorded data
+   COLOUR night slate #0b0f17 with blue accent #6aa8ff; green/amber/red only for status
+   TYPE   Newsreader for section titles, Inter tabular figures for data
+   LAYOUT top status bar; section nav; content grid; stacks on phones */
+:root{--bg:#0b0f17;--bg2:#0f1524;--card:#121a2b;--line:#233049;--ink:#e8edf6;--mute:#8e99b0;--ok:#3ad29f;--warn:#f2b84b;--bad:#ff5a4e;--acc:#6aa8ff;--vio:#b48cff}
+*{box-sizing:border-box;min-width:0}html,body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 Inter,system-ui,sans-serif;font-variant-numeric:tabular-nums}
+a{color:var(--acc)}button,input,select,textarea{font:inherit;color:inherit}
+.top{position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:10px 16px;background:#0b0f17ee;border-bottom:1px solid var(--line);backdrop-filter:blur(8px)}
+.brand{font:500 22px Newsreader,Georgia,serif;margin-right:6px}
+.pill{font:600 12px Inter;border:1px solid var(--line);border-radius:99px;padding:3px 9px;white-space:nowrap;background:var(--card)}
+.ok{color:#9ff0cf;border-color:#2c7a5f}.warn{color:#ffd98a;border-color:#7a5f22}.bad{color:#ffb3ab;border-color:#7a2b25}.muted{color:var(--mute)}
+.sp{flex:1}
+.wrap{display:grid;grid-template-columns:200px minmax(0,1fr);min-height:calc(100vh - 54px)}
+nav{border-right:1px solid var(--line);padding:12px 8px;position:sticky;top:54px;height:calc(100vh - 54px);overflow:auto}
+nav a{display:flex;align-items:center;gap:8px;padding:9px 12px;border-radius:9px;color:var(--ink);text-decoration:none;font-weight:500;min-height:40px}
+nav a.on{background:#18233d;color:#fff}nav a:hover{background:#141d33}
+main{padding:18px clamp(12px,2vw,26px);max-width:1500px}
+h1{font:500 32px/1.1 Newsreader,Georgia,serif;margin:2px 0 4px}h2{font:600 15px Inter;margin:0 0 10px}
+.sub{color:var(--mute);margin:0 0 16px}
+.grid{display:grid;gap:14px}.g2{grid-template-columns:repeat(2,minmax(0,1fr))}.g3{grid-template-columns:repeat(3,minmax(0,1fr))}.g6{grid-template-columns:repeat(6,minmax(0,1fr))}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;min-width:0}
+.kpi .l{font:600 11px Inter;letter-spacing:.05em;text-transform:uppercase;color:var(--mute)}.kpi .v{font:600 clamp(20px,2.2vw,26px)/1.2 Inter;margin-top:4px;white-space:nowrap}.kpi .s{color:var(--mute);font-size:12px}
+.scroll{overflow-x:auto}table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:left;padding:7px 8px;border-bottom:1px solid #1c2640;white-space:nowrap}
+th{font:600 11px Inter;letter-spacing:.04em;text-transform:uppercase;color:var(--mute)}td.n,th.n{text-align:right}tr.click{cursor:pointer}tr.click:hover td{background:#16203a}
+.btn{background:#18233d;border:1px solid var(--line);border-radius:9px;padding:8px 12px;cursor:pointer;font-weight:600;min-height:40px}.btn:hover{border-color:var(--acc)}
+.btn.pri{background:var(--acc);color:#071022;border-color:var(--acc)}.btn.danger{background:#3a1714;border-color:#7a2b25;color:#ffc7c0}
+input,select,textarea{background:#0e1420;border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:16px;min-height:40px}
+label{display:grid;gap:4px;font-size:12px;color:var(--mute)}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:end}
+.dept{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px}
+.ag{border:1px solid var(--line);border-radius:10px;padding:9px 10px;background:var(--bg2)}.ag b{display:flex;justify-content:space-between;gap:6px}.ag small{color:var(--mute);display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.s-IDLE{color:#aab3c5}.s-ANALYSING{color:var(--acc)}.s-RESEARCHING{color:var(--vio)}.s-TRADING{color:var(--ok)}.s-RISK_ALERT,.s-ERROR{color:var(--bad)}.s-OFFLINE{color:#6d7484}
+.st{font:700 11px Inter;border:1.5px solid currentColor;border-radius:99px;padding:1px 7px}
+.fig{position:relative;height:240px}.fig svg{position:absolute;inset:0;width:100%;height:100%}
+.drawer{position:fixed;top:0;right:0;bottom:0;width:min(560px,100%);background:#0f1627;border-left:1px solid var(--line);z-index:20;overflow:auto;padding:18px;display:none}
+.drawer.on{display:block}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#0b1120;border:1px solid var(--line);border-radius:8px;padding:10px;font-size:12px}
+.toast{position:fixed;bottom:14px;right:14px;z-index:30;display:grid;gap:8px}.toast div{background:#18233d;border:1px solid var(--line);border-radius:10px;padding:10px 12px;max-width:380px}
+.ticker{font-size:12px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:420px}
+iframe{width:100%;height:calc(100vh - 140px);border:1px solid var(--line);border-radius:12px;background:#0b0f17}
+.note{font-size:12px;color:var(--mute)}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+@media(max-width:980px){.g6{grid-template-columns:repeat(3,minmax(0,1fr))}.g3{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:760px){.wrap{grid-template-columns:minmax(0,1fr)}nav{position:static;height:auto;display:flex;overflow-x:auto;border-right:0;border-bottom:1px solid var(--line);padding:6px}nav a{flex:none}
+  .g6{grid-template-columns:repeat(2,minmax(0,1fr))}.g2{grid-template-columns:minmax(0,1fr)}.ticker{display:none}.top{position:static}.top .pill.muted{display:none}}
+</style>
+</head>
+<body>
+<header class="top">
+  <span class="brand">Meridian HQ</span>
+  <span class="pill" id="p-sys">System —</span><span class="pill" id="p-mkt">Market —</span><span class="pill" id="p-mode">Mode —</span>
+  <span class="ticker" id="ticker"></span>
+  <span class="sp"></span>
+  <a class="btn" href="/accounts">Accounts</a><a class="btn" href="/hq">Enter 3D HQ</a>
+  <span class="pill muted" id="p-user"></span>
+  <button class="btn" id="logout" type="button">Sign out</button>
+</header>
+<div class="wrap">
+  <nav id="nav"></nav>
+  <main id="main"><h1>Loading…</h1></main>
+</div>
+<div class="drawer" id="drawer" role="dialog" aria-modal="true"></div>
+<div class="toast" id="toast" aria-live="polite"></div>
+<script>
+{
+const $ = s => document.querySelector(s);
+const esc = v => String(v ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const usd = v => v == null || isNaN(v) ? "—" : (v < 0 ? "−$" : "$") + Math.abs(+v).toLocaleString("en-US", {maximumFractionDigits: 2, minimumFractionDigits: 2});
+const num = (v, d = 2) => v == null || isNaN(v) ? "—" : (+v).toLocaleString("en-US", {maximumFractionDigits: d});
+const pct = (v, d = 1) => v == null || isNaN(v) ? "—" : (+v).toFixed(d) + "%";
+const t = ts => ts ? new Date(ts * 1000).toLocaleString("en-US", {month: "short", day: "numeric", hour: "2-digit", minute: "2-digit", timeZone: "America/New_York"}) : "—";
+const SECTIONS = [["overview","Overview"],["accounts","Accounts · P&L"],["hq","3D Headquarters"],["scanner","Market Scanner"],["intel","AI Intelligence"],["trading","Trading"],["portfolio","Portfolio"],
+  ["strategies","Strategies"],["backtest","Backtesting"],["risk","Risk Management"],["performance","Performance"],["alerts","Alerts"],["settings","Settings"]];
+let ME = {role: "viewer"}, CUR = null, hqFrame = null;
+const api = async (path, opt = {}) => { const r = await fetch(path, opt); const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(j.detail || ("HTTP " + r.status)); return j; };
+const post = (path, body) => api(path, {method: "POST", body: JSON.stringify(body || {})});
+const toast = (m, bad) => { const d = document.createElement("div"); d.textContent = m; if (bad) d.style.borderColor = "#7a2b25"; $("#toast").appendChild(d); setTimeout(() => d.remove(), 6000); };
+const can = r => ({viewer: 0, trader: 1, admin: 2})[ME.role] >= ({viewer: 0, trader: 1, admin: 2})[r];
+const tbl = (cols, rows, opts = {}) => `<div class="scroll"><table><thead><tr>${cols.map(c => `<th class="${c.n ? "n" : ""}">${esc(c.h)}</th>`).join("")}</tr></thead><tbody>${
+  rows.length ? rows.map((r, i) => `<tr class="${opts.click ? "click" : ""}" data-i="${i}">${cols.map(c => `<td class="${c.n ? "n" : ""}">${c.f ? c.f(r) : esc(r[c.k])}</td>`).join("")}</tr>`).join("")
+  : `<tr><td colspan="${cols.length}" class="muted">${esc(opts.empty || "Nothing yet.")}</td></tr>`}</tbody></table></div>`;
+const st = s => { const c = /filled|accepted|approved|done|ok|healthy|planned/.test(s) ? "ok" : /reject|error|uncertain|offline|invalid/.test(s) ? "bad" : /waiting|partial|submitted|degraded|skipped/.test(s) ? "warn" : "muted"; return `<span class="st ${c}">${esc(s)}</span>`; };
+function line(svg, pts, key = "equity") {
+  const W = svg.clientWidth || 600, H = svg.clientHeight || 220; if (!pts.length) { svg.innerHTML = `<text x="12" y="24" fill="#8e99b0">No recorded data yet</text>`; return; }
+  const ys = pts.map(p => +p[key]), lo = Math.min(...ys), hi = Math.max(...ys), pad = 34;
+  const X = i => pad + i * (W - pad - 10) / Math.max(1, pts.length - 1), Y = v => H - 22 - (v - lo) / Math.max(1e-9, hi - lo) * (H - 40);
+  const d = ys.map((v, i) => (i ? "L" : "M") + X(i).toFixed(1) + " " + Y(v).toFixed(1)).join("");
+  svg.innerHTML = `<line x1="${pad}" x2="${W - 10}" y1="${H - 22}" y2="${H - 22}" stroke="#233049"/>
+    <text x="4" y="${Y(hi) + 4}" fill="#8e99b0" font-size="11">${num(hi, 0)}</text><text x="4" y="${Y(lo) + 4}" fill="#8e99b0" font-size="11">${num(lo, 0)}</text>
+    <path d="${d}" fill="none" stroke="#6aa8ff" stroke-width="2"/>
+    <text x="${pad}" y="${H - 6}" fill="#8e99b0" font-size="11">${esc(pts[0].t)}</text><text x="${W - 10}" y="${H - 6}" fill="#8e99b0" font-size="11" text-anchor="end">${esc(pts[pts.length - 1].t)}</text>`;
+}
+async function job(j, label) {
+  toast(label + " started");
+  for (let i = 0; i < 600; i++) { await new Promise(r => setTimeout(r, 1500)); const s = await api("/api/jobs/" + j.id);
+    if (s.status !== "running") { s.status === "done" ? toast(label + " finished") : toast(label + " failed: " + s.error, true); return s; } }
+}
+function drawer(html) { const d = $("#drawer"); d.innerHTML = `<button class="btn" id="dclose" type="button" style="float:right">Close</button>` + html; d.classList.add("on"); $("#dclose").onclick = () => d.classList.remove("on"); }
+
+// ---------------------------------------------------------------- sections
+const R = {};
+R.overview = async () => {
+  const [o, acc] = await Promise.all([api("/api/hq/overview"), api("/api/accounts").catch(() => null)]);
+  status(o.health.overall, o.market, o.execution);
+  const a = o.account || {}, c = o.capital || {};
+  const unavailable = a.unavailable ? `<p class="note bad">Broker unavailable: ${esc(a.error)}</p>` : "";
+  const SY = {USD: "$", USDT: "$", GBP: "£"}, m = (v, c, s) => v == null ? "—" : (v < 0 ? "−" : s && v > 0 ? "+" : "") + (SY[c] || "") + Math.abs(v).toLocaleString("en-GB", {maximumFractionDigits: 0});
+  const accStrip = acc && acc.totals.length ? `<div class="grid g3" style="margin-bottom:14px">${acc.totals.map(t => `<a class="card kpi" href="#accounts" style="text-decoration:none;color:inherit"><div class="l">${t.real_money ? "Real money" : "Paper / practice"} · ${esc(t.currency)}</div><div class="v">${m(t.value, t.currency)}</div>
+      <div class="s ${t.pl == null ? "" : t.pl >= 0 ? "ok" : "bad"}" style="border:0">${t.pl == null ? "P&L: set money put in" : (t.pl >= 0 ? "Profit " : "Loss ") + m(t.pl, t.currency, 1) + " (" + t.pl_pct.toFixed(1) + "%)"}</div></a>`).join("")}</div>` : "";
+  return accStrip + `<h1>Overview</h1><p class="sub">${esc(o.execution.broker.broker)} · ${esc(o.execution.mode)} account ${esc(a.account || "")} · market ${esc(o.market.state)} (${esc(o.market.timezone)})</p>${unavailable}
+  <div class="grid g6">${[["Account equity", usd(a.equity), a.currency], ["Buying power", usd(a.buying_power), ""], ["Daily P&L", usd(a.daily_pnl), "vs previous close"],
+    ["Open positions", o.positions.length, ""], ["Exposure", pct(c.exposure_pct), "of equity"], ["Risk budget left", usd(c.risk_budget_left), "of " + usd(c.risk_budget)]]
+    .map(k => `<div class="card kpi"><div class="l">${k[0]}</div><div class="v">${k[1]}</div><div class="s">${esc(k[2])}</div></div>`).join("")}</div>
+  <div class="grid g2" style="margin-top:14px">
+   <div class="card"><h2>Departments</h2><div class="dept">${o.departments.map(d => `<div class="ag"><b><span>${esc(d.agent.replace("_", " "))}</span><span class="s-${d.state}">${esc(d.state.replace("_", " "))}</span></b><small>${esc(d.department)} · floor ${d.floor}</small><small>${esc(d.task || d.responsibility)}</small></div>`).join("")}</div></div>
+   <div class="card"><h2>System status</h2>${tbl([{h: "Component", k: "k"}, {h: "Status", f: r => st(r.status)}, {h: "Detail", f: r => esc(r.note || r.error || r.freshness || r.provider || "")}],
+      Object.entries(o.health.components).map(([k, v]) => ({k: k.replace("_", " "), ...v})))}</div>
+  </div>
+  <div class="grid g2" style="margin-top:14px">
+   <div class="card"><h2>Active opportunities</h2>${oppTable(o.opportunities.slice(0, 8))}</div>
+   <div class="card"><h2>Recent trade activity</h2>${tbl([{h: "When", f: r => t(r.created)}, {h: "Symbol", k: "symbol"}, {h: "Side", k: "side"}, {h: "Qty", k: "qty", n: 1}, {h: "Status", f: r => st(r.status)}, {h: "Filled", f: r => r.filled_qty ? num(r.filled_qty, 0) + " @ " + num(r.filled_avg_price) : "—", n: 1}], o.recent_orders, {empty: "No orders yet."})}</div>
+  </div>
+  <div class="grid g2" style="margin-top:14px">
+   <div class="card"><h2>Open positions</h2>${posTable(o.positions)}</div>
+   <div class="card"><h2>Important alerts</h2>${tbl([{h: "When", f: r => t(r.ts)}, {h: "Level", f: r => st(r.level)}, {h: "Message", f: r => esc(r.message)}], o.alerts, {empty: "No alerts."})}</div>
+  </div>`;
+};
+const oppTable = rows => tbl([{h: "Ticker", k: "symbol"}, {h: "Company", f: r => esc((r.company || "").slice(0, 22))}, {h: "Price", f: r => num(r.price), n: 1}, {h: "Chg", f: r => pct(r.change_pct), n: 1},
+  {h: "Setup", k: "setup"}, {h: "Entry", f: r => num(r.evidence?.trigger ?? r.entry), n: 1}, {h: "Stop", f: r => num(r.stop), n: 1}, {h: "Targets", f: r => (r.targets || []).map(x => num(x)).join(" / ")},
+  {h: "R/R", f: r => num(r.rr, 1), n: 1}, {h: "Win rate (n)", f: r => r.confidence != null ? pct(r.confidence * 100, 0) + ` (${num(r.confidence_n, 0)})` : "—", n: 1},
+  {h: "Data", f: r => esc((r.provider || "") + " · " + String(r.data_asof || "").slice(0, 10))}], rows, {click: true, empty: "No setups in the latest scan."});
+const posTable = rows => tbl([{h: "Symbol", k: "symbol"}, {h: "Qty", k: "qty", n: 1}, {h: "Avg", f: r => num(r.avg_price), n: 1}, {h: "Last", f: r => num(r.market_price), n: 1},
+  {h: "Value", f: r => usd(r.value), n: 1}, {h: "Unrealised", f: r => usd(r.unrealised_pnl), n: 1}, {h: "Stop", f: r => num(r.stop), n: 1}, {h: "Sector", k: "sector"}], rows, {empty: "No open positions."});
+function bindOpps(rows) { document.querySelectorAll("tr.click").forEach(tr => tr.onclick = () => { const o = rows[+tr.dataset.i]; if (!o) return;
+  drawer(`<h1>${esc(o.symbol)} · ${esc(o.setup)}</h1><p class="sub">${esc(o.company)}</p><h2>Plan</h2><p>Entry above ${num(o.evidence?.trigger ?? o.entry)} · stop ${num(o.stop)} · targets ${(o.targets || []).join(" / ")}</p>
+   <h2>Measured confidence</h2><pre>${esc(JSON.stringify(o.evidence?.calibration, null, 1))}</pre><h2>Chart observations</h2><pre>${esc(JSON.stringify(o.evidence?.observations, null, 1))}</pre>
+   <h2>Indicators</h2><pre>${esc(JSON.stringify(o.indicators, null, 1))}</pre><h2>Data provenance</h2><pre>${esc(JSON.stringify(o.evidence?.data, null, 1))}</pre>`); }); }
+
+R.accounts = async () => `<h1>Accounts</h1><p class="sub">Every account the system manages: value now, money put in, profit or loss. <a href="/accounts">Open full screen</a> for a wall display.</p>
+  <iframe src="/accounts" title="Accounts" style="height:calc(100vh - 170px)"></iframe>`;
+R.hq = async () => `<h1>3D Headquarters</h1><p class="sub">Live state of every department. <a href="/hq">Open full screen</a></p><div id="hqhost"></div>`;
+R.scanner = async () => {
+  const [opps, scans] = await Promise.all([api("/api/scanner/opportunities?limit=60"), api("/api/scanner/scans")]);
+  setTimeout(() => bindOpps(opps));
+  const last = scans[0];
+  return `<h1>Market Scanner</h1><p class="sub">NYSE/NASDAQ S&P 500 members, daily bars. Confidence = historical share of profitable trades for the same setup (sample size shown), not a model's opinion.</p>
+  <div class="card"><h2>Scan criteria</h2><form id="scanf" class="row">
+   ${["ema_trend", "breakout", "pullback"].map(s => `<label><span>${s}</span><input type="checkbox" name="setup" value="${s}" checked></label>`).join("")}
+   <label>Min price<input name="min_price" type="number" value="5" step="0.5"></label><label>Min avg $ volume (M)<input name="vol" type="number" value="20"></label>
+   <label>Max results<input name="max" type="number" value="40"></label><label>RSI14 ≤ (custom)<input name="rsi" type="number" placeholder="e.g. 30"></label>
+   <label>Volume z ≥ (custom)<input name="vz" type="number" step="0.1" placeholder="e.g. 2"></label>
+   <label><span>Market regime filter</span><input type="checkbox" name="regime" checked></label>
+   <button class="btn pri" ${can("trader") ? "" : "disabled"}>Run scan</button></form>
+   <p class="note">Last scan: ${last ? `${t(last.finished)} · ${esc(last.provider)} · data ${esc(last.freshness)} · ${last.found} found` : "never"}${last && last.freshness !== "fresh" ? " — data not fresh: results are for research, trading is blocked" : ""}</p></div>
+  <div class="card" style="margin-top:14px"><h2>Opportunities</h2>${oppTable(opps)}</div>`;
+};
+R.intel = async () => {
+  const [ag, news, cg] = await Promise.all([api("/api/intel/agents"), api("/api/intel/news"), api("/api/intel/congress")]);
+  return `<h1>AI Intelligence</h1><p class="sub">Specialised agents with one job each. Decisions are rule-based and recorded; a language model, if configured, only writes summaries.</p>
+  <div class="card"><h2>Agents</h2>${tbl([{h: "Agent", k: "agent"}, {h: "Department", k: "department"}, {h: "State", f: r => `<span class="s-${r.state}">${esc(r.state)}</span>`}, {h: "Task", f: r => esc(r.task || "—")},
+    {h: "Runs", k: "runs", n: 1}, {h: "Failures", k: "failures", n: 1}, {h: "Last error", f: r => esc(r.last_error || "")}], ag.agents)}</div>
+  <div class="card" style="margin-top:14px"><h2>Recent agent decisions</h2>${tbl([{h: "When", f: r => t(r.started)}, {h: "Agent", k: "agent"}, {h: "Result", f: r => st(r.status === "ok" ? (r.outputs?.ok ? "pass" : "fail") : "error")},
+    {h: "Summary", f: r => esc((r.outputs?.summary || r.error || "").slice(0, 140))}, {h: "Secs", f: r => num(r.finished - r.started, 2), n: 1}], ag.runs.slice(0, 40))}</div>
+  <div class="grid g2" style="margin-top:14px">
+   <div class="card"><h2>News & filings <button class="btn" id="nref" type="button" ${can("trader") ? "" : "disabled"}>Refresh</button></h2>${tbl([{h: "Published", f: r => t(r.published)}, {h: "Tickers", f: r => esc((r.tickers || []).join(", "))},
+     {h: "Headline", f: r => `<a href="${esc(r.url)}" target="_blank" rel="noopener">${esc((r.headline || "").slice(0, 90))}</a>`}, {h: "Label", f: r => st(r.sentiment)}, {h: "Source", f: r => esc(r.source || r.provider)}], news.slice(0, 40), {empty: "No news stored. Needs Alpaca data keys and/or SEC_USER_AGENT."})}</div>
+   <div class="card"><h2>Congressional disclosures <button class="btn" id="cref" type="button" ${can("trader") ? "" : "disabled"}>Refresh</button></h2><p class="note warn">${esc(cg.note)}</p>${tbl([{h: "Filed", k: "filed_date"}, {h: "Traded", k: "tx_date"},
+     {h: "Delay", f: r => r.delay_days != null ? r.delay_days + " d" : "—", n: 1}, {h: "Member", k: "member"}, {h: "Ticker", f: r => esc(r.ticker || "—")}, {h: "Type", f: r => esc(r.tx_type || "—")},
+     {h: "Amount", f: r => r.amount_low ? usd(r.amount_low).replace(".00", "") + "–" + usd(r.amount_high).replace(".00", "") : "—"}, {h: "Source", f: r => r.url ? `<a href="${esc(r.url)}" target="_blank" rel="noopener">${esc(r.provider)}</a>` : esc(r.provider)}], cg.records.slice(0, 50), {empty: "No disclosures stored. Needs FMP_API_KEY (House Clerk index is free)."})}</div>
+  </div>`;
+};
+R.trading = async () => {
+  const [pr, or_, fi] = await Promise.all([api("/api/trading/proposals"), api("/api/trading/orders"), api("/api/trading/fills")]);
+  return `<h1>Trading</h1><p class="sub">Every order passes the risk manager and capital manager. Fills are recorded only from the broker.</p>
+  <div class="row" style="margin-bottom:14px">${can("trader") ? `<button class="btn pri" id="cyc" type="button">Run decision cycle</button><button class="btn" id="ent" type="button">Check waiting entries</button>
+   <button class="btn" id="exi" type="button">Review exits (no orders)</button><button class="btn" id="exa" type="button">Review exits and act</button><button class="btn" id="rec" type="button">Reconcile with broker</button>` : `<span class="note">Viewer role: read only.</span>`}</div>
+  <div class="card"><h2>Trade proposals</h2>${tbl([{h: "When", f: r => t(r.ts)}, {h: "Symbol", k: "symbol"}, {h: "Strategy", k: "strategy"}, {h: "Status", f: r => st(r.status)}, {h: "Entry", f: r => num(r.entry), n: 1},
+    {h: "Stop", f: r => num(r.stop), n: 1}, {h: "Target", f: r => num(r.target), n: 1}, {h: "Decision", f: r => esc((r.decision || "").slice(0, 110))}], pr, {click: true})}</div>
+  <div class="card" style="margin-top:14px"><h2>Orders</h2>${tbl([{h: "Created", f: r => t(r.created)}, {h: "Symbol", k: "symbol"}, {h: "Side", k: "side"}, {h: "Type", k: "type"}, {h: "Qty", k: "qty", n: 1},
+    {h: "Limit/stop", f: r => num(r.limit_price ?? r.stop_price), n: 1}, {h: "Status", f: r => st(r.status)}, {h: "Filled", f: r => r.filled_qty ? num(r.filled_qty, 0) + " @ " + num(r.filled_avg_price) : "—", n: 1},
+    {h: "Reason", f: r => esc((r.last_error || "").slice(0, 80))}, {h: "", f: r => /accepted|partially/.test(r.status) && can("trader") ? `<button class="btn" data-cancel="${esc(r.client_order_id)}" type="button">Cancel</button>` : ""}], or_)}</div>
+  <div class="card" style="margin-top:14px"><h2>Fills (from the broker)</h2>${tbl([{h: "When", f: r => t(r.ts)}, {h: "Symbol", k: "symbol"}, {h: "Side", k: "side"}, {h: "Qty", k: "qty", n: 1}, {h: "Price", f: r => num(r.price), n: 1}, {h: "Source", k: "source"}], fi)}</div>`;
+};
+R.portfolio = async () => {
+  const p = await api("/api/portfolio"), a = p.account || {}, c = p.capital || {};
+  return `<h1>Portfolio</h1><p class="sub">${esc(p.mode)} account ${esc(a.account || "")}</p>
+  <div class="grid g6">${[["Equity", usd(a.equity)], ["Cash", usd(a.cash)], ["Buying power", usd(a.buying_power)], ["Deployed", usd(c.allocated_total)], ["Open risk", usd(c.open_risk)], ["Pending buys", c.pending_buys ?? "—"]]
+    .map(k => `<div class="card kpi"><div class="l">${k[0]}</div><div class="v">${k[1]}</div></div>`).join("")}</div>
+  <div class="card" style="margin-top:14px"><h2>Positions</h2>${posTable(p.positions || [])}</div>
+  <div class="card" style="margin-top:14px"><h2>Capital by strategy</h2>${(c.strategies || []).map(s => `<div style="margin:10px 0"><div class="row" style="justify-content:space-between"><b>${esc(s.strategy)}</b><span class="note">${usd(s.used)} used of ${usd(s.allocated)} (${pct(s.weight * 100, 0)})</span></div>
+    <div style="height:8px;background:#1c2640;border-radius:8px;overflow:hidden"><div style="height:100%;width:${Math.min(100, s.allocated ? s.used / s.allocated * 100 : 0)}%;background:var(--acc)"></div></div></div>`).join("") || '<p class="note">Account unavailable.</p>'}</div>`;
+};
+R.strategies = async () => {
+  const s = await api("/api/strategies"), cal = s.calibration;
+  const crow = []; if (cal) for (const [k, b] of Object.entries(cal.table)) for (const [bk, e] of Object.entries(b)) crow.push({k, bk, ...e});
+  return `<h1>Strategies</h1><p class="sub">Versions trade only when approved. A candidate needs a walk-forward backtest at least as good out of sample, then an admin's approval.</p>
+  <div class="card"><h2>Versions</h2>${tbl([{h: "Strategy", k: "name"}, {h: "Version", k: "version", n: 1}, {h: "Status", f: r => st(r.status)}, {h: "Parameters", f: r => esc(JSON.stringify(r.params))},
+    {h: "OOS expectancy", f: r => num(r.metrics?.oos?.expectancy_r, 3), n: 1}, {h: "Notes", f: r => esc((r.notes || "").slice(0, 70))},
+    {h: "", f: r => (r.status === "candidate" && can("trader") ? `<button class="btn" data-test="${esc(r.name)}|${r.version}" type="button">Backtest</button>` : "") + (r.status === "tested" && can("admin") ? `<button class="btn pri" data-approve="${esc(r.name)}|${r.version}" type="button">Approve</button>` : "")}], s.versions)}
+   ${can("trader") ? `<form id="propf" class="row" style="margin-top:12px"><label>Strategy<select name="n">${["ema_trend", "breakout", "pullback"].map(x => `<option>${x}</option>`).join("")}</select></label>
+   <label>Parameter changes (JSON)<input name="p" placeholder='{"target_r": 2.5}' size="28"></label><label>Why<input name="w" size="30"></label><button class="btn" >Propose candidate</button></form>` : ""}</div>
+  <div class="card" style="margin-top:14px"><h2>Measured signal history</h2><p class="note">${cal ? esc(`${cal.universe}; in-sample ${cal.start}→${cal.split}, out-of-sample ${cal.split}→${cal.end}. ${cal.definition}.`) : "Not built: python cli.py calibrate"}</p>
+   ${tbl([{h: "Setup", k: "k"}, {h: "Bucket", k: "bk"}, {h: "IS trades", f: r => num(r.in_sample.n, 0), n: 1}, {h: "IS win rate", f: r => pct(r.in_sample.win_rate * 100), n: 1}, {h: "IS exp. R", f: r => num(r.in_sample.avg_r, 3), n: 1},
+     {h: "OOS trades", f: r => num(r.out_of_sample.n, 0), n: 1}, {h: "OOS win rate", f: r => pct(r.out_of_sample.win_rate * 100), n: 1}, {h: "OOS exp. R", f: r => num(r.out_of_sample.avg_r, 3), n: 1}], crow)}</div>`;
+};
+R.backtest = async () => {
+  const h = await api("/api/backtest/history");
+  return `<h1>Backtesting · Time Machine</h1><p class="sub">Point-in-time S&P 500 (delisted names included), signals at the close, orders at the next open, stop-first fills, commission and slippage, live risk limits.</p>
+  <div class="card"><form id="btf" class="row">${["ema_trend", "breakout", "pullback"].map(s => `<label><span>${s}</span><input type="checkbox" name="setup" value="${s}" checked></label>`).join("")}
+   <label>Start<input name="start" type="date" value="2005-01-01"></label><label>End<input name="end" type="date"></label><label>Out-of-sample from<input name="split" type="date" value="2019-01-01"></label>
+   <label>Commission $/share<input name="c" type="number" step="0.001" value="0.005"></label><label>Slippage bps<input name="s" type="number" value="5"></label>
+   <button class="btn pri" ${can("trader") ? "" : "disabled"}>Run backtest</button></form><p class="note">Takes about a minute for the full history.</p></div>
+  <div id="btres"></div>
+  <div class="card" style="margin-top:14px"><h2>History</h2>${tbl([{h: "When", f: r => t(r.ts)}, {h: "Strategies", k: "strategy"}, {h: "Period", k: "period"}, {h: "Return", f: r => pct(r.metrics.total_return_pct), n: 1},
+    {h: "CAGR", f: r => pct(r.metrics.cagr_pct), n: 1}, {h: "Max DD", f: r => pct(r.metrics.max_drawdown_pct), n: 1}, {h: "Sharpe", f: r => num(r.metrics.sharpe), n: 1}, {h: "Trades", f: r => num(r.metrics.trades, 0), n: 1},
+    {h: "OOS CAGR", f: r => pct(r.metrics.oos?.cagr_pct), n: 1}], h, {click: true, empty: "No backtests yet."})}</div>`;
+};
+async function showBt(id) {
+  const b = await api("/api/backtest/" + id), m = b.metrics;
+  $("#btres").innerHTML = `<div class="card" style="margin-top:14px"><h2>${esc(b.strategy)} · ${esc(b.period)}</h2>
+   <div class="grid g6">${[["Total return", pct(m.total_return_pct)], ["CAGR", pct(m.cagr_pct)], ["Max drawdown", pct(m.max_drawdown_pct)], ["Sharpe", num(m.sharpe)], ["Win rate", pct(m.win_rate * 100)], ["Profit factor", num(m.profit_factor)],
+     ["Trades", num(m.trades, 0)], ["Avg win", usd(m.avg_win)], ["Avg loss", usd(m.avg_loss)], ["Expectancy", num(m.expectancy_r, 3) + " R"], ["IS CAGR", pct(m.in_sample?.cagr_pct)], ["OOS CAGR", pct(m.oos?.cagr_pct)]]
+     .map(k => `<div class="kpi"><div class="l">${k[0]}</div><div class="v" style="font-size:20px">${k[1]}</div></div>`).join("")}</div>
+   <div class="fig"><svg id="btsvg"></svg></div>
+   <h2>Walk-forward by year</h2>${tbl([{h: "Year", k: "year"}, {h: "Return", f: r => pct(r.total_return_pct), n: 1}, {h: "Max DD", f: r => pct(r.max_drawdown_pct), n: 1}, {h: "Trades", f: r => num(r.trades, 0), n: 1}, {h: "Win rate", f: r => pct((r.win_rate || 0) * 100), n: 1}], m.walk_forward || [])}
+   <h2 style="margin-top:12px">By setup</h2>${tbl([{h: "Setup", k: "k"}, {h: "Trades", f: r => num(r.trades, 0), n: 1}, {h: "Win rate", f: r => pct((r.win_rate || 0) * 100), n: 1}, {h: "Profit factor", f: r => num(r.profit_factor), n: 1}, {h: "Expectancy R", f: r => num(r.expectancy_r, 3), n: 1}],
+     Object.entries(m.by_setup || {}).map(([k, v]) => ({k, ...v})))}<p class="note">${esc(JSON.stringify(m.assumptions))}</p></div>`;
+  line($("#btsvg"), b.equity || []);
+}
+R.risk = async () => {
+  const r = await api("/api/risk"), L = r.limits, ex = r.execution;
+  const names = {risk_per_trade_pct: "Max risk per trade (% equity)", max_position_pct: "Max position (% equity)", max_positions: "Max open positions", max_gross_exposure_pct: "Max gross exposure (%)",
+    max_sector_pct: "Max per sector (%)", max_correlated: "Max correlated positions", correlation_threshold: "Correlation threshold", daily_loss_limit_pct: "Daily loss limit (%)", max_drawdown_pct: "Drawdown halt (%)",
+    min_rr: "Minimum reward/risk", max_price_deviation_pct: "Max limit distance from market (%)", min_price: "Minimum share price ($)", min_avg_dollar_volume: "Minimum avg $ volume", max_order_notional: "Max order value ($)", live_capital_limit: "Live capital limit ($)"};
+  return `<h1>Risk Management</h1><p class="sub">Independent and rule-based. The risk manager can veto any order, including the AI's. Limits are enforced in code.</p>
+  <div class="grid g3"><div class="card kpi"><div class="l">Kill switch</div><div class="v ${ex.kill_switch ? "bad" : "ok"}">${ex.kill_switch ? "ON — entries blocked" : "Off"}</div>
+     ${can("admin") ? `<button class="btn ${ex.kill_switch ? "" : "danger"}" id="kill" type="button" style="margin-top:8px">${ex.kill_switch ? "Turn off" : "Stop all new trading"}</button>` : ""}</div>
+   <div class="card kpi"><div class="l">Broker state</div><div class="v ${ex.broker_state === "ok" ? "ok" : "warn"}">${esc(ex.broker_state)}</div><div class="s">orders refused unless "ok"</div></div>
+   <div class="card kpi"><div class="l">Drawdown from peak</div><div class="v">${pct(r.drawdown_pct)}</div><div class="s">halt at ${pct(L.max_drawdown_pct, 0)}</div></div></div>
+  <div class="card" style="margin-top:14px"><h2>Limits</h2>${tbl([{h: "Limit", f: x => esc(names[x.k] || x.k)}, {h: "Value", f: x => can("admin") ? `<input data-lim="${esc(x.k)}" value="${esc(x.v)}" size="10" inputmode="decimal">` : esc(x.v), n: 1}],
+    Object.entries(L).map(([k, v]) => ({k, v})))}${can("admin") ? `<button class="btn pri" id="savelim" type="button" style="margin-top:10px">Save changed limits</button>` : ""}</div>
+  <div class="card" style="margin-top:14px"><h2>Recent rejections</h2>${tbl([{h: "When", f: x => t(x.created)}, {h: "Symbol", k: "symbol"}, {h: "Status", f: x => st(x.status)}, {h: "Reason", f: x => esc(x.last_error)}], r.rejections, {empty: "No rejections."})}</div>`;
+};
+R.performance = async () => {
+  const mode = sessionStorage.getItem("perfmode") || "";
+  const p = await api("/api/performance" + (mode ? "?mode=" + mode : ""));
+  setTimeout(() => line($("#eqsvg"), p.equity_curve || []));
+  return `<h1>Performance</h1><p class="sub">From recorded broker fills and equity snapshots only. <b>${esc(p.label)}</b> — modes are never mixed.</p>
+  <div class="row" style="margin-bottom:12px">${["simulated", "paper", "live"].map(m => `<button class="btn ${p.mode === m ? "pri" : ""}" data-pm="${m}" type="button">${m}</button>`).join("")}</div>
+  <div class="grid g6">${[["Realised P&L", usd(p.realised_pnl)], ["Unrealised P&L", usd(p.unrealised_pnl)], ["Total return", pct(p.total_return_pct, 2)], ["Win rate", p.win_rate != null ? pct(p.win_rate * 100) : "—"],
+    ["Max drawdown", pct(p.max_drawdown_pct, 2)], ["Trades", p.trades ?? 0], ["Avg return/trade", pct(p.avg_return_pct, 2)], ["Profit factor", num(p.profit_factor)], ["Avg days held", num(p.avg_days_held, 1)],
+    ["Sharpe", num(p.sharpe)], ["Avg slippage", p.execution_quality ? num(p.execution_quality.avg_slippage_bps, 1) + " bps" : "—"], ["Loss rate", p.loss_rate != null ? pct(p.loss_rate * 100) : "—"]]
+    .map(k => `<div class="card kpi"><div class="l">${k[0]}</div><div class="v">${k[1]}</div></div>`).join("")}</div>
+  <div class="card" style="margin-top:14px"><h2>Equity</h2><div class="fig"><svg id="eqsvg"></svg></div></div>
+  <div class="grid g3" style="margin-top:14px">${["daily", "weekly", "monthly"].map(k => `<div class="card"><h2>${k[0].toUpperCase() + k.slice(1)} returns</h2>${tbl([{h: "Period", k: "period"}, {h: "Return", f: r => pct(r.return_pct, 2), n: 1}], (p[k + "_returns"] || []).slice(-12).reverse())}</div>`).join("")}</div>
+  <div class="grid g2" style="margin-top:14px"><div class="card"><h2>By strategy</h2>${tbl([{h: "Strategy", k: "k"}, {h: "Trades", k: "trades", n: 1}, {h: "Win rate", f: r => pct((r.win_rate || 0) * 100), n: 1}, {h: "P&L", f: r => usd(r.realised_pnl), n: 1}, {h: "Avg R", f: r => num(r.avg_r, 3), n: 1}],
+    Object.entries(p.by_strategy || {}).map(([k, v]) => ({k, ...v})))}</div>
+   <div class="card"><h2>Agent performance</h2>${tbl([{h: "Agent", k: "agent"}, {h: "Runs", k: "runs", n: 1}, {h: "Failed", k: "failed", n: 1}, {h: "Avg secs", k: "avg_sec", n: 1}], p.agents || [])}</div></div>`;
+};
+R.alerts = async () => {
+  const a = await api("/api/alerts");
+  return `<h1>Alerts</h1><p class="sub">Rules run on real prices and real events. In-app always; webhook and e-mail when configured.</p>
+  ${can("trader") ? `<div class="card"><form id="alf" class="row"><label>Kind<select name="k">${["price_above", "price_below", "pct_change", "volume_spike", "rsi_below", "rsi_above", "breakout", "stop_hit", "news", "earnings", "congress"].map(x => `<option>${x}</option>`).join("")}</select></label>
+   <label>Symbol<input name="s" size="7" placeholder="AAPL"></label><label>Value<input name="v" type="number" step="any" placeholder="price / % / z / RSI / days"></label>
+   <label>Channels<select name="c"><option value="app">In-app</option><option value="app,webhook">In-app + webhook</option><option value="app,email">In-app + e-mail</option></select></label>
+   <label><span>Repeat</span><input type="checkbox" name="r"></label><button class="btn pri">Add rule</button></form></div>` : ""}
+  <div class="grid g2" style="margin-top:14px"><div class="card"><h2>Rules</h2>${tbl([{h: "Kind", k: "kind"}, {h: "Symbol", f: r => esc(r.symbol || "any")}, {h: "Params", f: r => esc(JSON.stringify(r.params))}, {h: "Channels", f: r => esc(r.channels.join(", "))},
+    {h: "Status", f: r => st(r.enabled ? "active" : "done")}, {h: "", f: r => r.enabled && can("trader") ? `<button class="btn" data-delrule="${r.id}" type="button">Remove</button>` : ""}], a.rules)}</div>
+   <div class="card"><h2>Fired</h2>${tbl([{h: "When", f: r => t(r.ts)}, {h: "Level", f: r => st(r.level)}, {h: "Message", f: r => esc(r.message)}, {h: "Delivery", f: r => esc(Object.entries(r.delivered).map(([k, v]) => k + ": " + v).join(", "))},
+    {h: "", f: r => !r.acknowledged && can("trader") ? `<button class="btn" data-ack="${r.id}" type="button">Ack</button>` : ""}], a.alerts)}</div></div>`;
+};
+R.settings = async () => {
+  const [ex, s] = await Promise.all([api("/api/execution"), api("/api/settings")]);
+  const users = can("admin") ? await api("/api/auth/users") : [], aud = can("admin") ? await api("/api/audit") : [];
+  return `<h1>Settings</h1><p class="sub">Exactly which account and execution mode are active. Credentials live in the server's environment and are never shown.</p>
+  <div class="grid g2"><div class="card"><h2>Execution</h2>${tbl([{h: "Item", k: "k"}, {h: "Value", f: r => r.v}], [
+     {k: "Mode", v: `<b class="${ex.mode === "live" ? "bad" : "ok"}">${esc(ex.mode.toUpperCase())}</b> — ${esc(ex.modes[ex.mode])}`}, {k: "Broker", v: esc(ex.broker.broker)}, {k: "Endpoint", v: esc(ex.broker.endpoint)},
+     {k: "Account", v: esc(ex.account || "unavailable")}, {k: "Broker state", v: esc(ex.broker_state)}, {k: "Live armed", v: ex.live_armed ? `<b class="bad">ARMED until ${t(ex.armed_until)}</b>` : "No"},
+     {k: "Kill switch", v: ex.kill_switch ? '<b class="bad">ON</b>' : "Off"}, {k: "Market data", v: esc(ex.data_provider + " · feed " + ex.data_feed)}, {k: "Live capital limit", v: usd(ex.live_capital_limit)}])}
+   ${can("admin") ? `<div class="row" style="margin-top:12px"><label>Switch account<select id="mode">${["simulated", "paper", "live"].map(m => `<option ${m === ex.mode ? "selected" : ""}>${m}</option>`).join("")}</select></label><button class="btn" id="setmode" type="button">Switch</button></div>
+   ${ex.mode === "live" ? `<div class="card" style="margin-top:12px;border-color:#7a2b25"><h2 class="bad">Arm live execution</h2><p class="note">Requires: live keys, a live capital limit, kill switch off, clean reconciliation. Type <b>ARM LIVE</b> followed by the last 4 characters of the account (shown above). Arming ends at the next close, on any restart, or with Disarm.</p>
+     <div class="row"><input id="armc" placeholder="ARM LIVE XXXX" autocomplete="off"><button class="btn danger" id="arm" type="button">Arm live</button><button class="btn" id="disarm" type="button">Disarm</button></div></div>` : ""}` : ""}
+   ${can("trader") ? `<button class="btn" id="rec2" type="button" style="margin-top:10px">Reconcile now</button>` : ""}</div>
+   <div class="card"><h2>Credentials configured</h2>${tbl([{h: "Variable", k: "k"}, {h: "Set", f: r => r.v ? '<span class="ok">yes</span>' : '<span class="muted">no</span>'}], Object.entries(ex.credentials).map(([k, v]) => ({k, v})))}</div></div>
+  <div class="card" style="margin-top:14px"><h2>Effective settings (read-only here; risk limits on the Risk page)</h2><pre>${esc(JSON.stringify(s.settings, null, 1))}</pre></div>
+  ${can("admin") ? `<div class="grid g2" style="margin-top:14px"><div class="card"><h2>Users</h2>${tbl([{h: "User", k: "username"}, {h: "Role", k: "role"}, {h: "Created", f: r => t(r.created)}], users)}
+    <form id="userf" class="row" style="margin-top:10px"><input name="u" placeholder="username" autocomplete="off"><input name="p" type="password" placeholder="password (12+ chars)" autocomplete="new-password"><select name="r"><option>viewer</option><option>trader</option><option>admin</option></select><button class="btn">Add user</button></form>
+    <div class="row" style="margin-top:10px"><button class="btn" id="maint" type="button">Toggle maintenance mode</button></div></div>
+   <div class="card"><h2>Audit log</h2>${tbl([{h: "When", f: r => t(r.ts)}, {h: "Who", k: "actor"}, {h: "Action", k: "action"}, {h: "Target", f: r => esc((r.target || "").slice(0, 30))}], aud.slice(0, 60))}</div></div>` : ""}`;
+};
+
+// ---------------------------------------------------------------- actions (delegated)
+document.addEventListener("submit", async e => {
+  const f = e.target; e.preventDefault(); const fd = new FormData(f);
+  try {
+    if (f.id === "scanf") {
+      const filters = {}; if (fd.get("rsi")) filters.rsi14_max = +fd.get("rsi"); if (fd.get("vz")) filters.vol_z_min = +fd.get("vz");
+      await job(await post("/api/scanner/run", {criteria: {setups: fd.getAll("setup"), min_price: +fd.get("min_price"), min_avg_dollar_volume: +fd.get("vol") * 1e6,
+        max_results: +fd.get("max"), regime_filter: !!fd.get("regime"), filters}}), "Scan"); go("scanner");
+    } else if (f.id === "btf") {
+      const j = await job(await post("/api/backtest/run", {setups: fd.getAll("setup"), start: fd.get("start"), end: fd.get("end") || null, split: fd.get("split"),
+        commission_per_share: +fd.get("c"), slippage_bps: +fd.get("s")}), "Backtest");
+      if (j && j.result) { await go("backtest"); showBt(j.result.id); }
+    } else if (f.id === "propf") {
+      let p; try { p = JSON.parse(fd.get("p") || "{}"); } catch { throw new Error("parameters must be JSON"); }
+      await post(`/api/strategies/${fd.get("n")}/propose`, {params: p, notes: fd.get("w")}); toast("Candidate created"); go("strategies");
+    } else if (f.id === "alf") {
+      const k = fd.get("k"), v = +fd.get("v"), key = {price_above: "price", price_below: "price", pct_change: "pct", volume_spike: "z", rsi_below: "value", rsi_above: "value", breakout: "days", earnings: "days"}[k];
+      await post("/api/alerts/rules", {kind: k, symbol: fd.get("s") || null, params: key && fd.get("v") ? {[key]: v} : {}, channels: fd.get("c").split(","), once: !fd.get("r")}); toast("Rule added"); go("alerts");
+    } else if (f.id === "userf") {
+      await post("/api/auth/users", {username: fd.get("u"), password: fd.get("p"), role: fd.get("r")}); toast("User added"); go("settings");
+    }
+  } catch (x) { toast(x.message, true); }
+});
+document.addEventListener("click", async e => {
+  const b = e.target.closest("button, [data-pm]"); if (!b) return;
+  try {
+    if (b.id === "cyc") { await job(await post("/api/trading/cycle", {place_orders: true}), "Decision cycle"); go("trading"); }
+    else if (b.id === "ent") { await job(await post("/api/trading/entries"), "Entry check"); go("trading"); }
+    else if (b.id === "exi" || b.id === "exa") { const j = await job(await post("/api/trading/exits", {act: b.id === "exa"}), "Exit review"); j && j.result && drawer(`<h1>Exit review</h1><pre>${esc(JSON.stringify(j.result, null, 1))}</pre>`); }
+    else if (b.id === "rec" || b.id === "rec2") { const r = await post("/api/execution/reconcile"); toast(r.ok ? "Reconciled: no differences" : `${r.breaks.length} differences`, !r.ok); go(CUR); }
+    else if (b.dataset.cancel) { await post(`/api/trading/orders/${b.dataset.cancel}/cancel`); toast("Cancel sent"); go("trading"); }
+    else if (b.id === "kill") { const on = !/Turn off/.test(b.textContent); if (on && !confirmBox("Stop all new trading and cancel open entry orders?")) return; await post("/api/risk/kill", {on, reason: "operator"}); go("risk"); }
+    else if (b.id === "savelim") { for (const i of document.querySelectorAll("[data-lim]")) if (i.value !== i.defaultValue) await post("/api/risk/limits", {path: "risk." + i.dataset.lim, value: +i.value}); toast("Limits saved"); go("risk"); }
+    else if (b.id === "setmode") { await post("/api/execution/mode", {mode: $("#mode").value}); toast("Account switched — reconcile before trading"); go("settings"); }
+    else if (b.id === "arm") { await post("/api/execution/arm", {confirmation: $("#armc").value}); toast("Live execution armed until the close"); go("settings"); }
+    else if (b.id === "disarm") { await post("/api/execution/disarm"); toast("Disarmed"); go("settings"); }
+    else if (b.id === "maint") { const h = await api("/api/health"); await post("/api/health/maintenance", {on: !h.maintenance}); toast("Maintenance " + (!h.maintenance ? "on" : "off")); }
+    else if (b.id === "nref") { await job(await post("/api/intel/news/refresh"), "News refresh"); go("intel"); }
+    else if (b.id === "cref") { await job(await post("/api/intel/congress/refresh"), "Disclosure refresh"); go("intel"); }
+    else if (b.dataset.test) { const [n, v] = b.dataset.test.split("|"); await job(await post(`/api/strategies/${n}/${v}/test`), "Backtest of " + n + " v" + v); go("strategies"); }
+    else if (b.dataset.approve) { const [n, v] = b.dataset.approve.split("|"); await post(`/api/strategies/${n}/${v}/approve`); toast("Approved"); go("strategies"); }
+    else if (b.dataset.delrule) { await api("/api/alerts/rules/" + b.dataset.delrule, {method: "DELETE"}); go("alerts"); }
+    else if (b.dataset.ack) { await post(`/api/alerts/${b.dataset.ack}/ack`); go("alerts"); }
+    else if (b.dataset.pm) { sessionStorage.setItem("perfmode", b.dataset.pm); go("performance"); }
+  } catch (x) { toast(x.message, true); }
+});
+function confirmBox(msg) { return window.confirm(msg); }
+document.addEventListener("click", e => { const tr = e.target.closest("tr.click"); if (tr && CUR === "backtest") api("/api/backtest/history").then(h => showBt(h[+tr.dataset.i].id)); });
+
+// ---------------------------------------------------------------- shell
+function status(overall, m, ex) {
+  const c = overall === "healthy" ? "ok" : overall === "degraded" || overall === "maintenance" ? "warn" : "bad";
+  $("#p-sys").className = "pill " + c; $("#p-sys").textContent = "System " + overall;
+  $("#p-mkt").textContent = "US market " + m.state + (m.holiday ? " · " + m.holiday : ""); $("#p-mkt").className = "pill " + (m.state === "regular" ? "ok" : "muted");
+  $("#p-mode").textContent = ex.mode.toUpperCase() + (ex.mode === "live" ? (ex.live_armed ? " · ARMED" : " · disarmed") : "") + (ex.kill_switch ? " · KILL ON" : "");
+  $("#p-mode").className = "pill " + (ex.kill_switch || ex.live_armed ? "bad" : ex.mode === "live" ? "warn" : "ok");
+}
+$("#nav").innerHTML = SECTIONS.map(([k, n]) => `<a href="#${k}" data-k="${k}">${n}</a>`).join("");
+async function go(k) {
+  if (!R[k]) k = "overview"; CUR = k;
+  document.querySelectorAll("#nav a").forEach(a => a.classList.toggle("on", a.dataset.k === k));
+  try {
+    const html = await R[k]();
+    if (CUR !== k) return;
+    $("#main").innerHTML = html;
+    if (k === "hq") { hqFrame = hqFrame || Object.assign(document.createElement("iframe"), {src: "/hq", title: "3D headquarters"}); $("#hqhost").appendChild(hqFrame); }
+    if (k === "overview") bindOpps((await api("/api/scanner/opportunities?limit=8")));
+  } catch (x) { $("#main").innerHTML = `<h1>${esc(SECTIONS.find(s => s[0] === k)[1])}</h1><p class="bad">Couldn't load: ${esc(x.message)}</p>`; }
+}
+addEventListener("hashchange", () => go(location.hash.slice(1)));
+$("#logout").onclick = async () => { await post("/api/auth/logout"); location.href = "/login"; };
+(async () => {
+  ME = await api("/api/auth/me"); $("#p-user").textContent = ME.username + " · " + ME.role;
+  await go(location.hash.slice(1) || "overview");
+  let wait = 1000, pend = null;
+  const open = () => { const ws = new WebSocket((location.protocol === "https:" ? "wss://" : "ws://") + location.host + "/ws/events");
+    ws.onmessage = m => { const e = JSON.parse(m.data); if (e.type === "HELLO") return;
+      $("#ticker").textContent = new Date(e.ts * 1000).toLocaleTimeString("en-US") + " · " + e.type.replaceAll("_", " ").toLowerCase() + (e.payload?.symbol ? " " + e.payload.symbol : "") + (e.payload?.task ? " — " + e.payload.task : "");
+      if (["ALERT_TRIGGERED", "RISK_REJECTED", "ORDER_FILLED", "KILL_SWITCH", "ORDER_UNCERTAIN", "RECONCILIATION_BREAK"].includes(e.type)) toast(e.type.replaceAll("_", " ").toLowerCase() + (e.payload?.symbol ? " · " + e.payload.symbol : "") + (e.payload?.message ? ": " + e.payload.message : ""), /REJECT|KILL|UNCERTAIN|BREAK/.test(e.type));
+      if (CUR !== "hq" && CUR !== "backtest" && !document.querySelector("input:focus,select:focus")) { clearTimeout(pend); pend = setTimeout(() => go(CUR), 1500); } };
+    ws.onopen = () => wait = 1000; ws.onclose = () => { setTimeout(open, wait); wait = Math.min(wait * 2, 30000); }; };
+  open();
+})();
+}
+</script>
+</body>
+</html>

@@ -12,3 +12,5 @@ data/KILL
 __pycache__/
 *.pyc
 .DS_Store
+data/platform*.db*
+data/calibration.json.bak

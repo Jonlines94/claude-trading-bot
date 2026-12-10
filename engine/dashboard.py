@@ -4,43 +4,44 @@ Read-mostly. The only actions exposed are: promote an APPROVED version to PAPER,
 and the kill switch. Promotion to LIVE is CLI-only on purpose (lockbox + paper record checks).
 """
 from __future__ import annotations
-import base64
 import hmac
-import os
 from pathlib import Path
 
-from fastapi import FastAPI, HTTPException, Request
-from fastapi.responses import FileResponse, PlainTextResponse
+from fastapi import Depends, FastAPI, HTTPException, Request
+from fastapi.responses import FileResponse, JSONResponse, RedirectResponse
 
 from . import load_config, registry
+from .core import security
 
 app = FastAPI(title="Loop Engine", docs_url=None, redoc_url=None, openapi_url=None)
 
 
+PUBLIC = {"/healthz", "/login", "/api/auth/login", "/assets/auth.js", "/assets/login.css"}
+UNSAFE = {"POST", "PUT", "PATCH", "DELETE"}
+
+
 @app.middleware("http")
-async def dashboard_access_control(request: Request, call_next):
-    """Require HTTP Basic Auth for every dashboard/API route; health probe is public."""
-    if request.url.path == "/healthz":
+async def access_control(request: Request, call_next):
+    """Session login for every page and API route (health probe and login page are public).
+    State-changing requests must carry the session's CSRF token in X-CSRF-Token."""
+    path = request.url.path
+    if path in PUBLIC:
         return await call_next(request)
-    username = os.environ.get("DASHBOARD_USERNAME", "")
-    password = os.environ.get("DASHBOARD_PASSWORD", "")
-    if not username or not password:
-        return PlainTextResponse("Dashboard access is not configured.", status_code=503)
-    supplied = request.headers.get("authorization", "")
-    valid = False
-    if supplied.startswith("Basic "):
-        try:
-            decoded = base64.b64decode(supplied[6:], validate=True).decode("utf-8")
-            supplied_user, supplied_password = decoded.split(":", 1)
-            valid = hmac.compare_digest(supplied_user, username) and hmac.compare_digest(supplied_password, password)
-        except (ValueError, UnicodeDecodeError):
-            valid = False
-    if not valid:
-        return PlainTextResponse(
-            "Authentication required.", status_code=401,
-            headers={"WWW-Authenticate": 'Basic realm="Loop Engine Office", charset="UTF-8"'},
-        )
-    return await call_next(request)
+    u = security.session_user(request.cookies.get(security.COOKIE))
+    if not u:
+        if path.startswith("/api/") or path.startswith("/ws"):
+            return JSONResponse({"detail": "login required"}, status_code=401)
+        return RedirectResponse(f"/login?next={path}", status_code=303)
+    if request.method in UNSAFE and not hmac.compare_digest(request.headers.get("x-csrf-token", ""), u["csrf"]):
+        return JSONResponse({"detail": "CSRF token missing or wrong"}, status_code=403)
+    if not security.limiter.allow(("api", security.client_ip(request)), 900, 60):
+        return JSONResponse({"detail": "too many requests"}, status_code=429)
+    request.state.user = u
+    response = await call_next(request)
+    response.headers["X-Frame-Options"] = "DENY"
+    response.headers["X-Content-Type-Options"] = "nosniff"
+    response.headers["Referrer-Policy"] = "same-origin"
+    return response
 
 
 @app.get("/healthz")
@@ -60,7 +61,13 @@ def _slim(v):
 
 @app.get("/")
 def index():
-    """The animated investment office is the primary application experience."""
+    """The control centre is the first screen; the 3D headquarters is one click away (/hq)."""
+    return FileResponse(STATIC / "app.html")
+
+
+@app.get("/office")
+def office_page():
+    """The earlier department office view (Firm HQ crypto/stock engines)."""
     return FileResponse(STATIC / "office.html")
 
 
@@ -110,10 +117,11 @@ def firm_page():
 
 
 @app.get("/api/firm/full")
-def firm_full():
+def firm_full(memo_limit: int = 3000, trade_limit: int = 5000):
     """Everything Firm HQ draws: memo trail, trades, book value history, open positions, settings."""
     from .firm.firm import memos
-    trades = [{"mode": t["mode"], **(t["record"] or {})} for t in registry.live_trades(5000)]
+    memo_limit, trade_limit = max(0, min(memo_limit, 3000)), max(0, min(trade_limit, 5000))
+    trades = [{"mode": t["mode"], **(t["record"] or {})} for t in registry.live_trades(trade_limit)] if trade_limit else []
     eq = {b: registry.get_state(f"equity_history_{b}", []) for b in ("crypto", "stocks")}
     pos = {"crypto": [], "stocks": []}
     for mode in ("paper", "testnet", "live"):
@@ -128,11 +136,11 @@ def firm_full():
                                   "last": p.get("last", p["entry"])})
     from .firm.firm import effective_settings
     return {"generated": registry.now()[:10], "start": (eq["crypto"] or eq["stocks"] or [[registry.now()[:10]]])[0][0],
-            "memos": memos(3000), "trades": trades, "equity": eq, "positions": pos, "config": effective_settings(CFG)}
+            "memos": memos(memo_limit), "trades": trades, "equity": eq, "positions": pos, "config": effective_settings(CFG)}
 
 
 @app.post("/api/firm/settings")
-def firm_settings(patch: dict):
+def firm_settings(patch: dict, user=Depends(security.need("admin"))):
     """Board-level overrides from Firm HQ (validated; stored in the registry, read by every department)."""
     allowed = {"ai_provider": lambda v: v in ("rules", "ollama", "anthropic"),
                "max_new": lambda v: isinstance(v, int) and 0 <= v <= 99,
@@ -147,6 +155,21 @@ def firm_settings(patch: dict):
     from .firm.firm import memo
     memo("board", "settings", "Board changed firm settings", "UPDATED", patch, to="all")
     return {"ok": True, "overrides": cur}
+
+
+FIRM_DEPTS = {"research", "data_ops", "compliance", "risk", "cio", "ai_committee", "buy_desk",
+              "sell_desk", "operations", "internal_audit", "reporting", "board"}
+
+
+@app.post("/api/firm/note")
+def firm_note(note: dict, user=Depends(security.need("trader"))):
+    """A board note filed in the memo trail for a department. Record only: it never changes trading rules."""
+    dept, text = note.get("dept"), str(note.get("text") or "").strip()
+    if dept not in FIRM_DEPTS or not text or len(text) > 500:
+        raise HTTPException(400, "need a known dept and 1-500 chars of text")
+    from .firm.firm import memo
+    memo("board", "note", text, "NOTED", {"dept": dept}, to=dept)
+    return {"ok": True}
 
 
 @app.get("/api/firm")
@@ -174,7 +197,7 @@ def version(vid: str):
 
 
 @app.post("/api/promote/{vid}")
-def promote(vid: str):
+def promote(vid: str, user=Depends(security.need("admin"))):
     v = registry.get_version(vid)
     if not v or (v.get("report") or {}).get("status") != "APPROVED":
         raise HTTPException(400, "Only APPROVED versions can be deployed.")
@@ -188,7 +211,7 @@ def promote(vid: str):
 
 
 @app.post("/api/kill/{on}")
-def kill(on: int):
+def kill(on: int, user=Depends(security.need("admin"))):
     p = Path(CFG["risk"]["kill_switch_path"])
     if on:
         p.touch()
@@ -198,3 +221,10 @@ def kill(on: int):
             c.execute("UPDATE state SET value='0' WHERE key LIKE 'loss_streak%'")
     registry.event("warn" if on else "info", "dashboard", f"kill switch {'ON' if on else 'OFF'}")
     return {"kill_switch": bool(on)}
+
+
+# ---------------------------------------------------------------- US equities platform (control centre, HQ, API)
+from .api import platform as _platform  # noqa: E402
+
+app.include_router(_platform.router)
+_platform.mount_pages(app, STATIC)

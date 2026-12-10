@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sign in · Meridian HQ</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,500&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0b0f17;--card:#121826;--line:#232c40;--ink:#e8edf6;--mute:#8c97ad;--acc:#6ea8ff;--bad:#ff6b5b}
+*{box-sizing:border-box}html,body{height:100%;margin:0}
+body{background:radial-gradient(900px 500px at 70% 10%,#18233b,transparent),var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif;display:grid;place-items:center;padding:20px}
+form{width:min(380px,100%);background:var(--card);border:1px solid var(--line);border-radius:16px;padding:28px}
+h1{font:500 30px/1.1 Newsreader,Georgia,serif;margin:0 0 4px}p{color:var(--mute);margin:0 0 20px;font-size:14px}
+label{display:block;font-size:13px;color:var(--mute);margin:14px 0 6px}
+input{width:100%;font:inherit;font-size:16px;background:#0e1420;color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:11px 12px}
+input:focus-visible,button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+button{margin-top:22px;width:100%;min-height:46px;font:600 15px Inter,sans-serif;background:var(--acc);color:#071022;border:0;border-radius:10px;cursor:pointer}
+.err{color:var(--bad);font-size:13px;min-height:20px;margin-top:12px}
+small{display:block;margin-top:16px;color:var(--mute);font-size:12px}
+</style>
+</head>
+<body>
+<form id="f" autocomplete="on">
+  <h1>Meridian HQ</h1>
+  <p>Private trading operation. Sign in to continue.</p>
+  <label for="u">Username</label><input id="u" name="username" autocomplete="username" required>
+  <label for="p">Password</label><input id="p" name="password" type="password" autocomplete="current-password" required>
+  <button>Sign in</button>
+  <div class="err" id="e" role="alert"></div>
+  <small>Sessions expire after 12 hours. Every sign-in is recorded in the audit log.</small>
+</form>
+<script>
+document.getElementById("f").onsubmit=async e=>{e.preventDefault();const err=document.getElementById("e");err.textContent="";
+  try{const r=await fetch("/api/auth/login",{method:"POST",headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({username:document.getElementById("u").value,password:document.getElementById("p").value})});
+    if(!r.ok){err.textContent=(await r.json()).detail||"Sign-in failed";return}
+    const n=new URLSearchParams(location.search).get("next")||"/";location.href=n.startsWith("/")&&!n.startsWith("//")?n:"/"}
+  catch(x){err.textContent="Can't reach the server"}};
+</script>
+</body>
+</html>
