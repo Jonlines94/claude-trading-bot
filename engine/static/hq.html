@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Meridian HQ · Headquarters</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,500&display=swap" rel="stylesheet">
+<style>
+/* VOICE  the operations view of a private AI trading firm: calm, architectural, exact
+   IDEA   an architectural cutaway of the firm's glass tower; each floor is a department, each desk an agent
+   PICTURE the lit tower at dusk filling the screen, floors lifting away when one is opened
+   COLOUR night slate #0b0f17, warm interior light, state colours: blue analysing, violet researching, green trading, red alert
+   TYPE   Newsreader for names, Inter for data
+   LAYOUT status bar; 3D view with floor labels; side panel for the open floor or agent; feed of real events */
+:root{--bg:#0b0f17;--panel:#111827e6;--line:#253049;--ink:#e8edf6;--mute:#8e99b0;--ok:#3ad29f;--warn:#f2b84b;--bad:#ff5a4e;--blue:#6aa8ff;--vio:#b48cff}
+*{box-sizing:border-box;min-width:0}html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:14px/1.45 Inter,system-ui,sans-serif;overflow:hidden}
+.bar{position:fixed;inset:0 0 auto 0;height:52px;display:flex;align-items:center;gap:12px;padding:0 14px;background:#0b0f17cc;border-bottom:1px solid var(--line);z-index:5;backdrop-filter:blur(8px)}
+.brand{font:500 21px Newsreader,Georgia,serif;white-space:nowrap}
+.pill{font:600 12px Inter,sans-serif;border:1px solid var(--line);border-radius:99px;padding:3px 9px;white-space:nowrap;background:#121a2b}
+.pill.ok{border-color:#2c7a5f;color:#9ff0cf}.pill.warn{border-color:#7a5f22;color:#ffd98a}.pill.bad{border-color:#7a2b25;color:#ffb3ab}
+.sp{flex:1}a.btn,button.btn{font:600 13px Inter,sans-serif;color:var(--ink);background:#18213a;border:1px solid var(--line);border-radius:9px;padding:7px 12px;text-decoration:none;cursor:pointer;min-height:36px;white-space:nowrap}
+#view{position:fixed;inset:52px 360px 0 0}
+.hq-canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+.hq-labels{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.hq-floor-tag{position:absolute;left:0;top:0;pointer-events:auto;display:flex;align-items:center;gap:8px;background:#0e1525e8;border:1px solid var(--line);color:var(--ink);border-radius:10px;padding:5px 10px 5px 6px;font:500 12px Inter,sans-serif;cursor:pointer;white-space:nowrap}
+.hq-floor-tag b{display:grid;place-items:center;width:22px;height:22px;border-radius:6px;background:#1d2740;font-size:12px}
+.hq-floor-tag i{font-style:normal;font-size:11px;color:var(--mute)}.hq-floor-tag.on{border-color:var(--blue);box-shadow:0 0 0 2px #6aa8ff44}
+.h-healthy{color:#7fe3bf!important}.h-degraded{color:#ffd98a!important}.h-offline{color:#9aa1ad!important}.h-error{color:#ff9d94!important}.h-maintenance{color:#a9c8ff!important}
+.hq-person-tag{position:absolute;left:0;top:0;pointer-events:none;background:#0e1525f0;border:1px solid var(--line);border-radius:10px;padding:7px 10px;max-width:260px;display:grid;gap:2px;font-size:12px}
+.hq-person-tag em{font-style:normal;color:var(--mute)}
+.s-IDLE{color:#aab3c5}.s-ANALYSING{color:var(--blue)}.s-RESEARCHING{color:var(--vio)}.s-TRADING{color:var(--ok)}.s-RISK_ALERT,.s-ERROR{color:var(--bad)}.s-OFFLINE,.s-DISABLED{color:#6d7484}
+.side{position:fixed;top:52px;right:0;bottom:0;width:360px;background:var(--panel);border-left:1px solid var(--line);overflow:auto;padding:14px;z-index:4}
+.side h2{font:500 24px/1.1 Newsreader,Georgia,serif;margin:4px 0 6px}.lbl{font:600 11px Inter;letter-spacing:.06em;text-transform:uppercase;color:var(--mute)}
+.ag{border:1px solid var(--line);border-radius:10px;padding:9px 10px;margin:8px 0;cursor:pointer;background:#0f1627}
+.ag:hover,.ag.on{border-color:var(--blue)}.ag b{display:flex;justify-content:space-between;gap:8px}.ag small{display:block;color:var(--mute);margin-top:3px}
+.feed{margin-top:14px}.ev{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px;padding:6px 0;border-top:1px solid #1b2337;font-size:12px}
+.ev time{color:var(--mute);white-space:nowrap}.ev span{overflow-wrap:anywhere}
+.ctl{position:fixed;left:14px;bottom:14px;display:flex;gap:8px;z-index:5}
+.ctl button{width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:#111a2d;color:var(--ink);font:600 18px Inter;cursor:pointer}
+.ctl button.wide{width:auto;padding:0 14px;font-size:13px}
+.banner{position:fixed;left:50%;top:62px;transform:translateX(-50%);background:#3a1714;border:1px solid #7a2b25;color:#ffc7c0;border-radius:10px;padding:8px 14px;z-index:6;display:none;font-weight:600}
+.fallback{padding:24px;color:var(--mute)}
+button:focus-visible,a:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+@media(max-width:860px){.hq-floor-tag{display:none!important}.brand{font-size:17px}#view{inset:52px 0 46vh 0}.side{top:auto;height:46vh;width:100%;border-left:0;border-top:1px solid var(--line)}.bar .hide-s{display:none}.ctl{bottom:calc(46vh + 10px)}}
+</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+</head>
+<body>
+<header class="bar">
+  <span class="brand">Meridian HQ</span>
+  <span class="pill" id="src">—</span>
+  <span class="pill hide-s" id="overall">—</span>
+  <span class="pill hide-s" id="market">—</span>
+  <span class="pill" id="mode">—</span>
+  <span class="sp"></span>
+  <a class="btn" id="back" href="/">Control centre</a>
+</header>
+<div class="banner" id="banner" role="status"></div>
+<main id="view" aria-label="3D headquarters"></main>
+<div class="ctl"><button class="wide" id="ov" type="button">Overview</button><button id="zi" type="button" aria-label="Zoom in">+</button><button id="zo" type="button" aria-label="Zoom out">−</button></div>
+<aside class="side" id="side"><div class="lbl">Building</div><h2>Six floors, one firm</h2><p class="lbl" style="text-transform:none;letter-spacing:0">Loading…</p></aside>
+<script type="module">
+import {mount} from "/assets/hq-scene.js";
+import {adapter} from "/assets/hq-live.js";
+{
+const $ = s => document.querySelector(s);
+const esc = v => String(v ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+let ST = null, SEL = {floor: null, agent: null};
+const feed = [];
+$("#src").textContent = adapter.label; $("#src").className = "pill " + (adapter.demo ? "warn" : "ok");
+if (adapter.demo) { $("#back").href = "#"; $("#back").textContent = "Sample data"; }
+const hq = mount($("#view"), adapter, {
+  onState(st) { ST = st; status(st); side(); },
+  onEvent(ev) { if (ev.type === "HELLO") return; feed.unshift(ev); feed.length = Math.min(feed.length, 60); side(); },
+  onSelect(s) { SEL = s; side(); },
+  onError(e) { banner("Lost contact with the engine — departments shown as offline until it reconnects"); },
+  onFallback(msg) { $("#view").innerHTML = `<p class="fallback">${esc(msg)}</p>`; }
+});
+adapter.onConnection && adapter.onConnection(ok => banner(ok ? "" : "Live connection lost — reconnecting. What you see may be out of date."));
+$("#ov").onclick = () => hq.overview(); $("#zi").onclick = () => hq.zoom(0.8); $("#zo").onclick = () => hq.zoom(1.25);
+function banner(t) { const b = $("#banner"); b.textContent = t; b.style.display = t ? "block" : "none"; }
+function status(st) {
+  const o = st.overall || "unknown";
+  $("#overall").textContent = "System " + o; $("#overall").className = "pill hide-s " + (o === "healthy" ? "ok" : o === "degraded" || o === "maintenance" ? "warn" : "bad");
+  const m = st.market || {};
+  $("#market").textContent = "US market " + (m.state || "—") + (m.holiday ? " · " + m.holiday : "");
+  const ex = st.execution || {};
+  $("#mode").textContent = (ex.mode || "—").toUpperCase() + (ex.mode === "live" ? (ex.live_armed ? " · ARMED" : " · disarmed") : "") + (ex.kill_switch ? " · KILL ON" : "");
+  $("#mode").className = "pill " + (ex.kill_switch || (ex.mode === "live" && ex.live_armed) ? "bad" : ex.mode === "live" ? "warn" : "ok");
+}
+function side() {
+  if (!ST) return;
+  const fl = SEL.floor && ST.floors.find(f => f.floor === SEL.floor);
+  let h = "";
+  if (!fl) {
+    h = `<div class="lbl">Building overview</div><h2>Six floors, one firm</h2>` + ST.floors.slice().reverse().map(f => {
+      const w = f.agents.filter(a => ["ANALYSING","RESEARCHING","TRADING","RISK_ALERT"].includes(a.state)).length;
+      return `<div class="ag" data-floor="${f.floor}"><b><span>${f.floor} · ${esc(f.name)}</span><span class="h-${f.health}">${esc(f.health)}</span></b><small>${f.agents.length} agents · ${w} working</small></div>`}).join("");
+  } else {
+    h = `<div class="lbl">Floor ${fl.floor} · <span class="h-${fl.health}">${esc(fl.health)}</span></div><h2>${esc(fl.name)}</h2>` + fl.agents.map(a =>
+      `<div class="ag ${SEL.agent === a.agent ? "on" : ""}" data-agent="${esc(a.agent)}" data-floor="${fl.floor}"><b><span>${esc(a.agent.replace("_", " "))}</span><span class="s-${a.state}">${esc(a.state.replace("_", " "))}</span></b>
+       <small>${esc(a.task || "Waiting for work")}</small><small>${esc(a.responsibility || "")}</small>${a.last_error ? `<small class="s-ERROR">Last error: ${esc(a.last_error)}</small>` : ""}</div>`).join("") +
+       `<button class="btn" id="bk" type="button" style="margin-top:6px">Back to the building</button>`;
+  }
+  const evs = (fl ? feed.filter(e => (e.payload?.floor ?? floorOf(e)) === fl.floor) : feed).slice(0, 25);
+  h += `<div class="feed"><div class="lbl">${adapter.demo ? "Sample event feed" : "Live event feed"}</div>` + (evs.map(e =>
+    `<div class="ev"><time>${new Date((e.ts || 0) * 1000).toLocaleTimeString("en-US", {hour: "2-digit", minute: "2-digit", second: "2-digit"})}</time><span>${esc(describe(e))}</span></div>`).join("") ||
+    `<p class="lbl" style="text-transform:none;letter-spacing:0">No events yet. Departments light up only when the engine reports real work.</p>`) + `</div>`;
+  $("#side").innerHTML = h;
+  $("#side").querySelectorAll(".ag").forEach(el => el.onclick = () => el.dataset.agent ? hq.selectAgent(el.dataset.agent, +el.dataset.floor) : hq.selectFloor(+el.dataset.floor));
+  const bk = $("#bk"); if (bk) bk.onclick = () => hq.overview();
+}
+const AG = {operations:1, market:2, news:2, congress:2, scanner:2, technical:3, planner:3, entry_timer:3, execution:3, exits:3, strategy:4, timemachine:4, performance:4, risk:5, capital:5, alerts:5, monitor:6, reconciler:6};
+function floorOf(e) { return AG[e.source] ?? null; }
+function describe(e) {
+  const p = e.payload || {};
+  switch (e.type) {
+    case "AGENT_STATE": return `${p.agent}: ${p.state.replace("_", " ").toLowerCase()}${p.task ? " — " + p.task : ""}`;
+    case "OPPORTUNITY_IDENTIFIED": return `Scanner found ${p.symbol} (${p.setup})${p.confidence ? ", " + Math.round(p.confidence * 100) + "% historical win rate" : ""}`;
+    case "TRADE_PROPOSED": return `Proposed ${p.symbol}: buy ≤ ${p.limit_price}, stop ${p.stop_loss}`;
+    case "RISK_REJECTED": return `Risk rejected ${p.symbol}: ${(p.reasons || []).join(", ")}`;
+    case "RISK_APPROVED": return `Risk approved ${p.symbol} × ${p.qty}`;
+    case "ORDER_SUBMITTED": return `Order sent: ${p.side} ${p.qty} ${p.symbol}`;
+    case "ORDER_ACCEPTED": return `Broker accepted ${p.symbol}`;
+    case "ORDER_FILLED": return `Filled ${p.side} ${p.filled_qty} ${p.symbol} @ ${p.avg_price}`;
+    case "SCAN_COMPLETED": return `Scan done: ${p.found ?? 0} setups, data ${p.freshness || "—"}`;
+    case "SYSTEM_HEALTH": return `System ${p.overall}`;
+    default: return e.type.replaceAll("_", " ").toLowerCase() + (p.symbol ? " · " + p.symbol : "");
+  }
+}
+}
+</script>
+</body>
+</html>

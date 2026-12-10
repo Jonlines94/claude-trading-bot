@@ -271,6 +271,52 @@ def cmd_resume(cfg, a):
     registry.event("info", "risk", "resumed: kill switch cleared, loss streak reset")
 
 
+# ---------------------------------------------------------------- US equities platform (Meridian HQ)
+def cmd_hq(cfg, a):
+    """Operator commands for the US equities platform."""
+    import json as _j
+    from engine.core import db as pdb, security
+    if a.action == "migrate":
+        print("applied migrations:", pdb.migrate() or "none (up to date)")
+    elif a.action == "create-user":
+        import getpass
+        pw = getpass.getpass("password (12+ characters): ")
+        print("user id", security.create_user(a.user, pw, a.role))
+    elif a.action == "calibrate":
+        from engine.signals import calibrate
+        calibrate.build()
+    elif a.action == "scan":
+        from engine.signals import scanner
+        r = scanner.run()
+        print(f"{r['found']} setups · data {r['freshness']} via {r['provider']}")
+        for o in r["opportunities"][:20]:
+            print(f"  {o['symbol']:6} {o['setup']:10} {o['price']:>9} stop {o['stop']:>9} conf {o['confidence']} (n={o['confidence_n']})")
+    elif a.action == "backtest":
+        from engine.desk import timemachine
+        r = timemachine.run()
+        print(_j.dumps({k: r[k] for k in ("total_return_pct", "cagr_pct", "max_drawdown_pct", "sharpe", "trades", "win_rate", "expectancy_r")}, indent=1))
+        print("out of sample:", _j.dumps({k: r["oos"].get(k) for k in ("cagr_pct", "max_drawdown_pct", "trades", "expectancy_r")}))
+    elif a.action == "cycle":
+        from engine.desk import pipeline, service
+        print(_j.dumps(pipeline.run_cycle(service.get(start_jobs=False).oms, place_orders=not a.no_orders), indent=1, default=str))
+    elif a.action == "reconcile":
+        from engine.desk import service
+        print(_j.dumps(service.get(start_jobs=False).oms.reconcile("cli"), indent=1, default=str))
+    elif a.action == "health":
+        from engine.desk import monitor, service
+        print(_j.dumps(monitor.check(service.get(start_jobs=False)), indent=1, default=str))
+    elif a.action == "build-site":
+        import subprocess, sys
+        subprocess.check_call([sys.executable, "tools/build_site.py"])
+    elif a.action == "backup":
+        import sqlite3, time as _t
+        src = pdb.db_path()
+        dst = src.with_name(f"platform-backup-{_t.strftime('%Y%m%d-%H%M%S')}.db")
+        with sqlite3.connect(src) as s_, sqlite3.connect(dst) as d_:
+            s_.backup(d_)
+        print("backup written:", dst)
+
+
 def main():
     p = argparse.ArgumentParser(description="Loop Engine")
     p.add_argument("--config")
@@ -291,6 +337,10 @@ def main():
     r = sp.add_parser("firm", help="the AI investment firm: status | memos | daily")
     r.add_argument("action", nargs="?", default="status", choices=["status", "memos", "daily"])
     r.add_argument("--n", type=int, default=40)
+    r = sp.add_parser("hq", help="US equities platform: migrate | create-user | calibrate | scan | backtest | cycle | reconcile | health | build-site | backup")
+    r.add_argument("action", choices=["migrate", "create-user", "calibrate", "scan", "backtest", "cycle", "reconcile", "health", "build-site", "backup"])
+    r.add_argument("--user"); r.add_argument("--role", default="viewer", choices=["viewer", "trader", "admin"])
+    r.add_argument("--no-orders", action="store_true", help="cycle: plan only, place nothing")
     a = p.parse_args()
     cfg = load_config(a.config)
     globals()[f"cmd_{a.cmd.replace('-', '_')}"](cfg, a)

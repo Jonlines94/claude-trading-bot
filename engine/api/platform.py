@@ -525,6 +525,12 @@ async def ws_events(ws: WebSocket):
 
 # ---------------------------------------------------------------- pages
 def mount_pages(app, static):
+    @app.on_event("startup")
+    def _start_service():
+        """Start the departments' background jobs with the web server (HQ_JOBS=0 to run the API only)."""
+        if os.environ.get("HQ_JOBS", "1") == "1":
+            svc()
+
     @app.get("/login")
     def login_page():
         return FileResponse(static / "login.html")
@@ -536,3 +542,11 @@ def mount_pages(app, static):
     @app.get("/assets/auth.js")
     def auth_js():
         return FileResponse(static / "auth.js", media_type="application/javascript")
+
+    @app.get("/assets/hq-scene.js")
+    def hq_scene():
+        return FileResponse(static / "hq-scene.js", media_type="application/javascript")
+
+    @app.get("/assets/hq-live.js")
+    def hq_live():
+        return FileResponse(static / "hq-live.js", media_type="application/javascript")

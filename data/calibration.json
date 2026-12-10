@@ -1,0 +1,148 @@
+{
+ "built": "2026-12-10 01:44:32",
+ "start": "2005-01-01",
+ "split": "2019-01-01",
+ "end": "2026-12-08",
+ "universe": "S&P 500 point-in-time members",
+ "definition": "P(trade closes with R > 0) entering next open; stop/target/time exit per setup",
+ "table": {
+  "breakout": {
+   "normal": {
+    "in_sample": {
+     "n": 12667,
+     "win_rate": 0.3808,
+     "wilson_lo": 0.3723,
+     "avg_r": 0.136,
+     "avg_win_r": 1.999,
+     "avg_loss_r": -1.01,
+     "profit_factor": 1.217
+    },
+    "out_of_sample": {
+     "n": 7441,
+     "win_rate": 0.3458,
+     "wilson_lo": 0.3351,
+     "avg_r": 0.064,
+     "avg_win_r": 2.106,
+     "avg_loss_r": -1.015,
+     "profit_factor": 1.096
+    },
+    "avg_days": 21.0,
+    "calibration_gap": -0.035
+   },
+   "strong": {
+    "in_sample": {
+     "n": 2448,
+     "win_rate": 0.3799,
+     "wilson_lo": 0.3609,
+     "avg_r": 0.131,
+     "avg_win_r": 1.998,
+     "avg_loss_r": -1.013,
+     "profit_factor": 1.208
+    },
+    "out_of_sample": {
+     "n": 1417,
+     "win_rate": 0.3557,
+     "wilson_lo": 0.3312,
+     "avg_r": 0.11,
+     "avg_win_r": 2.128,
+     "avg_loss_r": -1.004,
+     "profit_factor": 1.17
+    },
+    "avg_days": 20.7,
+    "calibration_gap": -0.0242
+   }
+  },
+  "ema_trend": {
+   "normal": {
+    "in_sample": {
+     "n": 5683,
+     "win_rate": 0.5868,
+     "wilson_lo": 0.574,
+     "avg_r": 0.282,
+     "avg_win_r": 1.049,
+     "avg_loss_r": -0.807,
+     "profit_factor": 1.847
+    },
+    "out_of_sample": {
+     "n": 4161,
+     "win_rate": 0.4948,
+     "wilson_lo": 0.4797,
+     "avg_r": 0.21,
+     "avg_win_r": 1.299,
+     "avg_loss_r": -0.857,
+     "profit_factor": 1.485
+    },
+    "avg_days": 96.2,
+    "calibration_gap": -0.092
+   },
+   "strong": {
+    "in_sample": {
+     "n": 1694,
+     "win_rate": 0.5702,
+     "wilson_lo": 0.5465,
+     "avg_r": 0.253,
+     "avg_win_r": 1.045,
+     "avg_loss_r": -0.798,
+     "profit_factor": 1.737
+    },
+    "out_of_sample": {
+     "n": 1251,
+     "win_rate": 0.4804,
+     "wilson_lo": 0.4528,
+     "avg_r": 0.174,
+     "avg_win_r": 1.301,
+     "avg_loss_r": -0.868,
+     "profit_factor": 1.386
+    },
+    "avg_days": 94.6,
+    "calibration_gap": -0.0898
+   }
+  },
+  "pullback": {
+   "deep": {
+    "in_sample": {
+     "n": 17669,
+     "win_rate": 0.5275,
+     "wilson_lo": 0.5201,
+     "avg_r": 0.066,
+     "avg_win_r": 0.715,
+     "avg_loss_r": -0.658,
+     "profit_factor": 1.213
+    },
+    "out_of_sample": {
+     "n": 12115,
+     "win_rate": 0.5321,
+     "wilson_lo": 0.5232,
+     "avg_r": 0.065,
+     "avg_win_r": 0.745,
+     "avg_loss_r": -0.707,
+     "profit_factor": 1.198
+    },
+    "avg_days": 8.7,
+    "calibration_gap": 0.0046
+   },
+   "normal": {
+    "in_sample": {
+     "n": 52272,
+     "win_rate": 0.5463,
+     "wilson_lo": 0.5421,
+     "avg_r": 0.098,
+     "avg_win_r": 0.737,
+     "avg_loss_r": -0.671,
+     "profit_factor": 1.323
+    },
+    "out_of_sample": {
+     "n": 33320,
+     "win_rate": 0.5297,
+     "wilson_lo": 0.5243,
+     "avg_r": 0.073,
+     "avg_win_r": 0.746,
+     "avg_loss_r": -0.684,
+     "profit_factor": 1.227
+    },
+    "avg_days": 8.8,
+    "calibration_gap": -0.0166
+   }
+  }
+ }
+}

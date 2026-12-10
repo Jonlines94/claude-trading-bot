@@ -1,5 +1,11 @@
 # Loop Engine — self-improving trading engine (Binance)
 
+> **New: Meridian HQ — US equities platform.** Control centre, 3D headquarters, scanner with measured
+> confidence, independent risk manager, Alpaca paper/live execution (live starts disarmed), backtesting,
+> news/SEC/congressional intelligence and alerts. See **[docs/PLATFORM.md](docs/PLATFORM.md)**.
+> Public preview (sample data only): GitHub Pages from `site/`.
+
+
 A working build of the "6 layers, 1 loop" design: research, test, learn and upgrade,
 with live trading kept behind a gate.
 

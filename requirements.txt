@@ -5,3 +5,5 @@ requests>=2.31
 pyyaml>=6
 fastapi>=0.110
 uvicorn>=0.29
+websockets>=12
+tzdata>=2024.1

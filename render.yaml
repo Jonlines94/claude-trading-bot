@@ -12,6 +12,24 @@ services:
         sync: false
       - key: DATA_DIR
         value: /var/data
+      - key: EXECUTION_MODE
+        value: simulated          # paper once Alpaca paper keys are set; live is chosen in Settings and starts disarmed
+      - key: COOKIE_SECURE
+        value: "1"
+      - key: ALPACA_PAPER_KEY_ID
+        sync: false
+      - key: ALPACA_PAPER_SECRET_KEY
+        sync: false
+      - key: ALPACA_LIVE_KEY_ID
+        sync: false
+      - key: ALPACA_LIVE_SECRET_KEY
+        sync: false
+      - key: SEC_USER_AGENT
+        sync: false
+      - key: FMP_API_KEY
+        sync: false
+      - key: ALERT_WEBHOOK_URL
+        sync: false
     disk:
       name: loop-engine-data
       mountPath: /var/data
