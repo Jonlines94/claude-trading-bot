@@ -140,3 +140,37 @@ def test_public_site_is_up_to_date():
     demo = json.loads((ROOT / "site/hq-demo.json").read_text())
     assert "Sample data" in demo["note"] and demo["events"]
     assert "DEMO · sample data" in (ROOT / "site/hq-demo.js").read_text()
+
+
+def test_accounts_value_and_pl(client):
+    from engine import registry
+    registry.set_state("multi_heartbeat_paper", {"time": "2026-12-10 10:00:00", "equity": 10512.5})
+    registry.set_state("multi_positions_paper", {"BTCUSDT|trend_btc_v7": {"qty": 0.01, "entry": 90000, "last": 92000, "fee": 1.0, "sd": 1000,
+                                                                     "stop": 87000, "target": 120000, "hi": 92000, "bars": 3, "t0": "2026-12-01"}})
+    try:
+        _accounts_checks(client)
+    finally:
+        registry.set_state("multi_heartbeat_paper", None)
+        registry.set_state("multi_positions_paper", None)
+
+
+def _accounts_checks(client):
+    h = login(client)
+    d = client.get("/api/accounts").json()
+    c = next(a for a in d["accounts"] if a["id"] == "crypto-paper")
+    assert c["value"] == 10512.5 and c["capital_in"] == 10000 and c["pl"] == 512.5 and abs(c["pl_pct"] - 5.125) < 0.01
+    assert c["positions"][0]["unrealised"] == 19.0 and c["currency"] == "USDT"
+    us = next(a for a in d["accounts"] if a["engine"] == "meridian")
+    assert us["currency"] == "USD" and us["mode"] == "simulated"
+    # money put in can be corrected by an admin, and is audited
+    assert client.post("/api/accounts/crypto-paper/capital", json={"amount": 11000}, headers=h).status_code == 200
+    c = next(a for a in client.get("/api/accounts").json()["accounts"] if a["id"] == "crypto-paper")
+    assert c["pl"] == -487.5 and c["capital_entered"]
+    # currencies are never added together
+    assert len({(t["currency"], t["real_money"]) for t in d["totals"]}) == len(d["totals"])
+    assert client.get("/accounts").status_code == 200
+
+
+def test_accounts_capital_needs_admin(client):
+    h = login(client, "view_user")
+    assert client.post("/api/accounts/crypto-paper/capital", json={"amount": 5}, headers=h).status_code == 403

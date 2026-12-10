@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Meridian HQ · Accounts</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,500&display=swap" rel="stylesheet">
+<script src="/assets/auth.js"></script>
+<style>
+/* VOICE  a wall screen for the firm's money: what every account is worth, and up or down, readable across a room
+   IDEA   a trading-floor P&L board — one big figure per currency, then a card per account
+   PICTURE large value and profit/loss figures with a 12-month value line under each account
+   COLOUR night slate #0b0f17; profit green #3ad29f, loss red #ff6b5b, paper accounts muted, real money outlined
+   TYPE   Newsreader for names, Inter tabular figures
+   LAYOUT header; totals strip; account cards grid; positions inside each card; stacks on phones */
+:root{--bg:#0b0f17;--card:#121a2b;--line:#233049;--ink:#e8edf6;--mute:#8e99b0;--up:#3ad29f;--down:#ff6b5b;--acc:#6aa8ff}
+*{box-sizing:border-box;min-width:0}html,body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 Inter,system-ui,sans-serif;font-variant-numeric:tabular-nums}
+header{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;padding:14px clamp(14px,3vw,32px);border-bottom:1px solid var(--line)}
+h1{font:500 clamp(26px,3vw,36px)/1.1 Newsreader,Georgia,serif;margin:0}
+.sp{flex:1}.mute{color:var(--mute)}a.btn,button.btn{font:600 13px Inter;color:var(--ink);background:#18233d;border:1px solid var(--line);border-radius:9px;padding:8px 12px;text-decoration:none;cursor:pointer;min-height:40px}
+main{padding:18px clamp(14px,3vw,32px);max-width:1600px}
+.totals{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px;margin-bottom:18px}
+.tot{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px}
+.tot.real{border-color:#3d5a8a}
+.lbl{font:600 11px Inter;letter-spacing:.06em;text-transform:uppercase;color:var(--mute)}
+.big{font:600 clamp(30px,3.6vw,46px)/1.1 Inter;margin:6px 0 2px;white-space:nowrap}
+.pl{font:600 clamp(18px,2vw,24px) Inter;white-space:nowrap}.up{color:var(--up)}.down{color:var(--down)}.flat{color:var(--mute)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,460px),1fr));gap:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px;display:grid;gap:10px}
+.card.real{border-color:#3d5a8a;box-shadow:0 0 0 1px #3d5a8a55}
+.top{display:flex;align-items:baseline;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.top h2{font:500 24px/1.1 Newsreader,Georgia,serif;margin:0}
+.badge{font:700 11px Inter;letter-spacing:.05em;border-radius:99px;padding:3px 9px;border:1.5px solid currentColor;white-space:nowrap}
+.b-live{color:#ffb3ab}.b-paper,.b-demo,.b-testnet,.b-simulated{color:#a9c1e8}
+.row{display:flex;flex-wrap:wrap;gap:6px 22px}.row div{display:grid}.row b{font-size:16px}
+.spark{height:70px}.spark svg{width:100%;height:100%}
+table{width:100%;border-collapse:collapse;font-size:13px}th,td{padding:6px 6px;border-bottom:1px solid #1c2640;text-align:right;white-space:nowrap}th:first-child,td:first-child{text-align:left}
+th{font:600 11px Inter;color:var(--mute);text-transform:uppercase;letter-spacing:.04em}
+.scroll{overflow-x:auto}details summary{cursor:pointer;color:var(--acc);font-weight:600;min-height:32px}
+.note{font-size:12px;color:var(--mute)}.warn{color:#ffd98a}
+.cap{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.cap input{width:150px;background:#0e1420;border:1px solid var(--line);color:var(--ink);border-radius:8px;padding:7px 9px;font-size:16px}
+.empty{padding:40px;text-align:center;color:var(--mute)}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+</style>
+</head>
+<body>
+<header>
+  <h1>Accounts</h1><span class="mute" id="asof">—</span><span class="sp"></span>
+  <a class="btn" href="/">Control centre</a><a class="btn" href="/hq">3D HQ</a>
+</header>
+<main>
+  <div class="totals" id="totals"></div>
+  <div class="grid" id="cards"><p class="empty">Loading…</p></div>
+  <p class="note" id="foot"></p>
+</main>
+<script>
+{
+const $ = s => document.querySelector(s);
+const esc = v => String(v ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const SYM = {USD: "$", USDT: "$", GBP: "£"};
+const money = (v, cur, sign = false) => v == null || isNaN(v) ? "—" :
+  (v < 0 ? "−" : sign && v > 0 ? "+" : "") + (SYM[cur] || "") + Math.abs(+v).toLocaleString("en-GB", {minimumFractionDigits: 2, maximumFractionDigits: 2}) + (cur === "USDT" ? " USDT" : "");
+const pct = v => v == null ? "" : ` (${v > 0 ? "+" : v < 0 ? "−" : ""}${Math.abs(v).toFixed(2)}%)`;
+const cls = v => v == null ? "flat" : v > 0 ? "up" : v < 0 ? "down" : "flat";
+let ME = {role: "viewer"};
+const plText = (pl, p, cur, unknown) => pl == null ? unknown : Math.abs(pl) < 0.005 ? "Break-even — no profit or loss yet" : (pl > 0 ? "Profit " : "Loss ") + money(pl, cur, true) + pct(p);
+function spark(h) {
+  if (!h || h.length < 2) return `<p class="note">Value history appears after the first daily run.</p>`;
+  const ys = h.map(p => +p[1]), lo = Math.min(...ys), hi = Math.max(...ys), W = 600, H = 70;
+  const pts = ys.map((v, i) => `${(i / (ys.length - 1) * W).toFixed(1)},${(H - 6 - (v - lo) / Math.max(1e-9, hi - lo) * (H - 12)).toFixed(1)}`).join(" ");
+  const c = ys[ys.length - 1] >= ys[0] ? "#3ad29f" : "#ff6b5b";
+  return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="Value from ${esc(h[0][0])} to ${esc(h[h.length - 1][0])}"><polyline points="${pts}" fill="none" stroke="${c}" stroke-width="2" vector-effect="non-scaling-stroke"/></svg>`;
+}
+function card(a) {
+  if (a.error && a.value == null) return `<div class="card"><div class="top"><h2>${esc(a.name)}</h2></div><p class="down">Unavailable: ${esc(a.error)}</p></div>`;
+  const cur = a.currency, pos = a.positions || [];
+  const realised = a.realised ?? a.realised_usd, unreal = a.unrealised ?? a.unrealised_usd, pcur = a.realised_usd != null ? "USD" : cur;
+  return `<div class="card ${a.real_money ? "real" : ""}">
+    <div class="top"><h2>${esc(a.name)}</h2><span class="badge b-${esc(a.mode)}">${a.real_money ? "REAL MONEY · " : ""}${esc(String(a.mode).toUpperCase())}</span></div>
+    <div><div class="lbl">Value now</div><div class="big">${money(a.value, cur)}</div>
+      <div class="pl ${cls(a.pl)}">${plText(a.pl, a.pl_pct, cur, "P&L unknown — set the money you put in")}</div></div>
+    <div class="row">
+      <div><span class="lbl">Money in</span><b>${money(a.capital_in, cur)}</b><span class="note ${a.capital_entered ? "" : "warn"}">${esc(a.capital_note)}</span></div>
+      <div><span class="lbl">Today</span><b class="${cls(a.day_change)}">${money(a.day_change, cur, true)}</b></div>
+      <div><span class="lbl">Closed trades</span><b class="${cls(realised)}">${money(realised, pcur, true)}</b><span class="note">${a.trades ?? 0} trades</span></div>
+      <div><span class="lbl">Open positions</span><b class="${cls(unreal)}">${money(unreal, pcur, true)}</b><span class="note">${pos.length} held</span></div>
+      <div><span class="lbl">Below peak</span><b>${a.drawdown_pct != null ? a.drawdown_pct.toFixed(1) + "%" : "—"}</b></div>
+    </div>
+    <div class="spark">${spark(a.history)}</div>
+    ${pos.length ? `<details><summary>${pos.length} open position${pos.length > 1 ? "s" : ""}</summary><div class="scroll"><table><thead><tr><th>Symbol</th><th>Qty</th><th>Entry</th><th>Last</th><th>Value</th><th>P&L</th></tr></thead><tbody>${
+      pos.map(p => `<tr><td>${esc(p.symbol)}</td><td>${(+p.qty).toLocaleString("en-GB", {maximumFractionDigits: 6})}</td><td>${(+p.entry).toFixed(2)}</td><td>${(+p.last).toFixed(2)}</td><td>${money(p.value ?? p.value_usd, pcur)}</td><td class="${cls(p.unrealised ?? p.unrealised_usd)}">${money(p.unrealised ?? p.unrealised_usd, pcur, true)}</td></tr>`).join("")}</tbody></table></div></details>` : ""}
+    ${ME.role === "admin" ? `<form class="cap" data-id="${esc(a.id)}"><label class="note" for="c-${esc(a.id)}">Money put in (deposits − withdrawals, ${esc(cur)})</label><input id="c-${esc(a.id)}" inputmode="decimal" value="${a.capital_in ?? ""}"><button class="btn">Save</button></form>` : ""}
+    <p class="note">Updated ${a.updated ? new Date(a.updated.replace(" ", "T")).toLocaleString("en-GB") : "—"}${a.history_currency && a.history_currency !== cur ? ` · line shows value in ${esc(a.history_currency)}` : ""}${a.error ? ` · <span class="down">${esc(a.error)}</span>` : ""}</p>
+  </div>`;
+}
+async function load() {
+  try {
+    const r = await fetch("/api/accounts", {cache: "no-store"}); if (!r.ok) throw new Error("HTTP " + r.status);
+    const d = await r.json();
+    $("#asof").textContent = "as of " + new Date(d.generated).toLocaleTimeString("en-GB");
+    $("#totals").innerHTML = d.totals.map(t => `<div class="tot ${t.real_money ? "real" : ""}"><div class="lbl">${t.real_money ? "Real money" : "Paper / practice"} · ${esc(t.currency)} · ${t.accounts} account${t.accounts > 1 ? "s" : ""}</div>
+      <div class="big">${money(t.value, t.currency)}</div><div class="pl ${cls(t.pl)}">${plText(t.pl, t.pl_pct, t.currency, "P&L needs the money put in for every account")}</div></div>`).join("")
+      || `<div class="tot"><div class="lbl">No accounts are running yet</div><p class="note">Start an engine (crypto, Trading 212 or US stocks) and its account appears here.</p></div>`;
+    $("#cards").innerHTML = d.accounts.length ? d.accounts.map(card).join("") : `<p class="empty">No accounts yet.</p>`;
+    $("#foot").textContent = d.note;
+  } catch (e) { $("#asof").textContent = "can't reach the engine: " + e.message; }
+}
+document.addEventListener("submit", async e => {
+  const f = e.target.closest("form.cap"); if (!f) return; e.preventDefault();
+  const v = parseFloat(f.querySelector("input").value.replace(/[,£$ ]/g, ""));
+  if (!isFinite(v) || v < 0) { alert("Enter the amount as a number"); return; }
+  const r = await fetch(`/api/accounts/${encodeURIComponent(f.dataset.id)}/capital`, {method: "POST", body: JSON.stringify({amount: v})});
+  if (!r.ok) alert((await r.json()).detail || "Couldn't save"); load();
+});
+(async () => {
+  try { ME = await (await fetch("/api/auth/me")).json(); } catch (e) {}
+  await load(); setInterval(load, 30000);
+  const ws = new WebSocket((location.protocol === "https:" ? "wss://" : "ws://") + location.host + "/ws/events");
+  let t; ws.onmessage = m => { const e = JSON.parse(m.data); if (/FILLED|POSITION|TRADE_CLOSED|RECONCILED/.test(e.type)) { clearTimeout(t); t = setTimeout(load, 1500); } };
+})();
+}
+</script>
+</body>
+</html>

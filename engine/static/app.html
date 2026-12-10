@@ -61,7 +61,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
   <span class="pill" id="p-sys">System —</span><span class="pill" id="p-mkt">Market —</span><span class="pill" id="p-mode">Mode —</span>
   <span class="ticker" id="ticker"></span>
   <span class="sp"></span>
-  <a class="btn" href="/hq">Enter 3D HQ</a>
+  <a class="btn" href="/accounts">Accounts</a><a class="btn" href="/hq">Enter 3D HQ</a>
   <span class="pill muted" id="p-user"></span>
   <button class="btn" id="logout" type="button">Sign out</button>
 </header>
@@ -79,7 +79,7 @@ const usd = v => v == null || isNaN(v) ? "—" : (v < 0 ? "−$" : "$") + Math.a
 const num = (v, d = 2) => v == null || isNaN(v) ? "—" : (+v).toLocaleString("en-US", {maximumFractionDigits: d});
 const pct = (v, d = 1) => v == null || isNaN(v) ? "—" : (+v).toFixed(d) + "%";
 const t = ts => ts ? new Date(ts * 1000).toLocaleString("en-US", {month: "short", day: "numeric", hour: "2-digit", minute: "2-digit", timeZone: "America/New_York"}) : "—";
-const SECTIONS = [["overview","Overview"],["hq","3D Headquarters"],["scanner","Market Scanner"],["intel","AI Intelligence"],["trading","Trading"],["portfolio","Portfolio"],
+const SECTIONS = [["overview","Overview"],["accounts","Accounts · P&L"],["hq","3D Headquarters"],["scanner","Market Scanner"],["intel","AI Intelligence"],["trading","Trading"],["portfolio","Portfolio"],
   ["strategies","Strategies"],["backtest","Backtesting"],["risk","Risk Management"],["performance","Performance"],["alerts","Alerts"],["settings","Settings"]];
 let ME = {role: "viewer"}, CUR = null, hqFrame = null;
 const api = async (path, opt = {}) => { const r = await fetch(path, opt); const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(j.detail || ("HTTP " + r.status)); return j; };
@@ -110,11 +110,14 @@ function drawer(html) { const d = $("#drawer"); d.innerHTML = `<button class="bt
 // ---------------------------------------------------------------- sections
 const R = {};
 R.overview = async () => {
-  const o = await api("/api/hq/overview");
+  const [o, acc] = await Promise.all([api("/api/hq/overview"), api("/api/accounts").catch(() => null)]);
   status(o.health.overall, o.market, o.execution);
   const a = o.account || {}, c = o.capital || {};
   const unavailable = a.unavailable ? `<p class="note bad">Broker unavailable: ${esc(a.error)}</p>` : "";
-  return `<h1>Overview</h1><p class="sub">${esc(o.execution.broker.broker)} · ${esc(o.execution.mode)} account ${esc(a.account || "")} · market ${esc(o.market.state)} (${esc(o.market.timezone)})</p>${unavailable}
+  const SY = {USD: "$", USDT: "$", GBP: "£"}, m = (v, c, s) => v == null ? "—" : (v < 0 ? "−" : s && v > 0 ? "+" : "") + (SY[c] || "") + Math.abs(v).toLocaleString("en-GB", {maximumFractionDigits: 0});
+  const accStrip = acc && acc.totals.length ? `<div class="grid g3" style="margin-bottom:14px">${acc.totals.map(t => `<a class="card kpi" href="#accounts" style="text-decoration:none;color:inherit"><div class="l">${t.real_money ? "Real money" : "Paper / practice"} · ${esc(t.currency)}</div><div class="v">${m(t.value, t.currency)}</div>
+      <div class="s ${t.pl == null ? "" : t.pl >= 0 ? "ok" : "bad"}" style="border:0">${t.pl == null ? "P&L: set money put in" : (t.pl >= 0 ? "Profit " : "Loss ") + m(t.pl, t.currency, 1) + " (" + t.pl_pct.toFixed(1) + "%)"}</div></a>`).join("")}</div>` : "";
+  return accStrip + `<h1>Overview</h1><p class="sub">${esc(o.execution.broker.broker)} · ${esc(o.execution.mode)} account ${esc(a.account || "")} · market ${esc(o.market.state)} (${esc(o.market.timezone)})</p>${unavailable}
   <div class="grid g6">${[["Account equity", usd(a.equity), a.currency], ["Buying power", usd(a.buying_power), ""], ["Daily P&L", usd(a.daily_pnl), "vs previous close"],
     ["Open positions", o.positions.length, ""], ["Exposure", pct(c.exposure_pct), "of equity"], ["Risk budget left", usd(c.risk_budget_left), "of " + usd(c.risk_budget)]]
     .map(k => `<div class="card kpi"><div class="l">${k[0]}</div><div class="v">${k[1]}</div><div class="s">${esc(k[2])}</div></div>`).join("")}</div>
@@ -143,6 +146,8 @@ function bindOpps(rows) { document.querySelectorAll("tr.click").forEach(tr => tr
    <h2>Measured confidence</h2><pre>${esc(JSON.stringify(o.evidence?.calibration, null, 1))}</pre><h2>Chart observations</h2><pre>${esc(JSON.stringify(o.evidence?.observations, null, 1))}</pre>
    <h2>Indicators</h2><pre>${esc(JSON.stringify(o.indicators, null, 1))}</pre><h2>Data provenance</h2><pre>${esc(JSON.stringify(o.evidence?.data, null, 1))}</pre>`); }); }
 
+R.accounts = async () => `<h1>Accounts</h1><p class="sub">Every account the system manages: value now, money put in, profit or loss. <a href="/accounts">Open full screen</a> for a wall display.</p>
+  <iframe src="/accounts" title="Accounts" style="height:calc(100vh - 170px)"></iframe>`;
 R.hq = async () => `<h1>3D Headquarters</h1><p class="sub">Live state of every department. <a href="/hq">Open full screen</a></p><div id="hqhost"></div>`;
 R.scanner = async () => {
   const [opps, scans] = await Promise.all([api("/api/scanner/opportunities?limit=60"), api("/api/scanner/scans")]);

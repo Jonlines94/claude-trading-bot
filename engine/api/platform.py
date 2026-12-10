@@ -463,6 +463,28 @@ def reconcile(u=Depends(trader)):
     return svc().oms.reconcile(u["username"])
 
 
+# ---------------------------------------------------------------- accounts: value and profit/loss
+@router.get("/api/accounts")
+def accounts_summary(u=Depends(viewer)):
+    from .. import accounts
+    return accounts.summary()
+
+
+@router.post("/api/accounts/{acc_id}/capital")
+def accounts_capital(acc_id: str, body: dict = Body(...), u=Depends(admin)):
+    from .. import accounts
+    try:
+        amount = float(body.get("amount"))
+    except (TypeError, ValueError):
+        raise HTTPException(400, "amount must be a number")
+    if not acc_id.replace("-", "").isalnum() or len(acc_id) > 40:
+        raise HTTPException(400, "bad account id")
+    try:
+        return accounts.set_capital(acc_id, amount, u["username"])
+    except ValueError as e:
+        raise HTTPException(400, str(e))
+
+
 # ---------------------------------------------------------------- performance, alerts, settings
 @router.get("/api/performance")
 def perf(mode: str | None = None, u=Depends(viewer)):
@@ -555,6 +577,10 @@ def mount_pages(app, static):
     @app.get("/login")
     def login_page():
         return FileResponse(static / "login.html")
+
+    @app.get("/accounts")
+    def accounts_page():
+        return FileResponse(static / "accounts.html")
 
     @app.get("/hq")
     def hq_page():
