@@ -99,7 +99,7 @@ class RiskManager:
             self._c(ch, "liquidity", ctx.avg_dollar_volume >= L["min_avg_dollar_volume"], round(ctx.avg_dollar_volume), L["min_avg_dollar_volume"])
         if it.take_profit and it.stop_loss and ref:
             rr = (it.take_profit - ref) / max(ref - it.stop_loss, 1e-9)
-            self._c(ch, "reward/risk", rr >= L["min_rr"], round(rr, 2), L["min_rr"])
+            self._c(ch, "reward/risk", rr >= L["min_rr"] - 1e-3, round(rr, 2), L["min_rr"])
 
         # ---- sizing: the allowed quantity is the minimum of every limit
         risk_ps = max(ref - (it.stop_loss or 0), 1e-9)

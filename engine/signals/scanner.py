@@ -152,7 +152,7 @@ def _record(scan_id, sym, fr, df, f, setup, corr) -> dict:
     evidence = {"setup": label, "observations": obs, "calibration": conf,
                 "entry_rule": "Buy next session if price trades above the signal-day high with volume confirmation; "
                               "skip if it opens beyond the max chase or below the stop",
-                "data": fr.meta()}
+                "data": fr.meta(), "trigger": round(float(df.high.iloc[-1]), 2)}
     return {"id": oid, "scan_id": scan_id, "ts": time.time(), "symbol": sym, "company": md.company(sym),
             "sector": md.sector(sym), "setup": setup, "price": round(float(r.close), 2),
             "change_pct": round(float(r.ret1) * 100, 2) if np.isfinite(r.ret1) else None,

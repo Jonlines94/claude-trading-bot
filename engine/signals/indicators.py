@@ -15,12 +15,24 @@ def ema(s: pd.Series, n: int) -> pd.Series:
 
 
 def rsi(s: pd.Series, n: int = 14) -> pd.Series:
+    """Wilder's RSI: averages seeded with the simple mean of the first n changes, then smoothed by 1/n."""
     d = s.diff()
-    up = d.clip(lower=0).ewm(alpha=1 / n, adjust=False, min_periods=n).mean()
-    dn = (-d.clip(upper=0)).ewm(alpha=1 / n, adjust=False, min_periods=n).mean()
-    rs = up / dn.replace(0, np.nan)
-    out = 100 - 100 / (1 + rs)
-    return out.where(dn != 0, 100.0)
+    g, l = d.clip(lower=0), -d.clip(upper=0)
+    out = pd.Series(np.nan, index=s.index)
+    if len(s) <= n:
+        return out
+
+    def wilder(x):
+        seed = x.iloc[1:n + 1].mean()
+        y = x.iloc[n:].copy()
+        y.iloc[0] = seed
+        return y.ewm(alpha=1 / n, adjust=False).mean()
+    ag, al = wilder(g), wilder(l)
+    rs = ag / al.replace(0, np.nan)
+    r = 100 - 100 / (1 + rs)
+    r = r.where(al != 0, 100.0).where((ag != 0) | (al != 0), 50.0)
+    out.loc[r.index] = r
+    return out
 
 
 def macd(s: pd.Series, fast=12, slow=26, sig=9) -> pd.DataFrame:
